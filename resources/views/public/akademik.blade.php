@@ -98,22 +98,23 @@
                  style="scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; cursor: grab;">
 
                 @foreach ($ekskul as $e)
-                <div class="rounded-4 overflow-hidden position-relative shadow-sm border-0 ekskul-card-sq flex-shrink-0 text-white p-4 d-flex flex-column justify-content-between"
+                @php $ekskulFoto = public_path('images/ekstrakurikuler/ekskul-' . $loop->iteration . '.jpg'); @endphp
+                <div class="rounded-4 overflow-hidden position-relative shadow-sm border-0 ekskul-card-sq flex-shrink-0"
                      style="width:260px; height:240px; flex:0 0 auto; scroll-snap-align:start; background: {{ $e['gradient'] }};">
 
-                    {{-- Top Tag & Icon --}}
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1 small fw-medium">
-                            {{ $e['kategori'] }}
-                        </span>
-                        <div class="rounded-circle bg-white bg-opacity-20 d-flex align-items-center justify-content-center" style="width:42px; height:42px;">
-                            <i class="bi {{ $e['icon'] }} fs-5"></i>
-                        </div>
-                    </div>
+                    @if (file_exists($ekskulFoto))
+                        {{-- Foto nyata tersedia: tampilkan sebagai latar penuh --}}
+                        <img src="{{ asset('images/ekstrakurikuler/ekskul-' . $loop->iteration . '.jpg') }}"
+                             class="position-absolute top-0 start-0 w-100 h-100 ekskul-sq-img"
+                             alt="{{ $e['nama'] }}"
+                             style="object-fit: cover; object-position: center 25%; z-index: 0; filter: contrast(1.06) saturate(1.12);">
+                        {{-- Overlay gradasi hanya di bagian bawah agar teks terbaca --}}
+                        <div class="position-absolute top-0 start-0 w-100 h-100"
+                             style="background: linear-gradient(180deg, rgba(15, 23, 42, 0) 55%, rgba(15, 23, 42, 0.85) 100%); z-index: 1;"></div>
+                    @endif
 
-                    {{-- Label Nama Ekskul --}}
-                    <div>
-                        <div class="text-white-50 small mb-1">Ekstrakurikuler</div>
+                    {{-- Nama ekskul di bagian bawah kartu --}}
+                    <div class="position-absolute bottom-0 start-0 w-100 p-4" style="z-index: 2;">
                         <h5 class="fw-bold text-white mb-0 lh-sm">
                             {{ $e['nama'] }}
                         </h5>

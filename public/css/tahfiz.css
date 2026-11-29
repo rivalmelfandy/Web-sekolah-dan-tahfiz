@@ -6,30 +6,38 @@
  */
 
 :root {
-    --color-primary:       #11756D; /* Primary Teal-Green */
-    --color-primary-dark:  #0D5C56; /* Hover / Dark Teal-Green */
-    --color-primary-deep:  #0A2922; /* Deep Teal-Green untuk Sidebar (#0A2922) */
-    --color-accent:        #11756D;
-    --color-soft:          #E6F4F1; /* Soft Teal-Green Tint */
-    --color-soft-light:    #F4F7F6; /* Page Background / Light Soft */
-    --color-canvas:        #F4F7F6; /* Latar Halaman Putih Keabuan Sangat Lembut */
-    --color-card:          #FFFFFF; /* Kartu & Kontainer Putih Bersih */
-    --color-text:          #1E293B; /* Slate Gelap */
-    --color-muted:         #64748B; /* Abu-abu Sekunder */
-    --color-border:        #E2E8F0;
-    --color-gold:          #D97706;
-    --color-gold-light:    #FEF3C7;
+    --color-primary: #11756d; /* Primary Teal-Green */
+    --color-primary-dark: #0d5c56; /* Hover / Dark Teal-Green */
+    --color-primary-deep: #0a2922; /* Deep Teal-Green untuk Sidebar (#0A2922) */
+    --color-accent: #11756d;
+    --color-soft: #e6f4f1; /* Soft Teal-Green Tint */
+    --color-soft-light: #f4f7f6; /* Page Background / Light Soft */
+    --color-canvas: #f4f7f6; /* Latar Halaman Putih Keabuan Sangat Lembut */
+    --color-card: #ffffff; /* Kartu & Kontainer Putih Bersih */
+    --color-text: #1e293b; /* Slate Gelap */
+    --color-muted: #64748b; /* Abu-abu Sekunder */
+    --color-border: #e2e8f0;
+    --color-gold: #d97706;
+    --color-gold-light: #fef3c7;
 }
 
 /* ── Global Layout ─────────────────────────────────────────── */
-body.tahfiz-body, .tahfiz-app {
+body.tahfiz-body,
+.tahfiz-app {
     background-color: var(--color-canvas);
     color: var(--color-text);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family:
+        "Plus Jakarta Sans",
+        system-ui,
+        -apple-system,
+        sans-serif;
 }
 
 /* ── Sidebar Sistem Monitoring Tahfiz (Seragam: 250px, #11756D) ─ */
-.tahfiz-sidebar, .admin-sidebar, .ustadz-sidebar, .siswa-sidebar {
+.tahfiz-sidebar,
+.admin-sidebar,
+.ustadz-sidebar,
+.siswa-sidebar {
     width: 250px !important;
     min-width: 250px !important;
     max-width: 250px !important;
@@ -38,8 +46,8 @@ body.tahfiz-body, .tahfiz-app {
     top: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
-    background: linear-gradient(180deg, #11756D 0%, #0E625B 100%) !important;
-    color: #FFFFFF !important;
+    background: linear-gradient(180deg, #11756d 0%, #0e625b 100%) !important;
+    color: #ffffff !important;
     flex-shrink: 0 !important;
     padding: 0 !important;
     z-index: 1000 !important;
@@ -50,21 +58,23 @@ body.tahfiz-body, .tahfiz-app {
     -ms-overflow-style: none !important; /* IE/Edge */
 }
 
-.tahfiz-sidebar::-webkit-scrollbar, 
-.admin-sidebar::-webkit-scrollbar, 
-.ustadz-sidebar::-webkit-scrollbar, 
+.tahfiz-sidebar::-webkit-scrollbar,
+.admin-sidebar::-webkit-scrollbar,
+.ustadz-sidebar::-webkit-scrollbar,
 .siswa-sidebar::-webkit-scrollbar {
     display: none !important; /* Chrome, Safari, Opera */
 }
 
 /* Kontainer Utama di Sebelah Kanan Sidebar */
-.admin-content-wrapper, .ustadz-content-wrapper, .siswa-content-wrapper {
+.admin-content-wrapper,
+.ustadz-content-wrapper,
+.siswa-content-wrapper {
     margin-left: 250px !important;
     width: calc(100% - 250px) !important;
     min-height: 100vh !important;
     display: flex !important;
     flex-direction: column !important;
-    background-color: #F6F7F5 !important;
+    background-color: #f6f7f5 !important;
 }
 
 /* ── Brand Header Sidebar (Seragam – Admin / Ustadz / Siswa) ── */
@@ -85,7 +95,7 @@ body.tahfiz-body, .tahfiz-app {
     width: 42px !important;
     height: 42px !important;
     min-width: 42px !important;
-    background: #FFFFFF !important;
+    background: #ffffff !important;
     border-radius: 10px !important;
     padding: 5px !important;
     display: flex !important;
@@ -115,7 +125,7 @@ body.tahfiz-body, .tahfiz-app {
 .siswa-sidebar .sidebar-brand-title {
     font-size: 15px !important;
     font-weight: 700 !important;
-    color: #FACC15 !important;
+    color: #facc15 !important;
     line-height: 1.2 !important;
 }
 
@@ -130,10 +140,12 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 /* ── Kartu Ringkas Profil Pengguna di Bawah Header ─────────── */
-.sidebar-user-card, .ustadz-user-info, .siswa-user-card {
+.sidebar-user-card,
+.ustadz-user-info,
+.siswa-user-card {
     margin: 14px 12px !important;
     padding: 10px 12px !important;
-    background: rgba(255, 255, 255, 0.10) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-radius: 12px !important;
     display: flex !important;
@@ -141,7 +153,9 @@ body.tahfiz-body, .tahfiz-app {
     gap: 12px !important;
 }
 
-.sidebar-user-avatar, .ustadz-user-avatar, .siswa-user-avatar {
+.sidebar-user-avatar,
+.ustadz-user-avatar,
+.siswa-user-avatar {
     width: 38px !important;
     height: 38px !important;
     min-width: 38px !important;
@@ -152,31 +166,37 @@ body.tahfiz-body, .tahfiz-app {
     text-align: center !important;
     font-weight: 700 !important;
     font-size: 13px !important;
-    color: #FFFFFF !important;
-    background: #0B4F49 !important; /* Gelap Kontras #0B4F49 */
+    color: #ffffff !important;
+    background: #0b4f49 !important; /* Gelap Kontras #0B4F49 */
     flex-shrink: 0 !important;
 }
 
-.sidebar-user-info, .ustadz-user-text, .siswa-user-text {
+.sidebar-user-info,
+.ustadz-user-text,
+.siswa-user-text {
     overflow: hidden !important;
     min-width: 0 !important;
     display: flex !important;
     flex-direction: column !important;
 }
 
-.sidebar-user-name, .ustadz-user-role, .siswa-user-name {
+.sidebar-user-name,
+.ustadz-user-role,
+.siswa-user-name {
     font-size: 13px !important;
     font-weight: 600 !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     line-height: 1.3 !important;
 }
 
-.sidebar-user-status, .ustadz-user-name, .siswa-user-status {
+.sidebar-user-status,
+.ustadz-user-name,
+.siswa-user-status {
     font-size: 11px !important;
-    color: #A7F3D0 !important; /* Hijau mint terang #A7F3D0 */
+    color: #a7f3d0 !important; /* Hijau mint terang #A7F3D0 */
     font-weight: 500 !important;
     line-height: 1.2 !important;
     white-space: nowrap !important;
@@ -185,18 +205,23 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 /* ── Label Kategori Menu ───────────────────────────────────── */
-.sidebar-menu-label, .ustadz-nav-label, .siswa-menu-label {
+.sidebar-menu-label,
+.ustadz-nav-label,
+.siswa-menu-label {
     padding: 10px 20px 6px !important;
     font-size: 11px !important;
     letter-spacing: 0.08em !important;
-    color: rgba(255, 255, 255, 0.70) !important;
+    color: rgba(255, 255, 255, 0.7) !important;
     text-transform: uppercase !important;
     font-weight: 700 !important;
     display: block !important;
 }
 
 /* ── Link Navigasi Menu Lurus & Konsisten ──────────────────── */
-.admin-nav-link, .ustadz-nav-link, .siswa-nav-link, .tahfiz-nav-link {
+.admin-nav-link,
+.ustadz-nav-link,
+.siswa-nav-link,
+.tahfiz-nav-link {
     display: flex !important;
     align-items: center !important;
     gap: 12px !important;
@@ -211,7 +236,10 @@ body.tahfiz-body, .tahfiz-app {
     border: 1px solid transparent !important;
 }
 
-.admin-nav-link i, .ustadz-nav-link i, .siswa-nav-link i, .tahfiz-nav-link i {
+.admin-nav-link i,
+.ustadz-nav-link i,
+.siswa-nav-link i,
+.tahfiz-nav-link i {
     width: 20px !important;
     height: 20px !important;
     display: inline-flex !important;
@@ -221,21 +249,29 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 16px !important;
 }
 
-.admin-nav-link:hover, .ustadz-nav-link:hover, .siswa-nav-link:hover, .tahfiz-nav-link:hover {
-    background: rgba(255, 255, 255, 0.10) !important;
-    color: #FFFFFF !important;
+.admin-nav-link:hover,
+.ustadz-nav-link:hover,
+.siswa-nav-link:hover,
+.tahfiz-nav-link:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
 }
 
-.admin-nav-link.active, .ustadz-nav-link.active, .siswa-nav-link.active, .tahfiz-nav-link.active {
-    background: rgba(255, 255, 255, 0.20) !important;
-    color: #FFFFFF !important;
+.admin-nav-link.active,
+.ustadz-nav-link.active,
+.siswa-nav-link.active,
+.tahfiz-nav-link.active {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
     font-weight: 600 !important;
     border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
 }
 
 /* ── Footer Sidebar Seragam (margin-top: auto) ─────────────── */
-.sidebar-footer, .ustadz-sidebar-footer, .siswa-sidebar-footer {
+.sidebar-footer,
+.ustadz-sidebar-footer,
+.siswa-sidebar-footer {
     margin-top: auto !important;
     padding: 16px 14px 20px !important;
     border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -250,8 +286,8 @@ body.tahfiz-body, .tahfiz-app {
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
-    background: #DC2626 !important;
-    color: #FFFFFF !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
     border: none !important;
     border-radius: 10px !important;
     font-size: 13.5px !important;
@@ -261,8 +297,8 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .btn-sidebar-logout:hover {
-    background: #B91C1C !important;
-    color: #FFFFFF !important;
+    background: #b91c1c !important;
+    color: #ffffff !important;
 }
 
 /* ── Top Header / Navbar Dashboard ─────────────────────────── */
@@ -274,14 +310,17 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 /* ── Logo Proporsional ─────────────────────────────────────── */
-.tahfiz-logo, .tahfiz-header-logo, .login-logo-img {
+.tahfiz-logo,
+.tahfiz-header-logo,
+.login-logo-img {
     height: 44px;
     width: auto;
     object-fit: contain;
 }
 
 /* Logo di topbar/breadcrumb – sejajar teks (24px) */
-.topbar-logo, .tahfiz-topbar-logo {
+.topbar-logo,
+.tahfiz-topbar-logo {
     height: 24px !important;
     width: auto !important;
     object-fit: contain !important;
@@ -290,10 +329,11 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 /* ── Tombol Simpan & Aksi Tahfiz ───────────────────────────── */
-.btn-simpan-hafalan, .btn-tahfiz {
+.btn-simpan-hafalan,
+.btn-tahfiz {
     background-color: var(--color-primary) !important;
     border-color: var(--color-primary) !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     font-weight: 700;
     border-radius: 10px;
     padding: 10px 20px;
@@ -301,10 +341,11 @@ body.tahfiz-body, .tahfiz-app {
     box-shadow: 0 4px 12px rgba(17, 117, 109, 0.2);
 }
 
-.btn-simpan-hafalan:hover, .btn-tahfiz:hover {
+.btn-simpan-hafalan:hover,
+.btn-tahfiz:hover {
     background-color: var(--color-primary-dark) !important;
     border-color: var(--color-primary-dark) !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(13, 92, 86, 0.35);
 }
@@ -317,7 +358,7 @@ body.tahfiz-body, .tahfiz-app {
 .btn-teal {
     background-color: var(--color-primary) !important;
     border-color: var(--color-primary) !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
 }
 
 .tahfiz-page .btn-primary:hover,
@@ -327,19 +368,21 @@ body.tahfiz-body, .tahfiz-app {
 .btn-teal:hover {
     background-color: var(--color-primary-dark) !important;
     border-color: var(--color-primary-dark) !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
 }
 
 /* ── Tab & Seleksi Surah / Juz ─────────────────────────────── */
-.surah-select-btn, .santri-select-card {
+.surah-select-btn,
+.santri-select-card {
     border: 1.5px solid var(--color-border);
     border-radius: 10px;
-    background: #FFFFFF;
+    background: #ffffff;
     transition: all 0.2s ease;
     cursor: pointer;
 }
 
-.surah-select-btn:hover, .santri-select-card:hover {
+.surah-select-btn:hover,
+.santri-select-card:hover {
     border-color: var(--color-primary);
     background: var(--color-soft);
 }
@@ -359,28 +402,31 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 /* ── Badge Predikat Hafalan (Mumtaz, Jayyid, dll.) ──────────── */
-.badge-predikat-mumtaz, .badge-mumtaz {
+.badge-predikat-mumtaz,
+.badge-mumtaz {
     background-color: var(--color-soft) !important;
     color: var(--color-primary) !important;
     font-weight: 700;
-    border: 1px solid #A2D5D2 !important;
+    border: 1px solid #a2d5d2 !important;
     padding: 6px 12px;
     border-radius: 20px;
 }
 
-.badge-predikat-jayyid-jiddan, .badge-jayyid-jiddan {
+.badge-predikat-jayyid-jiddan,
+.badge-jayyid-jiddan {
     background-color: var(--color-soft-light) !important;
     color: var(--color-primary-dark) !important;
     font-weight: 600;
-    border: 1px solid #CBD5E1 !important;
+    border: 1px solid #cbd5e1 !important;
     padding: 6px 12px;
     border-radius: 20px;
 }
 
-.badge-status-teal, .badge-status-green {
+.badge-status-teal,
+.badge-status-green {
     background-color: var(--color-soft) !important;
     color: var(--color-primary) !important;
-    border: 1px solid #A2D5D2 !important;
+    border: 1px solid #a2d5d2 !important;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 20px;
@@ -388,7 +434,8 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 /* ── Form Controls Focus Teal ──────────────────────────────── */
-.form-control:focus, .form-select:focus {
+.form-control:focus,
+.form-select:focus {
     border-color: var(--color-primary) !important;
     box-shadow: 0 0 0 3px rgba(17, 117, 109, 0.2) !important;
 }
@@ -397,7 +444,7 @@ body.tahfiz-body, .tahfiz-app {
 .chart-bar-track {
     width: 38px;
     height: 140px;
-    background: #E2E8F0;
+    background: #e2e8f0;
     border-radius: 8px 8px 0 0;
     display: flex;
     align-items: flex-end;
@@ -406,14 +453,16 @@ body.tahfiz-body, .tahfiz-app {
     position: relative;
 }
 
-.chart-bar-fill, .chart-bar-clean {
+.chart-bar-fill,
+.chart-bar-clean {
     width: 100%;
-    background: linear-gradient(180deg, #136F5B 0%, #0F766E 100%);
+    background: linear-gradient(180deg, #136f5b 0%, #0f766e 100%);
     border-radius: 8px 8px 0 0;
     transition: height 0.4s ease;
 }
 
-.chart-bar-fill:hover, .chart-bar-clean:hover {
+.chart-bar-fill:hover,
+.chart-bar-clean:hover {
     filter: brightness(1.08);
 }
 
@@ -423,13 +472,13 @@ body.tahfiz-body, .tahfiz-app {
 .profil-page-title {
     font-size: 22px;
     font-weight: 700;
-    color: #11756D;
+    color: #11756d;
     margin-bottom: 6px;
 }
 
 .profil-page-subtitle {
     font-size: 13.5px;
-    color: #64748B;
+    color: #64748b;
     margin-bottom: 24px;
 }
 
@@ -441,17 +490,17 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .profil-card {
-    background: #FFFFFF !important;
+    background: #ffffff !important;
     border-radius: 16px !important;
     padding: 28px !important;
-    border: 1px solid #E2E8F0 !important;
+    border: 1px solid #e2e8f0 !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
 }
 
 .profil-card-title {
     font-size: 18px !important;
     font-weight: 700 !important;
-    color: #11756D !important;
+    color: #11756d !important;
     margin-bottom: 20px !important;
     display: flex;
     align-items: center;
@@ -466,39 +515,42 @@ body.tahfiz-body, .tahfiz-app {
     display: block;
     font-size: 13px;
     font-weight: 600;
-    color: #1E293B;
+    color: #1e293b;
     margin-bottom: 6px;
 }
 
-.profil-input, .profil-field .form-control {
+.profil-input,
+.profil-field .form-control {
     width: 100%;
     height: 42px !important;
     border-radius: 8px !important;
-    border: 1px solid #E2E8F0 !important;
+    border: 1px solid #e2e8f0 !important;
     padding: 0 14px !important;
     font-size: 13.5px !important;
-    color: #1E293B !important;
-    background: #F1F5F9 !important;
+    color: #1e293b !important;
+    background: #f1f5f9 !important;
     outline: none;
     transition: all 0.2s ease;
 }
 
-.profil-input:focus, .profil-field .form-control:focus {
-    border-color: #11756D !important;
+.profil-input:focus,
+.profil-field .form-control:focus {
+    border-color: #11756d !important;
     box-shadow: 0 0 0 3px rgba(17, 117, 109, 0.15) !important;
-    background: #FFFFFF !important;
+    background: #ffffff !important;
 }
 
-.profil-input[readonly], .profil-field .form-control[readonly] {
-    background: #F8FAFC !important;
-    color: #64748B !important;
+.profil-input[readonly],
+.profil-field .form-control[readonly] {
+    background: #f8fafc !important;
+    color: #64748b !important;
     cursor: default;
 }
 
 .profil-hint {
     display: block;
     font-size: 11.5px;
-    color: #94A3B8;
+    color: #94a3b8;
     margin-top: 4px;
 }
 
@@ -529,25 +581,25 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .profil-btn-primary {
-    background: #11756D !important;
-    color: #FFFFFF !important;
+    background: #11756d !important;
+    color: #ffffff !important;
 }
 
 .profil-btn-primary:hover {
-    background: #0D5C56 !important;
-    color: #FFFFFF !important;
+    background: #0d5c56 !important;
+    color: #ffffff !important;
     box-shadow: 0 4px 10px rgba(17, 117, 109, 0.25);
 }
 
 .profil-btn-reset {
-    background: #F1F5F9 !important;
-    color: #64748B !important;
-    border: 1px solid #E2E8F0 !important;
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+    border: 1px solid #e2e8f0 !important;
 }
 
 .profil-btn-reset:hover {
-    background: #E2E8F0 !important;
-    color: #1E293B !important;
+    background: #e2e8f0 !important;
+    color: #1e293b !important;
 }
 
 @media (max-width: 991.98px) {
@@ -566,9 +618,9 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .hafalan-panel {
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 16px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
 }
 
@@ -588,7 +640,7 @@ body.tahfiz-body, .tahfiz-app {
     margin: 0 0 14px;
     font-size: 15px;
     font-weight: 700;
-    color: #1E293B;
+    color: #1e293b;
 }
 
 .hafalan-panel-title i {
@@ -606,7 +658,7 @@ body.tahfiz-body, .tahfiz-app {
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #94A3B8;
+    color: #94a3b8;
     font-size: 14px;
     pointer-events: none;
 }
@@ -614,17 +666,17 @@ body.tahfiz-body, .tahfiz-app {
 #searchHafalanSiswa {
     width: 100%;
     height: 42px;
-    border: 1px solid #E2E8F0;
-    background: #F1F5F9;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
     border-radius: 10px;
     padding: 0 14px 0 38px;
     font-size: 13.5px;
-    color: #1E293B;
+    color: #1e293b;
     outline: none;
 }
 
 #searchHafalanSiswa::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
 }
 
 #searchHafalanSiswa:focus {
@@ -638,30 +690,41 @@ body.tahfiz-body, .tahfiz-app {
     gap: 12px;
     text-align: left;
     border: 1.5px solid transparent;
-    background: #F8FAFC;
+    background: #f8fafc;
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     cursor: pointer;
     margin-bottom: 0;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .hafalan-siswa-card:hover {
-    border-color: #11756D;
-    background: #F8FAFC;
+    border-color: #0D9488;
+    background: #F0FDF9;
+    box-shadow: 0 1px 4px rgba(13,148,136,.12);
 }
 
 .hafalan-siswa-card.aktif,
 .hafalan-siswa-card.active {
-    border-color: #11756D !important;
+    border-color: #0D9488 !important;
     background: #F0FDF9 !important;
-    border-left: 5px solid #11756D !important;
+    border-left: 4px solid #0D9488 !important;
+    box-shadow: 0 2px 8px rgba(13,148,136,.15) !important;
+}
+
+.hafalan-siswa-card.aktif .hafalan-avatar,
+.hafalan-siswa-card.active .hafalan-avatar {
+    background: #0D9488 !important;
+    color: #FFFFFF !important;
 }
 
 .hafalan-avatar {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
     border-radius: 50%;
     background: #E2E8F0;
     color: #64748B;
@@ -671,6 +734,7 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 15px;
     font-weight: 700;
     flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .hafalan-siswa-meta {
@@ -682,13 +746,13 @@ body.tahfiz-body, .tahfiz-app {
 .hafalan-siswa-nama {
     font-size: 14px;
     font-weight: 700;
-    color: #1E293B;
+    color: #1e293b;
     line-height: 1.3;
 }
 
 .hafalan-siswa-nis {
     font-size: 11.5px;
-    color: #64748B;
+    color: #64748b;
     margin-top: 2px;
 }
 
@@ -704,7 +768,7 @@ body.tahfiz-body, .tahfiz-app {
 .hafalan-empty p {
     max-width: 420px;
     margin: 0;
-    color: #64748B;
+    color: #64748b;
     font-size: 14.5px;
     line-height: 1.65;
 }
@@ -714,7 +778,7 @@ body.tahfiz-body, .tahfiz-app {
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
     padding-bottom: 16px;
     margin-bottom: 18px;
 }
@@ -723,18 +787,18 @@ body.tahfiz-body, .tahfiz-app {
     margin: 0 0 4px;
     font-size: 20px;
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 .hafalan-surah-head p {
     margin: 0;
-    color: #64748B;
+    color: #64748b;
     font-size: 13.5px;
 }
 
 .hafalan-santri-pill {
-    background: #E6F4F1;
-    color: #11756D;
+    background: #e6f4f1;
+    color: #11756d;
     border-radius: 999px;
     padding: 6px 14px;
     font-size: 13px;
@@ -751,18 +815,18 @@ body.tahfiz-body, .tahfiz-app {
 .hafalan-table th {
     font-size: 12.5px;
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
     text-align: left;
     padding: 12px 14px;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 .hafalan-table td {
     padding: 16px 14px;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
     font-size: 14px;
-    color: #1E293B;
+    color: #1e293b;
 }
 
 .hafalan-table th.col-aksi,
@@ -785,15 +849,35 @@ body.tahfiz-body, .tahfiz-app {
     margin-top: 14px;
     max-height: 480px;
     overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+#listHafalanSiswa::-webkit-scrollbar {
+    width: 6px;
+}
+
+#listHafalanSiswa::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#listHafalanSiswa::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+#listHafalanSiswa::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
 }
 
 .hafalan-surah-nama {
     font-weight: 600;
-    color: #1E293B;
+    color: #1e293b;
 }
 
 .hafalan-arab {
-    font-family: 'Amiri', serif;
+    font-family: "Amiri", serif;
     font-weight: 700;
     font-size: 18px;
 }
@@ -802,10 +886,10 @@ body.tahfiz-body, .tahfiz-app {
     width: 32px;
     height: 32px;
     min-width: 32px;
-    border: 1px solid #FFEDD5;
+    border: 1px solid #ffedd5;
     border-radius: 8px;
-    background: #FFF7ED;
-    color: #EA580C;
+    background: #fff7ed;
+    color: #ea580c;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -816,7 +900,7 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .btn-baca-ayat:hover {
-    background: #FFEDD5;
+    background: #ffedd5;
 }
 
 .btn-setoran-plus {
@@ -825,8 +909,8 @@ body.tahfiz-body, .tahfiz-app {
     min-width: 34px;
     border: none;
     border-radius: 8px;
-    background: #11756D;
-    color: #FFFFFF;
+    background: #11756d;
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -835,8 +919,8 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .btn-setoran-plus:hover {
-    background: #0D5C56;
-    color: #FFFFFF;
+    background: #0d5c56;
+    color: #ffffff;
 }
 
 .hafalan-badge {
@@ -850,18 +934,18 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .hafalan-badge-selesai {
-    background: #DCFCE7;
-    color: #15803D;
+    background: #dcfce7;
+    color: #15803d;
 }
 
 .hafalan-badge-berjalan {
-    background: #FEF3C7;
-    color: #B45309;
+    background: #fef3c7;
+    color: #b45309;
 }
 
 .hafalan-badge-belum {
-    background: #F1F5F9;
-    color: #64748B;
+    background: #f1f5f9;
+    color: #64748b;
 }
 
 .hafalan-modal-setoran {
@@ -890,12 +974,12 @@ body.tahfiz-body, .tahfiz-app {
 #modalInputSetoran .modal-title {
     font-size: 18px;
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 .hafalan-modal-sub {
     margin: 4px 0 0;
-    color: #64748B;
+    color: #64748b;
     font-size: 13px;
 }
 
@@ -918,17 +1002,17 @@ body.tahfiz-body, .tahfiz-app {
     margin-bottom: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
 }
 
 #modalInputSetoran .hafalan-field {
-    background-color: #EEF2F6;
-    border: 1px solid #E2E8F0;
+    background-color: #eef2f6;
+    border: 1px solid #e2e8f0;
     border-radius: 10px;
     height: 44px;
     padding: 10px 14px;
     font-size: 14px;
-    color: #1E293B;
+    color: #1e293b;
     box-shadow: none;
 }
 
@@ -940,13 +1024,13 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 #modalInputSetoran .hafalan-field:focus {
-    background-color: #EEF2F6;
+    background-color: #eef2f6;
     box-shadow: 0 0 0 3px rgba(17, 117, 109, 0.15);
 }
 
 .hafalan-ayat-error {
     margin: 10px 0 0;
-    color: #DC2626;
+    color: #dc2626;
     font-size: 12.5px;
     font-weight: 600;
 }
@@ -972,24 +1056,24 @@ body.tahfiz-body, .tahfiz-app {
 
 .btn-simpan-setoran {
     flex: 1;
-    background: #11756D;
-    color: #FFFFFF;
+    background: #11756d;
+    color: #ffffff;
 }
 
 .btn-simpan-setoran:hover {
-    background: #0D5C56;
-    color: #FFFFFF;
+    background: #0d5c56;
+    color: #ffffff;
 }
 
 .btn-batal-setoran {
     flex: 1;
-    background: #F1F5F9;
-    color: #EF4444;
+    background: #f1f5f9;
+    color: #ef4444;
 }
 
 .btn-batal-setoran:hover {
-    background: #E2E8F0;
-    color: #DC2626;
+    background: #e2e8f0;
+    color: #dc2626;
 }
 
 .hafalan-modal-mushaf {
@@ -1004,7 +1088,7 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .mushaf-header {
-    background: #E6F4F1;
+    background: #e6f4f1;
     padding: 20px 24px;
     display: flex;
     justify-content: space-between;
@@ -1014,19 +1098,19 @@ body.tahfiz-body, .tahfiz-app {
 
 .mushaf-header h5 {
     margin: 0 0 4px;
-    color: #11756D;
+    color: #11756d;
     font-size: 18px;
     font-weight: 700;
 }
 
 .mushaf-judul-arab {
-    font-family: 'Amiri', serif;
+    font-family: "Amiri", serif;
     font-size: 22px;
 }
 
 .mushaf-header p {
     margin: 0;
-    color: #64748B;
+    color: #64748b;
     font-size: 13px;
 }
 
@@ -1045,7 +1129,7 @@ body.tahfiz-body, .tahfiz-app {
 .mushaf-filter label {
     font-size: 12px;
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
     margin: 0;
 }
 
@@ -1054,14 +1138,14 @@ body.tahfiz-body, .tahfiz-app {
     height: 38px;
     border-radius: 10px;
     border: none;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     font-size: 13px;
     box-shadow: none;
 }
 
 .mushaf-body {
     position: relative;
-    background: #FFFFFF;
+    background: #ffffff;
     max-height: 440px;
     overflow-y: auto;
     padding: 8px 24px 12px;
@@ -1069,11 +1153,11 @@ body.tahfiz-body, .tahfiz-app {
 
 .mushaf-ayat {
     padding: 14px 8px 16px;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 .mushaf-ayat.aktif {
-    background: #F0FDF9;
+    background: #f0fdf9;
     border-radius: 12px;
 }
 
@@ -1089,8 +1173,8 @@ body.tahfiz-body, .tahfiz-app {
     height: 36px;
     min-width: 36px;
     border-radius: 10px;
-    background: #E6F4F1;
-    color: #11756D;
+    background: #e6f4f1;
+    color: #11756d;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1103,15 +1187,15 @@ body.tahfiz-body, .tahfiz-app {
     margin: 0;
     text-align: right;
     direction: rtl;
-    font-family: 'Amiri', serif;
+    font-family: "Amiri", serif;
     font-size: 24px;
     line-height: 2;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 .mushaf-latin {
     margin: 8px 0 2px;
-    color: #11756D;
+    color: #11756d;
     font-weight: 700;
     font-size: 14.5px;
 }
@@ -1124,7 +1208,7 @@ body.tahfiz-body, .tahfiz-app {
 
 .mushaf-ket {
     margin: 6px 0 0;
-    color: #94A3B8;
+    color: #94a3b8;
     font-size: 12px;
 }
 
@@ -1132,24 +1216,24 @@ body.tahfiz-body, .tahfiz-app {
     display: flex;
     justify-content: flex-end;
     padding: 16px 24px 20px;
-    background: #FFFFFF;
+    background: #ffffff;
 }
 
 .btn-tutup-mushaf {
-    background: #11756D;
-    color: #FFFFFF;
+    background: #11756d;
+    color: #ffffff;
     padding: 0 22px;
 }
 
 .btn-tutup-mushaf:hover {
-    background: #0D5C56;
-    color: #FFFFFF;
+    background: #0d5c56;
+    color: #ffffff;
 }
 
 #toastHafalan {
     border: none;
     border-radius: 12px;
-    background: #FFFFFF;
+    background: #ffffff;
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
 }
 
@@ -1157,7 +1241,7 @@ body.tahfiz-body, .tahfiz-app {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    color: #14532D;
+    color: #14532d;
     font-size: 13.5px;
     font-weight: 600;
 }
@@ -1181,14 +1265,14 @@ body.tahfiz-body, .tahfiz-app {
     background: #ffffff;
     border-radius: 14px;
     padding: 20px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
     transition: transform 0.2s;
 }
 
 .kpi-stat-card:hover {
     transform: translateY(-2px);
-    border-color: #11756D;
+    border-color: #11756d;
 }
 
 .santri-avatar-initial {
@@ -1201,16 +1285,16 @@ body.tahfiz-body, .tahfiz-app {
     justify-content: center;
     font-size: 0.82rem;
     font-weight: 700;
-    background: #F1F5F9;
+    background: #f1f5f9;
     color: #475569;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     transition: all 0.2s ease;
 }
 
 .santri-select-card.active .santri-avatar-initial {
-    background: #11756D;
+    background: #11756d;
     color: #ffffff;
-    border-color: #11756D;
+    border-color: #11756d;
 }
 
 .row-surah-clickable {
@@ -1218,7 +1302,7 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .row-surah-clickable:hover {
-    background-color: #F8FAFC !important;
+    background-color: #f8fafc !important;
 }
 
 .row-surah-clickable:hover .btn-tahfiz {
@@ -1227,7 +1311,7 @@ body.tahfiz-body, .tahfiz-app {
 
 /* ── Tab Target Hafalan Santri (Figma Exact) ─────────────────── */
 .target-panel {
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     border-radius: 16px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
@@ -1236,41 +1320,41 @@ body.tahfiz-body, .tahfiz-app {
     display: flex;
     align-items: center;
     gap: 12px;
-    border: 1.5px solid #E2E8F0;
+    border: 1.5px solid #e2e8f0;
     border-radius: 12px;
-    background: #FFFFFF;
+    background: #ffffff;
     padding: 12px 14px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .target-siswa-card:hover {
-    border-color: #11756D;
-    background: #F8FFFD;
+    border-color: #11756d;
+    background: #f8fffd;
     transform: translateX(2px);
 }
 
 .target-siswa-card.aktif {
-    border-color: #11756D !important;
-    background: #F0FDF9 !important;
-    border-left: 5px solid #11756D !important;
+    border-color: #11756d !important;
+    background: #f0fdf9 !important;
+    border-left: 5px solid #11756d !important;
 }
 
 .target-field {
     height: 44px;
     border-radius: 10px;
-    border: 1px solid #E2E8F0;
-    background-color: #F8FAFC;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
     font-size: 13.5px;
-    color: #1E293B;
+    color: #1e293b;
     transition: border-color 0.15s ease;
 }
 
 .target-field:focus {
-    border-color: #11756D;
+    border-color: #11756d;
     outline: none;
     box-shadow: 0 0 0 3px rgba(17, 117, 109, 0.15);
-    background-color: #FFFFFF;
+    background-color: #ffffff;
 }
 
 .target-select {
@@ -1284,8 +1368,8 @@ body.tahfiz-body, .tahfiz-app {
 
 .btn-target-simpan {
     height: 44px;
-    background-color: #11756D;
-    color: #FFFFFF;
+    background-color: #11756d;
+    color: #ffffff;
     border: none;
     border-radius: 10px;
     font-weight: 700;
@@ -1299,15 +1383,15 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .btn-target-simpan:hover {
-    background-color: #0D5C56;
-    color: #FFFFFF;
+    background-color: #0d5c56;
+    color: #ffffff;
     box-shadow: 0 4px 12px rgba(17, 117, 109, 0.25);
 }
 
 .btn-target-batal {
     height: 44px;
-    background-color: #E2E8F0;
-    color: #EF4444;
+    background-color: #e2e8f0;
+    color: #ef4444;
     border: none;
     border-radius: 10px;
     font-weight: 700;
@@ -1322,111 +1406,13 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .btn-target-batal:hover {
-    background-color: #CBD5E1;
-    color: #DC2626;
+    background-color: #cbd5e1;
+    color: #dc2626;
 }
 
 .preset-pill-btn {
-    border: 1.5px solid #CBD5E1;
-    background: #FFFFFF;
-    color: #334155;
-    font-size: 12.5px;
-    font-weight: 600;
-    padding: 7px 14px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.preset-pill-btn:hover {
-    border-color: #11756D;
-    background: #F0FDF9;
-    color: #11756D;
-    transform: translateY(-1px);
-}
-
-.preset-pill-btn.active {
-    border-color: #11756D;
-    background: #11756D;
-    color: #FFFFFF;
-    box-shadow: 0 2px 8px rgba(17, 117, 109, 0.25);
-}
-
-.duration-pill-btn {
-    border: 1px solid #E2E8F0;
-    background: #F8FAFC;
-    color: #475569;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.duration-pill-btn:hover, .duration-pill-btn.active {
-    border-color: #11756D;
-    background: #E6F4F1;
-    color: #11756D;
-}
-
-.visual-route-card {
-    background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
-    border: 1.5px solid #86EFAC;
-    border-radius: 14px;
-    padding: 16px 20px;
-    position: relative;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════
-   USTADZ HALAMAN — Selector tambahan (dipindah dari inline style)
-   ═══════════════════════════════════════════════════════════════ */
-
-/* Surah Selector Button (tab Hafalan) */
-.surah-select-btn {
-    border: 1.5px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 10px 14px;
-    cursor: pointer;
+    border: 1.5px solid #cbd5e1;
     background: #ffffff;
-    text-align: left;
-    transition: all 0.2s;
-    width: 100%;
-}
-
-.surah-select-btn:hover {
-    border-color: #11756D;
-    background: #F4F7F6;
-}
-
-.surah-select-btn.active {
-    border-color: #11756D;
-    background: #E6F4F1;
-    font-weight: 700;
-    color: #0D5C56;
-}
-
-/* Hafalan Tab — Panel kiri komentar override */
-/* Panel Kiri – Search */
-.hafalan-panel-title i {
-    color: #334155;
-}
-
-/* Panel Kanan – komentar label tabel */
-.hafalan-surah-head > div > p {
-    margin: 0;
-    color: #64748B;
-    font-size: 13.5px;
-}
-
-/* Preset Pill & Duration (tab Target) */
-.preset-pill-btn {
-    border: 1.5px solid #CBD5E1;
-    background: #FFFFFF;
     color: #334155;
     font-size: 12.5px;
     font-weight: 600;
@@ -1440,22 +1426,22 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .preset-pill-btn:hover {
-    border-color: #11756D;
-    background: #F0FDF9;
-    color: #11756D;
+    border-color: #11756d;
+    background: #f0fdf9;
+    color: #11756d;
     transform: translateY(-1px);
 }
 
 .preset-pill-btn.active {
-    border-color: #11756D;
-    background: #11756D;
-    color: #FFFFFF;
+    border-color: #11756d;
+    background: #11756d;
+    color: #ffffff;
     box-shadow: 0 2px 8px rgba(17, 117, 109, 0.25);
 }
 
 .duration-pill-btn {
-    border: 1px solid #E2E8F0;
-    background: #F8FAFC;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
     color: #475569;
     font-size: 11.5px;
     font-weight: 600;
@@ -1467,14 +1453,112 @@ body.tahfiz-body, .tahfiz-app {
 
 .duration-pill-btn:hover,
 .duration-pill-btn.active {
-    border-color: #11756D;
-    background: #E6F4F1;
-    color: #11756D;
+    border-color: #11756d;
+    background: #e6f4f1;
+    color: #11756d;
 }
 
 .visual-route-card {
-    background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
-    border: 1.5px solid #86EFAC;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border: 1.5px solid #86efac;
+    border-radius: 14px;
+    padding: 16px 20px;
+    position: relative;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   USTADZ HALAMAN — Selector tambahan (dipindah dari inline style)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Surah Selector Button (tab Hafalan) */
+.surah-select-btn {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    background: #ffffff;
+    text-align: left;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.surah-select-btn:hover {
+    border-color: #11756d;
+    background: #f4f7f6;
+}
+
+.surah-select-btn.active {
+    border-color: #11756d;
+    background: #e6f4f1;
+    font-weight: 700;
+    color: #0d5c56;
+}
+
+/* Hafalan Tab — Panel kiri komentar override */
+/* Panel Kiri – Search */
+.hafalan-panel-title i {
+    color: #334155;
+}
+
+/* Panel Kanan – komentar label tabel */
+.hafalan-surah-head > div > p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13.5px;
+}
+
+/* Preset Pill & Duration (tab Target) */
+.preset-pill-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.preset-pill-btn:hover {
+    border-color: #11756d;
+    background: #f0fdf9;
+    color: #11756d;
+    transform: translateY(-1px);
+}
+
+.preset-pill-btn.active {
+    border-color: #11756d;
+    background: #11756d;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(17, 117, 109, 0.25);
+}
+
+.duration-pill-btn {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.duration-pill-btn:hover,
+.duration-pill-btn.active {
+    border-color: #11756d;
+    background: #e6f4f1;
+    color: #11756d;
+}
+
+.visual-route-card {
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border: 1.5px solid #86efac;
     border-radius: 14px;
     padding: 16px 20px;
     position: relative;
@@ -1488,17 +1572,17 @@ body.tahfiz-body, .tahfiz-app {
 #searchMurajaahSiswa {
     width: 100%;
     height: 42px;
-    border: 1px solid #E2E8F0;
-    background: #F1F5F9;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
     border-radius: 10px;
     padding: 0 14px 0 38px;
     font-size: 13.5px;
-    color: #1E293B;
+    color: #1e293b;
     outline: none;
 }
 
 #searchMurajaahSiswa::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
 }
 
 #searchMurajaahSiswa:focus {
@@ -1538,7 +1622,7 @@ body.tahfiz-body, .tahfiz-app {
 #modalEvaluasiMurajaah .modal-title {
     font-size: 18px;
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 #modalEvaluasiMurajaah .modal-body {
@@ -1551,13 +1635,13 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 #modalEvaluasiMurajaah .hafalan-field {
-    background-color: #EEF2F6;
-    border: 1px solid #E2E8F0;
+    background-color: #eef2f6;
+    border: 1px solid #e2e8f0;
     border-radius: 10px;
     height: 44px;
     padding: 10px 14px;
     font-size: 14px;
-    color: #1E293B;
+    color: #1e293b;
     box-shadow: none;
 }
 
@@ -1568,15 +1652,15 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 #modalEvaluasiMurajaah .hafalan-field:focus {
-    border-color: #11756D;
+    border-color: #11756d;
     box-shadow: 0 0 0 3px rgba(17, 117, 109, 0.15);
 }
 
 /* Select dikunci (disabled) di modal Murajaah */
 #murajaahAyatAwal,
 #murajaahAyatAkhir {
-    background-color: #F1F5F9 !important;
-    color: #64748B !important;
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
     cursor: not-allowed !important;
     opacity: 1;
 }
@@ -1600,7 +1684,7 @@ body.tahfiz-body, .tahfiz-app {
 
 /* State peringatan saat nilai melebihi maks */
 .hafalan-input-ayat--warn {
-    border-color: #D97706 !important;
+    border-color: #d97706 !important;
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18) !important;
 }
 
@@ -1608,7 +1692,7 @@ body.tahfiz-body, .tahfiz-app {
 .hafalan-ayat-hint {
     display: block;
     font-size: 11.5px;
-    color: #64748B;
+    color: #64748b;
     margin-top: 4px;
     line-height: 1.4;
     min-height: 1.4em; /* cegah layout shift saat teks muncul */
@@ -1630,13 +1714,15 @@ body.tahfiz-body, .tahfiz-app {
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     background: rgba(255, 255, 255, 0.92);
-    color: #0F172A;
+    color: #0f172a;
     font-size: 13.5px;
     font-weight: 600;
     text-align: center;
     padding: 0 8px;
     outline: none;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
     /* Sembunyikan spinner */
     -moz-appearance: textfield;
     appearance: textfield;
@@ -1649,13 +1735,13 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .mushaf-filter-input:focus {
-    border-color: #11756D;
+    border-color: #11756d;
     box-shadow: 0 0 0 3px rgba(17, 117, 109, 0.22);
     background: #fff;
 }
 
 .mushaf-filter-input::placeholder {
-    color: #94A3B8;
+    color: #94a3b8;
     font-weight: 400;
 }
 
@@ -1665,7 +1751,7 @@ body.tahfiz-body, .tahfiz-app {
     height: 38px;
     border: none;
     border-radius: 10px;
-    background: #11756D;
+    background: #11756d;
     color: #fff;
     display: inline-flex;
     align-items: center;
@@ -1677,7 +1763,7 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 .mushaf-filter-btn:hover {
-    background: #0D5C56;
+    background: #0d5c56;
 }
 
 .mushaf-filter-btn:active {
@@ -1688,7 +1774,7 @@ body.tahfiz-body, .tahfiz-app {
 .mushaf-filter-feedback {
     display: block;
     font-size: 11px;
-    color: #FDE68A;
+    color: #fde68a;
     margin-top: 4px;
     line-height: 1.4;
     white-space: nowrap;
@@ -1698,11 +1784,10 @@ body.tahfiz-body, .tahfiz-app {
 .mushaf-filter label {
     font-size: 12px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.80);
+    color: rgba(255, 255, 255, 0.8);
     margin-bottom: 4px;
     display: block;
 }
-
 
 /* ═══════════════════════════════════════════════════════════════
    MODUL SISWA — Badge Kualitas Hafalan & Tombol Lihat Detail
@@ -1717,8 +1802,8 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    background-color: #DCFCE7;
-    color: #15803D;
+    background-color: #dcfce7;
+    color: #15803d;
 }
 
 /* Badge Kualitas Hafalan — Kurang Lancar */
@@ -1730,8 +1815,8 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    background-color: #FEF3C7;
-    color: #B45309;
+    background-color: #fef3c7;
+    color: #b45309;
 }
 
 /* Badge Kualitas Hafalan — Tidak Lancar */
@@ -1743,8 +1828,8 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    background-color: #FEE2E2;
-    color: #B91C1C;
+    background-color: #fee2e2;
+    color: #b91c1c;
 }
 
 /* Badge Kategori — Setoran (teal lembut) */
@@ -1756,8 +1841,8 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    background-color: #E6F4F1;
-    color: #11756D;
+    background-color: #e6f4f1;
+    color: #11756d;
 }
 
 /* Badge Kategori — Murajaah (amber lembut) */
@@ -1769,8 +1854,8 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    background-color: #FEF3C7;
-    color: #B45309;
+    background-color: #fef3c7;
+    color: #b45309;
 }
 
 /* Badge Kategori — Hafalan Baru (teal lembut) */
@@ -1782,8 +1867,8 @@ body.tahfiz-body, .tahfiz-app {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    background-color: #E6F4F1;
-    color: #11756D;
+    background-color: #e6f4f1;
+    color: #11756d;
 }
 
 /* Tombol ikon Lihat Detail */
@@ -1791,23 +1876,25 @@ body.tahfiz-body, .tahfiz-app {
     width: 32px;
     height: 32px;
     min-width: 32px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
-    background: #F8FAFC;
-    color: #11756D;
+    background: #f8fafc;
+    color: #11756d;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     font-size: 15px;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
     text-decoration: none;
 }
 
 .btn-lihat-detail:hover {
-    background: #E6F4F1;
-    border-color: #11756D;
-    color: #0D5C56;
+    background: #e6f4f1;
+    border-color: #11756d;
+    color: #0d5c56;
 }
 
 /* Modal Detail Riwayat Siswa */
@@ -1818,7 +1905,7 @@ body.tahfiz-body, .tahfiz-app {
 }
 
 #modalDetailRiwayatSiswa .modal-header {
-    background: #E6F4F1;
+    background: #e6f4f1;
     border-radius: 16px 16px 0 0;
     border-bottom: none;
     padding: 20px 24px;
@@ -1827,7 +1914,7 @@ body.tahfiz-body, .tahfiz-app {
 #modalDetailRiwayatSiswa .modal-title {
     font-size: 17px;
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
 }
 
 #modalDetailRiwayatSiswa .modal-body {
@@ -1836,7 +1923,7 @@ body.tahfiz-body, .tahfiz-app {
 
 #modalDetailRiwayatSiswa .modal-footer {
     padding: 16px 24px 20px;
-    border-top: 1px solid #F1F5F9;
+    border-top: 1px solid #f1f5f9;
 }
 
 /* Baris info dalam modal detail */
@@ -1845,7 +1932,7 @@ body.tahfiz-body, .tahfiz-app {
     align-items: flex-start;
     gap: 10px;
     padding: 10px 0;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 .detail-info-row:last-child {
@@ -1856,7 +1943,7 @@ body.tahfiz-body, .tahfiz-app {
     min-width: 130px;
     font-size: 12.5px;
     font-weight: 600;
-    color: #64748B;
+    color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding-top: 2px;
@@ -1865,14 +1952,14 @@ body.tahfiz-body, .tahfiz-app {
 .detail-info-value {
     font-size: 14px;
     font-weight: 500;
-    color: #1E293B;
+    color: #1e293b;
     flex: 1;
 }
 
 /* Kotak kutipan catatan ustadz */
 .detail-catatan-box {
-    background: #F4F7F6;
-    border-left: 3px solid #11756D;
+    background: #f4f7f6;
+    border-left: 3px solid #11756d;
     border-radius: 0 8px 8px 0;
     padding: 12px 14px;
     font-size: 13.5px;

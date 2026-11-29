@@ -62,8 +62,10 @@ class RekapTahfidzController extends Controller
         $tanggalSelesai = $periodeAktif['selesai'];
         $labelPeriode   = $periodeAktif['label'];
 
-        // ── Data siswa ───────────────────────────────────────────────────
+        // ── Data siswa (hanya siswa yang sudah masuk halaqah) ─────────────
         $siswaQuery = User::where('role', UserRole::Siswa)
+            ->whereNotNull('halaqah_id')
+            ->whereHas('halaqah')
             ->with([
                 'halaqah:id,nama_halaqah,kode_halaqah',
                 'targetHafalan' => fn ($q) => $q
@@ -133,6 +135,7 @@ class RekapTahfidzController extends Controller
 
         // ── Statistik kartu atas ────────────────────────────────────────
         $totalSetoranPeriode = SetoranHafalan::whereBetween('tanggal_setor', [$tanggalMulai, $tanggalSelesai])
+            ->whereHas('siswa', fn ($q) => $q->whereNotNull('halaqah_id')->whereHas('halaqah'))
             ->when($halaqahIdFilter, fn ($q) => $q->whereHas('siswa', fn ($s) => $s->where('halaqah_id', $halaqahIdFilter)))
             ->count();
 

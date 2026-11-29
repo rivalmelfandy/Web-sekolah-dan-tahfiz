@@ -51,32 +51,47 @@
     {{-- ── FILTER ──────────────────────────────────────────────────────── --}}
     <div class="card border-0 shadow-sm rounded-4 mb-3">
         <div class="card-body p-3 p-md-4">
-            <form method="GET" action="{{ route('siswa.riwayat') }}" class="d-flex flex-wrap align-items-end gap-3">
-                <div style="min-width:160px; flex:1;">
-                    <label class="form-label small fw-semibold text-dark mb-1">
+            <form method="GET" action="{{ route('siswa.riwayat') }}" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4 col-xl-4">
+                    <label for="filterPeriode" class="form-label small fw-semibold text-dark mb-1">
+                        <i class="bi bi-calendar3 me-1" style="color:#117A74;"></i>Periode
+                    </label>
+                    <select id="filterPeriode" name="periode" class="form-select form-select-sm"
+                        style="border-color:#E2E8F0; border-radius:8px;" onchange="this.form.submit()">
+                        @foreach($daftarPeriode as $p)
+                            <option value="{{ $p['key'] }}" {{ $periodeTerpilih === $p['key'] ? 'selected' : '' }}>
+                                {{ $p['label'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3 col-xl-3">
+                    <label for="filterKategori" class="form-label small fw-semibold text-dark mb-1">
                         <i class="bi bi-funnel me-1" style="color:#117A74;"></i>Kategori
                     </label>
-                    <select name="kategori" class="form-select form-select-sm"
-                        style="border-color:#E2E8F0; border-radius:8px;">
+                    <select id="filterKategori" name="kategori" class="form-select form-select-sm"
+                        style="border-color:#E2E8F0; border-radius:8px;" onchange="this.form.submit()">
                         <option value="semua" {{ $filterKategori === 'semua' ? 'selected' : '' }}>Semua</option>
                         <option value="Hafalan" {{ $filterKategori === 'Hafalan' ? 'selected' : '' }}>Hafalan</option>
                         <option value="Murajaah" {{ $filterKategori === 'Murajaah' ? 'selected' : '' }}>Murajaah</option>
                     </select>
                 </div>
-                <div style="min-width:200px; flex:2;">
-                    <label class="form-label small fw-semibold text-dark mb-1">
+                <div class="col-12 col-sm-6 col-md-3 col-xl-3">
+                    <label for="filterSurah" class="form-label small fw-semibold text-dark mb-1">
                         <i class="bi bi-search me-1" style="color:#117A74;"></i>Cari Surah
                     </label>
-                    <input type="text" name="surah" class="form-control form-control-sm" placeholder="Contoh: Al-Baqarah"
-                        value="{{ $filterSurah }}" style="border-color:#E2E8F0; border-radius:8px;">
+                    <input id="filterSurah" type="text" name="surah" class="form-control form-control-sm"
+                        placeholder="Contoh: Al-Baqarah" value="{{ $filterSurah }}"
+                        style="border-color:#E2E8F0; border-radius:8px;">
                 </div>
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-sm fw-semibold px-3"
+                <div class="col-12 col-md-2 col-xl-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm fw-semibold px-3 flex-grow-1"
                         style="background:#117A74; color:#fff; border:none; border-radius:8px;">
                         <i class="bi bi-search me-1"></i>Filter
                     </button>
                     @if($filterKategori !== 'semua' || $filterSurah !== '')
-                        <a href="{{ route('siswa.riwayat') }}" class="btn btn-sm fw-semibold px-3"
+                        <a href="{{ route('siswa.riwayat', ['periode' => $periodeTerpilih]) }}"
+                            class="btn btn-sm fw-semibold px-3"
                             style="background:#F1F5F9; color:#374151; border:none; border-radius:8px;">
                             <i class="bi bi-x me-1"></i>Reset
                         </a>
@@ -123,7 +138,7 @@
                                 <p class="fw-semibold text-dark mb-1">Tidak ada hasil yang cocok</p>
                                 <p class="text-muted small mb-3">
                                     Coba ubah filter atau
-                                    <a href="{{ route('siswa.riwayat') }}" style="color:#117A74;">tampilkan semua</a>.
+                                    <a href="{{ route('siswa.riwayat', ['periode' => $periodeTerpilih]) }}" style="color:#117A74;">tampilkan semua</a>.
                                 </p>
                             @else
                                 <i class="bi bi-journal-x display-5 d-block mb-3 opacity-25"></i>
@@ -139,12 +154,12 @@
                             <table class="table table-hover align-middle mb-0 tbl-siswa">
                                 <thead>
                                     <tr>
-                                        <th class="px-4 py-3">#</th>
-                                        <th class="px-3 py-3">Tanggal</th>
-                                        <th class="px-3 py-3">Kategori</th>
-                                        <th class="px-3 py-3">Surah &amp; Ayat</th>
-                                        <th class="px-3 py-3 text-center">Nilai</th>
-                                        <th class="px-4 py-3">Ustadz</th>
+                                        <th class="px-4 py-3 text-uppercase">No</th>
+                                        <th class="px-3 py-3 text-uppercase">Tanggal</th>
+                                        <th class="px-3 py-3 text-uppercase">Kategori</th>
+                                        <th class="px-3 py-3 text-uppercase">Surah</th>
+                                        <th class="px-3 py-3 text-uppercase">Ayat</th>
+                                        <th class="px-4 py-3 text-uppercase text-center">Nilai</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -159,6 +174,7 @@
                                                 'D', 'E' => ['bg' => '#FEE2E2', 'color' => '#991B1B'],
                                                 default => ['bg' => '#F3F4F6', 'color' => '#374151'],
                                             };
+                                            $namaSurah = preg_replace('/\s*\([^)]+\)\s*$/', '', (string) ($item['nama_surah'] ?? '–'));
                                         @endphp
                                         <tr>
                                             <td class="px-4 py-3 text-muted small">{{ $i + 1 }}</td>
@@ -187,25 +203,26 @@
                                             </td>
 
                                             <td class="px-3 py-3">
-                                                <div class="fw-semibold small text-dark">{{ $item['nama_surah'] }}</div>
+                                                <div class="fw-semibold small text-dark">{{ $namaSurah }}</div>
+                                            </td>
+
+                                            <td class="px-3 py-3 small text-muted text-nowrap">
                                                 @if($item['ayat_awal'] !== null && $item['ayat_akhir'] !== null)
-                                                    <div class="text-muted" style="font-size:.72rem;">
-                                                        Ayat {{ $item['ayat_awal'] }}–{{ $item['ayat_akhir'] }}
-                                                    </div>
+                                                    Ayat {{ $item['ayat_awal'] }}–{{ $item['ayat_akhir'] }}
+                                                @elseif(!empty($item['ayat_range']))
+                                                    {{ $item['ayat_range'] }}
+                                                @else
+                                                    –
                                                 @endif
                                             </td>
 
-                                            <td class="px-3 py-3 text-center">
+                                            <td class="px-4 py-3 text-center">
                                                 @if($kVal !== '–')
                                                     <span class="badge fw-semibold px-2 py-1 rounded-pill"
                                                         style="background:{{ $kBg['bg'] }}; color:{{ $kBg['color'] }}; font-size:.7rem;">
                                                         {{ $kVal }}
                                                     </span>
                                                 @endif
-                                            </td>
-
-                                            <td class="px-4 py-3 small text-muted text-nowrap">
-                                                {{ $item['ustadz'] }}
                                             </td>
                                         </tr>
                                     @endforeach

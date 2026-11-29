@@ -12,12 +12,18 @@
     .tbl-laporan tbody tr:hover td { background: #F0FDF4; }
 
     .filter-bar {
-        background: #F0FDF4;
-        border: 1px solid #A7F3D0;
-        border-radius: 12px;
-        padding: .9rem 1.1rem;
+        background: #ffffff;
+        border: 1px solid #eef2f6;
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
     }
-    .form-select:focus { border-color: #047857; box-shadow: 0 0 0 3px rgba(4,120,87,.12); }
+    .filter-bar .form-select {
+        background-color: #ffffff;
+        border-color: #cbd5e1;
+        border-radius: 8px;
+    }
+    .form-select:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
 
     .btn-detail {
         background: #047857; border: none; color: #fff;
@@ -54,8 +60,8 @@
     <form method="GET" action="{{ route('admin.laporan-tahfiz.index') }}"
           class="d-flex align-items-center gap-3 flex-wrap mb-0 w-100">
         <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-calendar3" style="color:#047857;"></i>
-            <label for="filterPeriode" class="fw-semibold small mb-0" style="color:#065F46;">Periode:</label>
+            <i class="bi bi-calendar3" style="color:#0f766e;"></i>
+            <label for="filterPeriode" class="fw-semibold small mb-0" style="color:#1e293b; white-space:nowrap;">Periode:</label>
             <select id="filterPeriode"
                     name="periode"
                     class="form-select form-select-sm"
@@ -70,8 +76,8 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-funnel-fill" style="color:#047857;"></i>
-            <label for="filterHalaqah" class="fw-semibold small mb-0" style="color:#065F46;">Filter Halaqah:</label>
+            <i class="bi bi-funnel-fill" style="color:#0f766e;"></i>
+            <label for="filterHalaqah" class="fw-semibold small mb-0" style="color:#1e293b; white-space:nowrap;">Filter Halaqah:</label>
             <select id="filterHalaqah"
                     name="halaqah_id"
                     class="form-select form-select-sm"

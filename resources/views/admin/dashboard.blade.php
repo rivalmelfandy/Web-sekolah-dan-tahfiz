@@ -114,19 +114,36 @@
             <div class="card-body p-4">
                 <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                     <h2 class="fw-bold mb-0 h5" style="color:#000000;">
-                        <i class="bi bi-bar-chart-fill me-2" style="color:#10B981;"></i>Capaian per Kelompok Halaqah
+                        <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Capaian per Kelompok Halaqah
                     </h2>
-                    <span class="text-muted small">Bulan Berjalan</span>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="text-muted small">Minggu Ini</span>
+                        @if($grafikMingguan->isNotEmpty())
+                        <select id="pilihanHalaqah" class="form-select form-select-sm"
+                                style="width:auto; min-width:160px; border-color:#E2E8F0; border-radius:8px; font-size:.8rem;">
+                            @foreach($grafikMingguan as $gh)
+                                <option value="{{ $loop->index }}">{{ $gh['nama_halaqah'] }}</option>
+                            @endforeach
+                        </select>
+                        @endif
+                    </div>
+                </div>
+                <div class="text-muted small mb-3" style="font-size:.72rem;">
+                    <i class="bi bi-calendar3 me-1"></i>{{ $labelMinggu }}
                 </div>
 
-                @if(count($grafikLabels) === 0)
+                @if($grafikMingguan->isEmpty())
                     <div class="text-center py-5 text-muted">
                         <i class="bi bi-bar-chart display-5 d-block mb-2 opacity-25"></i>
                         <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambah halaqah</a> untuk melihat grafik.</p>
                     </div>
                 @else
-                    <div style="position:relative; height:240px;">
-                        <canvas id="grafikCapaian"></canvas>
+                    <div id="grafik-kosong" class="text-center py-5 text-muted" style="display:none;">
+                        <i class="bi bi-people display-5 d-block mb-2 opacity-25"></i>
+                        <p class="mb-0 small">Belum ada siswa di halaqah ini.</p>
+                    </div>
+                    <div id="grafik-wrapper" style="position: relative; height: 260px; width: 100%;">
+                        <canvas id="grafikHalaqahChart"></canvas>
                     </div>
                 @endif
             </div>
@@ -152,13 +169,18 @@
                 <div class="d-flex flex-column gap-2">
                     <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
                          style="background:rgba(17,122,116,.07);">
-                        <span class="small text-muted">Total Setoran</span>
-                        <span class="fw-bold small" style="color:#117A74;">{{ $totalSiswaDalamHalaqah > 0 ? '–' : '0' }} catatan</span>
+                        <span class="small text-muted">Ustadz</span>
+                        <span class="fw-bold small" style="color:#117A74;">{{ $totalUstadz ?? 0 }} user</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
                          style="background:rgba(17,122,116,.07);">
-                        <span class="small text-muted">Halaqah Berisi Siswa</span>
-                        <span class="fw-bold small" style="color:#117A74;">{{ $ringkasanHalaqah->where('status','Aktif')->count() }} kelompok</span>
+                        <span class="small text-muted">Siswa</span>
+                        <span class="fw-bold small" style="color:#117A74;">{{ $totalSiswaDalamHalaqah ?? 0 }} user</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
+                         style="background:rgba(17,122,116,.07);">
+                        <span class="small text-muted">Halaqah</span>
+                        <span class="fw-bold small" style="color:#117A74;">{{ $totalHalaqah ?? 0 }} kelompok</span>
                     </div>
                 </div>
 
@@ -179,7 +201,7 @@
 <div class="card border-0 shadow-sm rounded-4">
     <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0 d-flex align-items-center justify-content-between flex-wrap gap-2">
         <h2 class="fw-bold mb-0 h5" style="color:#000000;">
-            <i class="bi bi-table me-2" style="color:#3B82F6;"></i>Ringkasan Kelompok Halaqah
+            <i class="bi bi-table me-2" style="color:#0f172a;"></i>Ringkasan Kelompok Halaqah
         </h2>
         <a href="{{ route('admin.halaqah.index') }}"
            class="btn btn-sm fw-semibold rounded-pill px-3"
@@ -200,7 +222,6 @@
                     <tr>
                         <th class="px-4 py-3 small fw-semibold text-uppercase" style="color:#000000; letter-spacing:.04em;">Nama Halaqah</th>
                         <th class="px-3 py-3 small fw-semibold text-uppercase" style="color:#000000; letter-spacing:.04em;">Ustadz Pembimbing</th>
-                        <th class="px-3 py-3 small fw-semibold text-uppercase" style="color:#000000; letter-spacing:.04em;">Target Hafalan</th>
                         <th class="px-3 py-3 small fw-semibold text-uppercase text-center" style="color:#000000; letter-spacing:.04em;">Rata-Rata Capaian</th>
                         <th class="px-4 py-3 small fw-semibold text-uppercase text-center" style="color:#000000; letter-spacing:.04em;">Jumlah Siswa</th>
                     </tr>
@@ -212,7 +233,6 @@
                             <div class="fw-semibold small" style="color:#000000;">{{ $row['nama_halaqah'] }}</div>
                         </td>
                         <td class="px-3 py-3 text-muted small">{{ $row['ustadz'] }}</td>
-                        <td class="px-3 py-3 text-muted small">{{ $row['target_juz'] }}</td>
                         <td class="px-3 py-3 text-center">
                             @php $pct = $row['capaian']; @endphp
                             <div class="d-flex align-items-center justify-content-center gap-2">
@@ -243,58 +263,102 @@
     .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.08) !important; }
 </style>
 
-@endsection
-
-{{-- ── CHART.JS ─────────────────────────────────────────────────────── --}}
-@if(count($grafikLabels) > 0)
-@section('scripts')
+{{-- ── CHART.JS – Capaian per Kelompok Halaqah ──────────────────────── --}}
+@if($grafikMingguan->isNotEmpty())
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
-        integrity="sha256-oCV/FBfCMvjSHxNE5QRNEFkLXBkMFHzYLBolbSEfHTg=" crossorigin="anonymous"></script>
+        crossorigin="anonymous"></script>
 <script>
-(function () {
-    const labels = @json($grafikLabels);
-    const data   = @json($grafikData);
+document.addEventListener('DOMContentLoaded', function () {
+    const allData = @json($grafikMingguan);
 
-    const teal = 'rgba(17,122,116,.85)';
-    const colors = data.map(v =>
-        v >= 75 ? teal :
-        v >= 50 ? 'rgba(217,119,6,.85)' :
-                  'rgba(220,38,38,.85)'
-    );
+    /** @type {Chart|null} */
+    let chartInstance = null;
 
-    new Chart(document.getElementById('grafikCapaian'), {
-        type: 'bar',
-        data: {
-            labels,
-            datasets: [{
-                label: 'Rata-rata Capaian (%)',
-                data,
-                backgroundColor: colors,
-                borderRadius: 8,
-                borderSkipped: false,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y}%` } }
+    function renderChart(index) {
+        const halaqah = allData[index] ?? null;
+
+        const wrapper = document.getElementById('grafik-wrapper');
+        const kosong  = document.getElementById('grafik-kosong');
+
+        if (!halaqah || !halaqah.labels || halaqah.labels.length === 0) {
+            if (wrapper) { wrapper.style.display = 'none'; }
+            if (kosong)  { kosong.style.display = ''; }
+            if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+            return;
+        }
+
+        if (wrapper) { wrapper.style.display = ''; }
+        if (kosong)  { kosong.style.display = 'none'; }
+
+        const ctx = document.getElementById('grafikHalaqahChart');
+        if (!ctx) return;
+
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: halaqah.labels,
+                datasets: [{
+                    label: 'Hari Setoran',
+                    data: halaqah.data,
+                    backgroundColor: '#2563eb',
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    maxBarThickness: 48,
+                }]
             },
-            scales: {
-                y: {
-                    min: 0, max: 100,
-                    ticks: { callback: v => v + '%', font: { size: 11 }, color: '#64748B' },
-                    grid: { color: 'rgba(0,0,0,.05)' }
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (item) {
+                                return ' ' + item.parsed.y + ' dari 7 hari';
+                            }
+                        }
+                    }
                 },
-                x: {
-                    ticks: { font: { size: 11 }, color: '#64748B' },
-                    grid: { display: false }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        min: 0,
+                        max: 7,
+                        ticks: {
+                            stepSize: 1,
+                            callback: function (v) { return v + ' hari'; },
+                            font: { size: 11 },
+                            color: '#64748B'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Hari Setoran',
+                            font: { size: 11 },
+                            color: '#64748B'
+                        },
+                        grid: { color: 'rgba(0,0,0,.05)' }
+                    },
+                    x: {
+                        ticks: { font: { size: 11 }, color: '#64748B' },
+                        grid: { display: false }
+                    }
                 }
             }
-        }
-    });
-})();
+        });
+    }
+
+    // Render halaqah sesuai pilihan awal <select>
+    const selector = document.getElementById('pilihanHalaqah');
+    if (selector) {
+        renderChart(parseInt(selector.value, 10) || 0);
+        selector.addEventListener('change', function () {
+            renderChart(parseInt(this.value, 10) || 0);
+        });
+    }
+});
 </script>
-@endsection
 @endif
+
+@endsection

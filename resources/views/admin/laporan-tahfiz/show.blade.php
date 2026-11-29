@@ -292,6 +292,7 @@
                 <div style="font-size:15pt; font-weight:700; color:#000000;">KARTU HAFALAN &amp; MUROJA'AH AL-QUR'AN</div>
                 <div style="font-size:13pt; color:#000000;">PROGRAM TAHFIDZ AL-QUR'AN</div>
                 <div style="font-size:13pt; color:#000000;">SMA IT AL-FADHILAH PEKANBARU</div>
+                <div style="font-size:10pt; font-weight:600; color:#000000; margin-top:2px;">{{ $labelPeriode }}</div>
                 <div style="font-size:9pt; color:#334155;">Jl. Muhajirin No. RT/RW. 04/09 Kel. Sidomulyo Barat, Pekanbaru -
                     Riau 28294</div>
             </div>
@@ -317,53 +318,54 @@
         <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:0;">
             <thead>
                 <tr style="background:#267308; color:#FFFFFF;">
-                    <th
-                        style="width:7%;  border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
+                    <th style="width:6%;  border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
                         NO</th>
-                    <th
-                        style="width:35%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:left;">
-                        NAMA SURAH</th>
-                    <th
-                        style="width:23%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
+                    <th style="width:19%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
                         TANGGAL SETORAN</th>
-                    <th
-                        style="width:20%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
+                    <th style="width:28%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:left;">
+                        NAMA SURAH</th>
+                    <th style="width:16%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
+                        AYAT SETORAN</th>
+                    <th style="width:16%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
                         KATEGORI</th>
-                    <th
-                        style="width:15%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
-                        INDEKS</th>
+                    <th style="width:15%; border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; text-align:center;">
+                        NILAI</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($aktivitas as $j => $item)
                     @php
-                        $bgKat = $item['kategori'] === 'Hafalan'
+                        $bgKat      = $item['kategori'] === 'Hafalan'
                             ? 'background:#BAFC8C; color:#086314;'
                             : 'background:#FFE6A8; color:#634F08;';
-                        $nilaiPrint = $item['nilai'] ?? '–';
+                        $nilaiPrint  = $item['nilai'] ?? '–';
                         $indeksPrint = $item['indeks']?->value ?? '–';
+
+                        // Pisahkan nama surah dan rentang ayat dari nama_surah.
+                        // Format yang dikirim controller: "Al-Fatihah (1–7)" atau hanya "Al-Fatihah".
+                        $surahFull  = $item['nama_surah'] ?? '–';
+                        preg_match('/^(.*?)\s*\(([^)]+)\)\s*$/', $surahFull, $m);
+                        $surahNama  = $m[1] ?? $surahFull;
+                        $ayatRange  = $m[2] ?? ($item['ayat_range'] ?? '–');
                     @endphp
                     <tr>
-                        <td
-                            style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center;">
+                        <td style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center;">
                             {{ $j + 1 }}</td>
-                        <td
-                            style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:left;">
-                            {{ $item['nama_surah'] }}</td>
-                        <td
-                            style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center;">
+                        <td style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center;">
                             {{ $item['tanggal']->translatedFormat('d F Y') }}</td>
+                        <td style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:left;">
+                            {{ $surahNama }}</td>
+                        <td style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center;">
+                            {{ $ayatRange }}</td>
                         <td style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; text-align:center;">
-                            <span
-                                style="{{ $bgKat }} border-radius:4px; padding:1px 7px; font-weight:700; font-size:8.5pt; display:inline-block;">{{ $item['kategori'] }}</span>
+                            <span style="{{ $bgKat }} border-radius:4px; padding:1px 7px; font-weight:700; font-size:8.5pt; display:inline-block;">{{ $item['kategori'] }}</span>
                         </td>
-                        <td
-                            style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center; font-weight:600;">
+                        <td style="border:1px solid #475569 !important; padding:5px 8px; font-size:9pt; color:#000000; text-align:center; font-weight:600;">
                             {{ $nilaiPrint }} ({{ $indeksPrint }})</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5"
+                        <td colspan="6"
                             style="border:1px solid #475569 !important; padding:10px 8px; font-size:9pt; color:#475569; text-align:center; font-style:italic;">
                             Belum ada riwayat hafalan atau murajaah untuk siswa ini.
                         </td>
@@ -371,14 +373,22 @@
                 @endforelse
             </tbody>
             <tfoot>
+                @php
+                    $allNilai    = $aktivitas->pluck('nilai')->filter()->map(fn($v) => (int) $v);
+                    $rataFoot    = $allNilai->isNotEmpty() ? round($allNilai->average(), 1) : null;
+                    $indeksFoot  = $rataFoot !== null
+                        ? \App\Enums\NilaiIndeks::dariNilai($rataFoot)->value
+                        : '–';
+                    $rataDisplay = $rataFoot !== null ? "{$rataFoot} ({$indeksFoot})" : '–';
+                @endphp
                 <tr style="background:#F1F5F9;">
-                    <td colspan="4"
+                    <td colspan="5"
                         style="border:1px solid #475569 !important; padding:6px 10px; font-size:9pt; font-weight:700; color:#000000; text-align:right;">
-                        TOTAL CATATAN
+                        RATA-RATA NILAI
                     </td>
                     <td
                         style="border:1px solid #475569 !important; padding:6px 8px; font-size:9pt; font-weight:700; color:#000000; text-align:center;">
-                        {{ $aktivitas->count() }} aktivitas
+                        {{ $rataDisplay }}
                     </td>
                 </tr>
             </tfoot>
@@ -425,14 +435,30 @@
                         <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Dashboard</a>
                     </li>
                     <li class="breadcrumb-item">
-                        <a href="{{ route('admin.laporan-tahfiz.index') }}" class="text-decoration-none">Laporan Tahfiz</a>
+                        <a href="{{ route('admin.laporan-tahfiz.index', ['periode' => $periodeTerpilih]) }}" class="text-decoration-none">Laporan Tahfiz</a>
                     </li>
                     <li class="breadcrumb-item active">Detail Siswa</li>
                 </ol>
             </nav>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.laporan-tahfiz.index') }}" class="btn btn-sm btn-outline-secondary fw-semibold">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <form method="GET" action="{{ route('admin.laporan-tahfiz.show', $siswa->id) }}" class="d-flex align-items-center gap-2 mb-0">
+                <label for="filterPeriodeShow" class="fw-semibold small mb-0 text-muted text-nowrap">
+                    <i class="bi bi-calendar3 me-1"></i>Periode:
+                </label>
+                <select id="filterPeriodeShow"
+                        name="periode"
+                        class="form-select form-select-sm"
+                        style="min-width:240px;"
+                        onchange="this.form.submit()">
+                    @foreach($daftarPeriode as $p)
+                        <option value="{{ $p['key'] }}" {{ $periodeTerpilih === $p['key'] ? 'selected' : '' }}>
+                            {{ $p['label'] }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+            <a href="{{ route('admin.laporan-tahfiz.index', ['periode' => $periodeTerpilih]) }}" class="btn btn-sm btn-outline-secondary fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i>Kembali
             </a>
             <button type="button" class="btn-cetak" onclick="window.print()">

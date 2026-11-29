@@ -148,7 +148,8 @@
                     </div>
                     <div>
                         <div class="fw-bold fs-4 lh-1" style="color:#065F46;">{{ $statTotal['setoran'] }}</div>
-                        <div class="text-muted small mt-1">Total Setoran (12 Bln)</div>
+                        <div class="text-muted small mt-1">Total Setoran</div>
+                        <div style="font-size:.68rem; color:#6B7280; margin-top:.15rem;">{{ $labelPeriode }}</div>
                     </div>
                 </div>
             </div>
@@ -171,57 +172,66 @@
         </div>
     </div>
 
-    {{-- ── FILTER DROPDOWN HALAQAH ─────────────────────────────────────── --}}
-    <div class="filter-bar mb-4 d-flex flex-wrap align-items-center gap-3">
-        <i class="bi bi-funnel-fill" style="color:#047857;"></i>
-        <span class="fw-semibold small" style="color:#065F46;">Filter Halaqah:</span>
+    {{-- ── FILTER DROPDOWN PERIODE & HALAQAH ───────────────────────────── --}}
+    <div class="filter-bar mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <i class="bi bi-funnel-fill" style="color:#047857;"></i>
+            <span class="fw-semibold small" style="color:#065F46;">Filter:</span>
+        </div>
 
         <form method="GET" action="{{ route('admin.rekap-tahfidz') }}"
-            class="d-flex align-items-center gap-2 flex-wrap mb-0" id="formFilter">
-            <select name="halaqah_id" id="halaqah_id" class="form-select form-select-sm"
-                style="min-width:200px; max-width:280px;" onchange="this.form.submit()">
-                <option value="">— Semua Halaqah —</option>
-                @foreach($halaqahOptions as $h)
-                    <option value="{{ $h->id }}" {{ $halaqahIdFilter == $h->id ? 'selected' : '' }}>
-                        [{{ $h->kode_halaqah }}] {{ $h->nama_halaqah }}
-                    </option>
-                @endforeach
-            </select>
-        </form>
+              class="d-flex align-items-center gap-2 flex-wrap mb-0" id="formFilter">
 
-        @if($halaqahIdFilter)
-            @php $aktif = $halaqahOptions->firstWhere('id', $halaqahIdFilter); @endphp
-            <span class="badge rounded-pill fw-semibold px-3 py-1 small"
-                style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7;">
-                <i class="bi bi-check-circle me-1"></i>
-                {{ $aktif?->nama_halaqah ?? 'Halaqah #' . $halaqahIdFilter }}
-            </span>
-            <a href="{{ route('admin.rekap-tahfidz') }}" class="btn btn-sm fw-semibold"
-                style="background:transparent; border:1px solid #DC2626; color:#DC2626; border-radius:8px; font-size:.78rem;">
-                <i class="bi bi-x-circle me-1"></i>Reset Filter
-            </a>
-        @endif
-    </div>
-
-    {{-- ── GRAFIK BULANAN ───────────────────────────────────────────────── --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-4">
-            <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <h3 class="fw-bold mb-0 h5" style="color:#000000;">
-                    <i class="bi bi-bar-chart-fill me-2" style="color:#000000;"></i>Aktivitas Setoran Bulanan
-                </h3>
-                <span class="text-muted small">12 Bulan Terakhir</span>
+            {{-- Dropdown Periode Semester --}}
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+                <label for="periode" class="text-muted small mb-0 text-nowrap">Periode:</label>
+                <select name="periode" id="periode" class="form-select form-select-sm"
+                        style="min-width:230px; max-width:300px;" onchange="this.form.submit()">
+                    @foreach($daftarPeriode as $key => $info)
+                        <option value="{{ $key }}" {{ $periodeKey === $key ? 'selected' : '' }}>
+                            {{ $info['label'] }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
-            @if(array_sum($grafikSetoran) === 0)
-                <div class="text-center py-5 text-muted">
-                    <i class="bi bi-bar-chart display-5 d-block mb-2 opacity-25"></i>
-                    <p class="mb-0 small">Belum ada data setoran pada periode ini.</p>
-                </div>
-            @else
-                <div style="position:relative; height:240px;">
-                    <canvas id="grafikBulanan"></canvas>
-                </div>
+            {{-- Dropdown Halaqah --}}
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+                <label for="halaqah_id" class="text-muted small mb-0 text-nowrap">Halaqah:</label>
+                <select name="halaqah_id" id="halaqah_id" class="form-select form-select-sm"
+                        style="min-width:200px; max-width:280px;" onchange="this.form.submit()">
+                    <option value="">— Semua Halaqah —</option>
+                    @foreach($halaqahOptions as $h)
+                        <option value="{{ $h->id }}" {{ $halaqahIdFilter == $h->id ? 'selected' : '' }}>
+                            [{{ $h->kode_halaqah }}] {{ $h->nama_halaqah }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </form>
+
+        {{-- Badge & Reset --}}
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <span class="badge rounded-pill fw-semibold px-3 py-1 small"
+                  style="background:#DBEAFE; color:#1E40AF; border:1px solid #93C5FD;">
+                <i class="bi bi-calendar3 me-1"></i>{{ $labelPeriode }}
+            </span>
+
+            @if($halaqahIdFilter)
+                @php $aktif = $halaqahOptions->firstWhere('id', $halaqahIdFilter); @endphp
+                <span class="badge rounded-pill fw-semibold px-3 py-1 small"
+                      style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7;">
+                    <i class="bi bi-check-circle me-1"></i>
+                    {{ $aktif?->nama_halaqah ?? 'Halaqah #' . $halaqahIdFilter }}
+                </span>
+            @endif
+
+            @if($halaqahIdFilter)
+                <a href="{{ route('admin.rekap-tahfidz', ['periode' => $periodeKey]) }}"
+                   class="btn btn-sm fw-semibold"
+                   style="background:transparent; border:1px solid #DC2626; color:#DC2626; border-radius:8px; font-size:.78rem;">
+                    <i class="bi bi-x-circle me-1"></i>Reset Halaqah
+                </a>
             @endif
         </div>
     </div>
@@ -250,17 +260,16 @@
                             <tr>
                                 <th class="px-4 py-3 text-uppercase" style="color:#000000;">No</th>
                                 <th class="px-3 py-3 text-uppercase" style="color:#000000;">Nama Siswa</th>
+                                <th class="px-3 py-3 text-uppercase" style="color:#000000;">Kode Halaqah</th>
                                 <th class="px-3 py-3 text-uppercase" style="color:#000000;">Nama Halaqah</th>
-                                <th class="px-3 py-3 text-uppercase" style="color:#000000;">Target Aktif</th>
                                 <th class="px-3 py-3 text-uppercase" style="color:#000000;">Hafalan Terakhir</th>
-                                <th class="px-3 py-3 text-uppercase text-center" style="color:#000000; min-width:140px;">Capaian
-                                </th>
+                                <th class="px-4 py-3 text-uppercase" style="color:#000000; min-width:190px;">Progress</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($siswaList as $i => $s)
                                 <tr>
-                                    {{-- # --}}
+                                    {{-- No --}}
                                     <td class="px-4 py-3 text-muted small">{{ $i + 1 }}</td>
 
                                     {{-- Nama Siswa --}}
@@ -268,78 +277,58 @@
                                         <div class="fw-semibold small" style="color:#000000;">{{ $s['nama_lengkap'] }}</div>
                                     </td>
 
-                                    {{-- Nama Halaqah --}}
-                                    <td class="px-3 py-3 small text-muted">
-                                        {{ $s['nama_halaqah'] }}
+                                    {{-- Kode Halaqah --}}
+                                    <td class="px-3 py-3 text-nowrap">
+                                        <span class="badge font-monospace fw-semibold"
+                                              style="background:#F1F5F9; color:#0F172A; border:1px solid #CBD5E1; font-size:.75rem;">
+                                            {{ $s['kode_halaqah'] ?? '-' }}
+                                        </span>
                                     </td>
 
-                                    {{-- Target Aktif --}}
-                                    <td class="px-3 py-3 small">
-                                        @if($s['target_aktif'])
-                                            <div class="fw-semibold" style="color:#1F4172; font-size:.8rem;">
-                                                {{ $s['target_aktif']['surah_awal'] }}
-                                                <span class="text-muted fw-normal">s/d</span>
-                                                {{ $s['target_aktif']['surah_akhir'] }}
-                                            </div>
-                                            <div class="text-muted" style="font-size:.7rem;">
-                                                {{ $s['target_aktif']['tanggal_mulai'] }} –
-                                                {{ $s['target_aktif']['tanggal_akhir'] }}
-                                            </div>
-                                        @else
-                                            <span class="text-muted small">Belum ada target</span>
-                                        @endif
+                                    {{-- Nama Halaqah --}}
+                                    <td class="px-3 py-3 small text-dark">
+                                        {{ $s['nama_halaqah'] ?? '-' }}
                                     </td>
 
                                     {{-- Hafalan Terakhir --}}
                                     <td class="px-3 py-3 small">
                                         @if($s['hafalan_terakhir'])
-                                            <div class="fw-semibold" style="color:#1F4172; font-size:.8rem;">
+                                            <div class="fw-semibold" style="color:#1F4172; font-size:.82rem;">
                                                 {{ $s['hafalan_terakhir']['surah'] }}
                                                 <span class="text-muted fw-normal">
                                                     ({{ $s['hafalan_terakhir']['ayat_awal'] }}–{{ $s['hafalan_terakhir']['ayat_akhir'] }})
                                                 </span>
                                             </div>
-                                            <div class="text-muted" style="font-size:.7rem;">
-                                                {{ $s['hafalan_terakhir']['tanggal'] }} &middot;
-                                                @php
-                                                    $indeksVal = $s['hafalan_terakhir']['indeks'] ?? '–';
-                                                    $kualColor = match($indeksVal) {
-                                                        'A', 'AB' => 'color:#065F46;font-weight:600;',
-                                                        'B', 'BC' => 'color:#1D4ED8;font-weight:600;',
-                                                        'C'       => 'color:#92400E;font-weight:600;',
-                                                        default   => 'color:#991B1B;font-weight:600;',
-                                                    };
-                                                @endphp
-                                                Nilai: <strong>{{ $s['hafalan_terakhir']['nilai'] ?? '–' }}</strong>
-                                                <span style="{{ $kualColor }}"> ({{ $indeksVal }})</span>
-                                            </div>
+                                            @if(!empty($s['hafalan_terakhir']['tanggal']))
+                                                <div class="text-muted" style="font-size:.7rem;">
+                                                    {{ $s['hafalan_terakhir']['tanggal'] }}
+                                                </div>
+                                            @endif
                                         @else
                                             <span class="text-muted small">Belum ada setoran</span>
                                         @endif
                                     </td>
 
-                                    {{-- Capaian --}}
-                                    <td class="px-3 py-3 text-center">
+                                    {{-- Progress --}}
+                                    <td class="px-4 py-3">
                                         @php
-                                            $pct = $s['persen_capaian'];
-                                            if ($pct >= 80)      { $kls = 'bg-a'; $barColor = '#047857'; }
-                                            elseif ($pct >= 70)  { $kls = 'bg-b'; $barColor = '#1D4ED8'; }
-                                            elseif ($pct >= 60)  { $kls = 'bg-c'; $barColor = '#D97706'; }
-                                            else                 { $kls = 'bg-d'; $barColor = '#DC2626'; }
+                                            $pct = $s['persen_progress'];
+                                            $barColor = $pct >= 75 ? '#047857' : '#2563EB';
                                         @endphp
-                                        <div class="d-flex flex-column align-items-center gap-1">
-                                            <span class="badge-capaian {{ $kls }}">
-                                                {{ $pct }}
-                                                <span class="fw-normal">({{ $s['indeks'] }})</span>
-                                            </span>
-                                            <div class="prog-capaian w-100" style="max-width:90px;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="prog-capaian flex-grow-1" style="min-width:90px;">
                                                 <div class="prog-capaian-fill"
                                                     style="width:{{ $pct }}%; background:{{ $barColor }};"></div>
                                             </div>
-                                            <div class="text-muted" style="font-size:.65rem;">
-                                                rata nilai dari {{ $s['rata_nilai'] }}
-                                            </div>
+                                            <span class="fw-bold small text-nowrap" style="color:#000000; min-width:36px;">
+                                                {{ $pct }}%
+                                            </span>
                                         </div>
+                                        @if($s['total_ayat_target'] > 0)
+                                            <div class="text-muted mt-1" style="font-size:.7rem;">
+                                                {{ $s['total_ayat_disetor'] }} / {{ $s['total_ayat_target'] }} ayat
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -351,59 +340,3 @@
     </div>
 
 @endsection
-
-{{-- ── CHART.JS ─────────────────────────────────────────────────────── --}}
-@if(array_sum($grafikSetoran) > 0)
-    @section('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
-            integrity="sha256-oCV/FBfCMvjSHxNE5QRNEFkLXBkMFHzYLBolbSEfHTg=" crossorigin="anonymous"></script>
-        <script>
-            (function () {
-                const labels = @json($grafikLabels);
-                const setoran = @json($grafikSetoran);
-
-                new Chart(document.getElementById('grafikBulanan'), {
-                    type: 'bar',
-                    data: {
-                        labels,
-                        datasets: [{
-                            label: 'Jumlah Setoran',
-                            data: setoran,
-                            backgroundColor: 'rgba(17,122,116,.75)',
-                            borderRadius: 7,
-                            borderSkipped: false,
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: ctx => ` ${ctx.parsed.y} setoran`
-                                }
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    stepSize: 1,
-                                    font: { size: 11 },
-                                    color: '#64748B',
-                                    callback: v => Number.isInteger(v) ? v : ''
-                                },
-                                grid: { color: 'rgba(0,0,0,.05)' }
-                            },
-                            x: {
-                                ticks: { font: { size: 11 }, color: '#64748B' },
-                                grid: { display: false }
-                            }
-                        }
-                    }
-                });
-            })();
-        </script>
-    @endsection
-@endif

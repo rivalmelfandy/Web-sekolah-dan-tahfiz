@@ -377,7 +377,6 @@
                                                 </div>
                                             </td>
                                             <td class="px-3 py-3 text-center">
-                                                <div class="fw-bold small text-dark mb-1">{{ $setoran->nilai }}</div>
                                                 <span class="badge fw-semibold px-2 py-1 rounded-pill"
                                                     style="background:{{ $indBg['bg'] }}; color:{{ $indBg['color'] }}; font-size:.7rem;">
                                                     {{ $setoran->indeks->value }}

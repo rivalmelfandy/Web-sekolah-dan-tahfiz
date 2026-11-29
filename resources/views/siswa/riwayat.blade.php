@@ -196,7 +196,6 @@
                                             </td>
 
                                             <td class="px-3 py-3 text-center">
-                                                <div class="fw-bold small text-dark">{{ $item['nilai'] }}</div>
                                                 @if($kVal !== '–')
                                                     <span class="badge fw-semibold px-2 py-1 rounded-pill"
                                                         style="background:{{ $kBg['bg'] }}; color:{{ $kBg['color'] }}; font-size:.7rem;">
@@ -221,48 +220,6 @@
         {{-- ── KANAN: Panel informasi ────────────────────────────────────── --}}
         <div class="col-12 col-xl-4 d-flex flex-column gap-3">
 
-            {{-- Ringkasan aktivitas --}}
-            <div class="card border-0 shadow-sm rounded-4">
-                <div class="card-body p-4">
-                    <h4 class="fw-bold h6 text-dark mb-3">
-                        <i class="bi bi-clipboard2-data me-2" style="color:#117A74;"></i>Ringkasan Aktivitas
-                    </h4>
-                    <div class="d-flex flex-column gap-2" style="font-size:.82rem;">
-                        <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                            style="background:#F0FDF4;">
-                            <span class="text-muted">Setoran Hafalan</span>
-                            <span class="fw-bold" style="color:#065F46;">
-                                {{ $aktivitas->where('kategori', 'Hafalan')->count() }}
-                                <span class="text-muted fw-normal">/{{ $totalSetoran }}</span>
-                            </span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                            style="background:#EFF6FF;">
-                            <span class="text-muted">Murajaah</span>
-                            <span class="fw-bold" style="color:#1D4ED8;">
-                                {{ $aktivitas->where('kategori', 'Murajaah')->count() }}
-                                <span class="text-muted fw-normal">/{{ $totalMurajaah }}</span>
-                            </span>
-                        </div>
-                        @if($rataNilai !== null)
-                        <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                            style="background:#F5F3FF;">
-                            <span class="text-muted">Rata-Rata Nilai</span>
-                            <span class="fw-bold" style="color:#6D28D9;">
-                                {{ $rataNilai }}
-                                @if($predikatRata)
-                                    <span class="badge fw-semibold ms-1 px-2 rounded-pill"
-                                        style="background:{{ match($predikatRata->value) {'A','AB'=>'#D1FAE5','B','BC'=>'#DBEAFE','C'=>'#FEF9C3',default=>'#FEE2E2'} }}; color:{{ match($predikatRata->value) {'A','AB'=>'#065F46','B','BC'=>'#1D4ED8','C'=>'#92400E',default=>'#991B1B'} }}; font-size:.65rem;">
-                                        {{ $predikatRata->value }}
-                                    </span>
-                                @endif
-                            </span>
-                        </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
             {{-- Distribusi indeks nilai setoran --}}
             @if($distribusiKualitas->isNotEmpty() && ($filterKategori === 'semua' || $filterKategori === 'Hafalan'))
                 <div class="card border-0 shadow-sm rounded-4">
@@ -272,27 +229,27 @@
                         </h4>
                         <div class="d-flex flex-column gap-2">
                             @foreach([
-                                    'A' => ['bar' => '#10B981', 'bg' => '#D1FAE5', 'color' => '#065F46'],
+                                    'A'  => ['bar' => '#10B981', 'bg' => '#D1FAE5', 'color' => '#065F46'],
                                     'AB' => ['bar' => '#10B981', 'bg' => '#D1FAE5', 'color' => '#065F46'],
-                                    'B' => ['bar' => '#3B82F6', 'bg' => '#DBEAFE', 'color' => '#1D4ED8'],
+                                    'B'  => ['bar' => '#3B82F6', 'bg' => '#DBEAFE', 'color' => '#1D4ED8'],
                                     'BC' => ['bar' => '#3B82F6', 'bg' => '#DBEAFE', 'color' => '#1D4ED8'],
-                                    'C' => ['bar' => '#F59E0B', 'bg' => '#FEF9C3', 'color' => '#92400E'],
-                                    'D' => ['bar' => '#EF4444', 'bg' => '#FEE2E2', 'color' => '#991B1B'],
-                                    'E' => ['bar' => '#6B7280', 'bg' => '#F3F4F6', 'color' => '#374151'],
+                                    'C'  => ['bar' => '#F59E0B', 'bg' => '#FEF9C3', 'color' => '#92400E'],
+                                    'D'  => ['bar' => '#EF4444', 'bg' => '#FEE2E2', 'color' => '#991B1B'],
+                                    'E'  => ['bar' => '#6B7280', 'bg' => '#F3F4F6', 'color' => '#374151'],
                                 ] as $indeksLabel => $indStyle)
                                 @php
                                     $jumlah = $distribusiKualitas[$indeksLabel] ?? 0;
                                     $pct = $totalSetoran > 0 ? round($jumlah / $totalSetoran * 100) : 0;
                                 @endphp
-                                <div>
+                                <div class="mb-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <span class="badge fw-semibold px-2 py-1 rounded-pill"
-                                            style="background:{{ $indStyle['bg'] }}; color:{{ $indStyle['color'] }}; font-size:.7rem; min-width:32px; text-align:center;">
+                                            style="background:{{ $indStyle['bg'] }}; color:{{ $indStyle['color'] }}; font-size:.7rem; width:34px; text-align:center;">
                                             {{ $indeksLabel }}
                                         </span>
                                         <span class="small text-muted">{{ $jumlah }} setoran ({{ $pct }}%)</span>
                                     </div>
-                                    <div class="progress rounded-pill" style="height:6px; background:#E2E8F0;">
+                                    <div class="progress rounded-pill" style="height:6px; border-radius:999px; background:#E2E8F0;">
                                         <div class="progress-bar rounded-pill"
                                             style="width:{{ $pct }}%; background:{{ $indStyle['bar'] }};"></div>
                                     </div>
@@ -311,23 +268,24 @@
                         style="background:#D1FAE5; color:#065F46; font-size:.7rem; letter-spacing:.05em;">
                         <i class="bi bi-info-circle me-1"></i>PANDUAN PENILAIAN
                     </span>
-                    <div class="d-flex flex-column gap-2" style="font-size:.8rem;">
+                    <div class="d-flex flex-column" style="font-size:.8rem;">
                         @foreach([
-                                ['A', '90–100', 'Sangat Baik', '#D1FAE5', '#065F46'],
-                                ['AB', '80–89', 'Baik Sekali', '#D1FAE5', '#065F46'],
-                                ['B', '70–79', 'Baik', '#DBEAFE', '#1D4ED8'],
-                                ['BC', '60–69', 'Cukup Baik', '#DBEAFE', '#1D4ED8'],
-                                ['C', '50–59', 'Cukup', '#FEF9C3', '#92400E'],
-                                ['D', '40–49', 'Kurang', '#FEE2E2', '#991B1B'],
-                                ['E', '0–39', 'Sangat Kurang', '#F3F4F6', '#374151'],
+                                ['A',  '90–100', 'Sangat Baik',   '#D1FAE5', '#065F46'],
+                                ['AB', '80–89',  'Baik Sekali',   '#D1FAE5', '#065F46'],
+                                ['B',  '70–79',  'Baik',          '#DBEAFE', '#1D4ED8'],
+                                ['BC', '60–69',  'Cukup Baik',    '#DBEAFE', '#1D4ED8'],
+                                ['C',  '50–59',  'Cukup',         '#FEF9C3', '#92400E'],
+                                ['D',  '40–49',  'Kurang',        '#FEE2E2', '#991B1B'],
+                                ['E',  '0–39',   'Sangat Kurang', '#F3F4F6', '#374151'],
                             ] as [$label, $range, $desc, $bg, $color])
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge fw-semibold px-2 py-1 rounded-pill flex-shrink-0"
-                                    style="background:{{ $bg }}; color:{{ $color }}; font-size:.7rem; min-width:36px; text-align:center;">
+                            <div class="d-flex align-items-center gap-2 py-1"
+                                style="border-bottom:1px solid rgba(0,0,0,.04);">
+                                <span class="badge fw-semibold px-1 py-1 rounded-pill flex-shrink-0"
+                                    style="background:{{ $bg }}; color:{{ $color }}; font-size:.7rem; width:34px; text-align:center;">
                                     {{ $label }}
                                 </span>
-                                <span class="text-muted" style="min-width:60px;">{{ $range }}</span>
-                                <span class="text-dark">{{ $desc }}</span>
+                                <span class="text-muted flex-shrink-0" style="width:65px;">{{ $range }}</span>
+                                <span class="fw-medium text-dark">{{ $desc }}</span>
                             </div>
                         @endforeach
                     </div>

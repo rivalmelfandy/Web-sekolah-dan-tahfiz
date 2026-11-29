@@ -112,17 +112,6 @@
                     @endif
                 </div>
 
-                {{-- Target Juz --}}
-                <div class="mb-0">
-                    <label for="target_juz" class="form-label">Target Juz</label>
-                    <input type="text" id="target_juz" name="target_juz"
-                           class="form-control @error('target_juz') is-invalid @enderror"
-                           value="{{ old('target_juz', 'Juz 29 - 30') }}" maxlength="50"
-                           placeholder="Contoh: Juz 29 - 30">
-                    @error('target_juz')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="form-text">Default: "Juz 29 - 30" jika dikosongkan.</div>
-                </div>
-
             </div>
         </div>
     </div>

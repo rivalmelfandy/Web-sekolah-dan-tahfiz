@@ -47,40 +47,58 @@
 
 @include('admin._alert')
 
-{{-- ── FILTER DROPDOWN HALAQAH ─────────────────────────────────────── --}}
+{{-- ── FILTER PERIODE & HALAQAH ─────────────────────────────────────── --}}
 @php $filterAktif = $halaqahIdFilter ?? request('halaqah_id'); @endphp
 
 <div class="filter-bar mb-4 d-flex flex-wrap align-items-center gap-3">
-    <i class="bi bi-funnel-fill" style="color:#047857;"></i>
-    <span class="fw-semibold small" style="color:#065F46;">Filter Halaqah:</span>
-
     <form method="GET" action="{{ route('admin.laporan-tahfiz.index') }}"
-          class="d-flex align-items-center gap-2 flex-wrap mb-0">
-        <select name="halaqah_id"
-                class="form-select form-select-sm"
-                style="min-width:200px; max-width:280px;"
-                onchange="this.form.submit()">
-            <option value="">— Semua Halaqah —</option>
-            @foreach($halaqahOptions as $h)
-                <option value="{{ $h->id }}" {{ $filterAktif == $h->id ? 'selected' : '' }}>
-                    [{{ $h->kode_halaqah }}] {{ $h->nama_halaqah }}
-                </option>
-            @endforeach
-        </select>
-    </form>
+          class="d-flex align-items-center gap-3 flex-wrap mb-0 w-100">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-calendar3" style="color:#047857;"></i>
+            <label for="filterPeriode" class="fw-semibold small mb-0" style="color:#065F46;">Periode:</label>
+            <select id="filterPeriode"
+                    name="periode"
+                    class="form-select form-select-sm"
+                    style="min-width:240px; max-width:300px;"
+                    onchange="this.form.submit()">
+                @foreach($daftarPeriode as $p)
+                    <option value="{{ $p['key'] }}" {{ $periodeTerpilih === $p['key'] ? 'selected' : '' }}>
+                        {{ $p['label'] }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
 
-    @if($filterAktif)
-        @php $aktif = $halaqahOptions->firstWhere('id', $filterAktif); @endphp
-        <span class="badge rounded-pill fw-semibold px-3 py-1 small"
-              style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7;">
-            <i class="bi bi-check-circle me-1"></i>{{ $aktif?->nama_halaqah ?? 'Halaqah #'.$filterAktif }}
-        </span>
-        <a href="{{ route('admin.laporan-tahfiz.index') }}"
-           class="btn btn-sm fw-semibold"
-           style="background:transparent; border:1px solid #DC2626; color:#DC2626; border-radius:8px; font-size:.78rem;">
-            <i class="bi bi-x-circle me-1"></i>Reset Filter
-        </a>
-    @endif
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-funnel-fill" style="color:#047857;"></i>
+            <label for="filterHalaqah" class="fw-semibold small mb-0" style="color:#065F46;">Filter Halaqah:</label>
+            <select id="filterHalaqah"
+                    name="halaqah_id"
+                    class="form-select form-select-sm"
+                    style="min-width:200px; max-width:280px;"
+                    onchange="this.form.submit()">
+                <option value="">— Semua Halaqah —</option>
+                @foreach($halaqahOptions as $h)
+                    <option value="{{ $h->id }}" {{ $filterAktif == $h->id ? 'selected' : '' }}>
+                        [{{ $h->kode_halaqah }}] {{ $h->nama_halaqah }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        @if($filterAktif)
+            @php $aktif = $halaqahOptions->firstWhere('id', $filterAktif); @endphp
+            <span class="badge rounded-pill fw-semibold px-3 py-1 small"
+                  style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7;">
+                <i class="bi bi-check-circle me-1"></i>{{ $aktif?->nama_halaqah ?? 'Halaqah #'.$filterAktif }}
+            </span>
+            <a href="{{ route('admin.laporan-tahfiz.index', ['periode' => $periodeTerpilih]) }}"
+               class="btn btn-sm fw-semibold"
+               style="background:transparent; border:1px solid #DC2626; color:#DC2626; border-radius:8px; font-size:.78rem;">
+                <i class="bi bi-x-circle me-1"></i>Reset Filter
+            </a>
+        @endif
+    </form>
 </div>
 
 {{-- ── TABEL SISWA ──────────────────────────────────────────────────── --}}
@@ -121,7 +139,7 @@
                     </td>
 
                     <td class="px-4 py-3 text-center">
-                        <a href="{{ route('admin.laporan-tahfiz.show', $siswa->id) }}"
+                        <a href="{{ route('admin.laporan-tahfiz.show', [$siswa->id, 'periode' => $periodeTerpilih]) }}"
                            class="btn-detail">
                             <i class="bi bi-eye"></i>Lihat Detail
                         </a>
@@ -133,7 +151,7 @@
                         <i class="bi bi-people display-6 d-block mb-2 opacity-25"></i>
                         Belum ada siswa terdaftar{{ $filterAktif ? ' di halaqah ini' : '' }}.
                         @if($filterAktif)
-                            <a href="{{ route('admin.laporan-tahfiz.index') }}"
+                            <a href="{{ route('admin.laporan-tahfiz.index', ['periode' => $periodeTerpilih]) }}"
                                class="d-block mt-1" style="color:#047857;">
                                 Lihat semua siswa
                             </a>

@@ -110,7 +110,6 @@
                     <th class="px-4 py-3 text-uppercase" style="color:#000000;">Kode</th>
                     <th class="px-3 py-3 text-uppercase" style="color:#000000;">Nama Halaqah</th>
                     <th class="px-3 py-3 text-uppercase" style="color:#000000;">Ustadz Pembimbing</th>
-                    <th class="px-3 py-3 text-uppercase" style="color:#000000;">Target Hafalan</th>
                     <th class="px-3 py-3 text-uppercase text-center" style="color:#000000;">Jumlah Siswa</th>
                     <th class="px-3 py-3 text-uppercase text-center" style="color:#000000;">Status</th>
                     <th class="px-4 py-3 text-uppercase text-center" style="color:#000000;">Aksi</th>
@@ -129,9 +128,6 @@
                     <td class="px-3 py-3 text-muted small">
                         {{ $h->ustadz ? 'Ust. '.$h->ustadz->nama_lengkap : '–' }}
                     </td>
-
-                    {{-- Target Juz --}}
-                    <td class="px-3 py-3 text-muted small">{{ $h->target_juz }}</td>
 
                     {{-- Jumlah Siswa --}}
                     <td class="px-3 py-3 text-center">
@@ -183,7 +179,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-4 py-5 text-center text-muted small">
+                    <td colspan="6" class="px-4 py-5 text-center text-muted small">
                         <i class="bi bi-collection display-6 d-block mb-2 opacity-25"></i>
                         Belum ada halaqah terdaftar.
                         <a href="{{ route('admin.halaqah.create') }}" class="d-block mt-1" style="color:#047857;">

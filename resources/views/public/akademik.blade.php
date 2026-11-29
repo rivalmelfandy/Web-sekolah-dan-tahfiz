@@ -148,33 +148,12 @@
         {{-- Grid 3 Kolom x 2 Baris — Galeri Foto Poster 4:5 --}}
         <div class="row g-4">
             @for ($i = 1; $i <= $prestasiCount; $i++)
-                @php
-                    $fileNama = "prestasi-{$i}.jpg";
-                    $fotoTersedia = file_exists(public_path("images/prestasi/{$fileNama}"));
-                @endphp
+                @php $fileNama = "prestasi-{$i}.jpg"; @endphp
                 <div class="col-lg-4 col-md-6 col-12">
                     <div class="pencapaian-box rounded-4 overflow-hidden shadow-sm">
-                        @if ($fotoTersedia)
-                            <img src="{{ asset("images/prestasi/{$fileNama}") }}" alt="Prestasi {{ $i }}" class="w-100 h-100 object-fit-cover">
-                        @else
-                            {{-- Kotak placeholder abu-abu (#808080) bergaris silang diagonal --}}
-                            <div class="pencapaian-placeholder d-flex flex-column align-items-center justify-content-center text-center p-3 text-white"
-                                 style="background-color: #808080;">
-
-                                {{-- Garis silang diagonal --}}
-                                <svg class="position-absolute top-0 start-0 w-100 h-100" style="pointer-events: none;" xmlns="http://www.w3.org/2000/svg">
-                                    <line x1="0" y1="0" x2="100%" y2="100%" stroke="rgba(255, 255, 255, 0.4)" stroke-width="2" />
-                                    <line x1="0" y1="100%" x2="100%" y2="0" stroke="rgba(255, 255, 255, 0.4)" stroke-width="2" />
-                                </svg>
-
-                                {{-- Konten Placeholder: Ikon Gambar, Nama File Target, Label Ukuran --}}
-                                <div class="position-relative z-1 d-flex flex-column align-items-center text-white" style="text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);">
-                                    <i class="bi bi-image display-5 mb-2"></i>
-                                    <span class="fw-bold fs-6 mb-1">{{ $fileNama }}</span>
-                                    <span class="small opacity-75">1080 × 1350 px (4:5)</span>
-                                </div>
-                            </div>
-                        @endif
+                        <img src="{{ asset("images/prestasi/{$fileNama}") }}"
+                             alt="Prestasi {{ $i }}"
+                             class="w-100 h-100 object-fit-cover">
                     </div>
                 </div>
             @endfor

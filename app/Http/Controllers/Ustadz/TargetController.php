@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ustadz\StoreTargetRequest;
 use App\Models\Halaqah;
+use App\Models\SetoranHafalan;
 use App\Models\TargetHafalan;
 use App\Models\User;
 use App\Support\QuranHelper;
@@ -53,6 +54,12 @@ class TargetController extends Controller
             ->get();
         $riwayatTargetMap = $semuaTarget->groupBy('siswa_id');
 
+        // ── Riwayat setoran per siswa untuk indikator capaian surah ────
+        $semuaSetoran = SetoranHafalan::whereIn('siswa_id', $santriIds)
+            ->orderBy('id')
+            ->get();
+        $setoranPerSiswa = $semuaSetoran->groupBy('siswa_id');
+
         // ── Santri yang sedang dipilih (null jika baru buka) ─────────────
         $selectedSiswaId = $request->integer('siswa_id') ?: null;
         $selectedSiswa = $selectedSiswaId ? $santriList->firstWhere('id', $selectedSiswaId) : null;
@@ -81,6 +88,7 @@ class TargetController extends Controller
             'santriList' => $santriList,
             'targetAktifMap' => $targetAktifMap,
             'riwayatTargetMap' => $riwayatTargetMap,
+            'setoranPerSiswa' => $setoranPerSiswa,
             'selectedSiswa' => $selectedSiswa,
             'targetAktif' => $targetAktif,
             'riwayatTarget' => $riwayatTarget,
@@ -119,7 +127,7 @@ class TargetController extends Controller
      */
     public function markSelesai(Request $request, TargetHafalan $target): RedirectResponse
     {
-        $target->update(['status' => TargetStatus::Selesai->value]);
+        $target->update(['status' => TargetStatus::Nonaktif->value]);
 
         $siswa = User::find($target->siswa_id);
         $namaSiswa = $siswa?->nama_lengkap ?? 'Siswa';

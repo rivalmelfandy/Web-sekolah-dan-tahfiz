@@ -286,13 +286,6 @@
                 <span>Target Hafalan</span>
             </a>
         </li>
-        <li>
-            <a href="{{ route('ustadz.profil') }}"
-               class="sb-link {{ request()->routeIs('ustadz.profil') ? 'active' : '' }}">
-                <i class="bi bi-person-gear"></i>
-                <span>Profil Saya</span>
-            </a>
-        </li>
     </ul>
 
     <div class="sb-spacer"></div>

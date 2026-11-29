@@ -261,17 +261,17 @@
                         <span class="text-muted small fw-semibold" style="font-size: 12px;">Pilihan Cepat Target:</span>
                     </div>
                     <div class="d-flex flex-wrap gap-1.5" id="presetButtonsContainer">
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_full', this)">
-                            Juz 30 (Lengkap)
+                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_dhuha', this)">
+                            Surah Adh-Dhuha (Penuh)
                         </button>
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_pendek', this)">
-                            Juz 30 (Adh-Dhuha – An-Nas)
+                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_tin', this)">
+                            Surah At-Tin (Penuh)
                         </button>
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz1_full', this)">
-                            Juz 1 (Al-Fatihah – Al-Baqarah)
+                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_naba', this)">
+                            Surah An-Naba' (Penuh)
                         </button>
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz2_full', this)">
-                            Juz 2 (Al-Baqarah lanjutan)
+                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz1_fatihah', this)">
+                            Surah Al-Fatihah (Penuh)
                         </button>
                     </div>
                 </div>
@@ -287,12 +287,57 @@
                             <label class="form-label small fw-semibold text-dark mb-1">
                                 Mulai Hafalan (Batas Awal) <span class="text-danger">*</span>
                             </label>
-                            <select name="surah_awal" id="targetSurahAwal" class="form-select target-field target-select" required>
-                                <option value="" disabled selected>-- Pilih Batas Awal --</option>
+                            @php
+                                $setoranMapAwal = [];
+                                if ($selectedSiswa && isset($setoranPerSiswa[$selectedSiswa->id])) {
+                                    foreach ($setoranPerSiswa[$selectedSiswa->id] as $s) {
+                                        $k = preg_replace('/[^a-z0-9]/', '', strtolower($s->surah));
+                                        $maxA = (int) $s->ayat_akhir;
+                                        if (!isset($setoranMapAwal[$k]) || $maxA > $setoranMapAwal[$k]) {
+                                            $setoranMapAwal[$k] = $maxA;
+                                        }
+                                    }
+                                }
+                            @endphp
+                            <select name="surah_awal" id="targetSurahAwal" class="form-select target-field target-select" required onchange="onSurahAwalChange()">
+                                <option value="" disabled selected>-- Pilih Batas Awal (Surah) --</option>
                                 @foreach($kurikulumTarget as $juzNama => $daftarOpsi)
-                                    <optgroup label="{{ $juzNama }}">
-                                        @foreach($daftarOpsi as $opsiTeks)
-                                            <option value="{{ $opsiTeks }}">{{ $opsiTeks }}</option>
+                                    <optgroup label="{{ $juzNama }}" data-juz="{{ $juzNama }}">
+                                        @foreach($daftarOpsi as $idx => $opsiTeks)
+                                            @php
+                                                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)[–-](\d+)\)/u', $opsiTeks, $m);
+                                                $prefix = isset($m[1]) ? trim($m[1]) : $opsiTeks;
+                                                $ayatStart = isset($m[2]) ? (int)$m[2] : 1;
+                                                $ayatEnd = isset($m[3]) ? (int)$m[3] : 1;
+                                                $valAwal = "{$prefix} (Ayat {$ayatStart})";
+
+                                                $surahNamaOnly = trim(preg_replace('/^.*?–\s*/u', '', $prefix));
+                                                $normK = preg_replace('/[^a-z0-9]/', '', strtolower($surahNamaOnly));
+                                                $maxSetorAwal = $setoranMapAwal[$normK] ?? 0;
+
+                                                $tagStatus = null;
+                                                if ($maxSetorAwal >= $ayatEnd && $ayatEnd > 0) {
+                                                    $tagStatus = '[Selesai]';
+                                                } elseif ($maxSetorAwal > 0) {
+                                                    $tagStatus = "[Setor s.d. Ayat {$maxSetorAwal}]";
+                                                }
+
+                                                if ($tagStatus) {
+                                                    $padCount = max(6, 46 - mb_strlen($opsiTeks));
+                                                    $spaces = str_repeat("\u{00A0}", $padCount);
+                                                    $labelTeks = "{$opsiTeks}{$spaces}{$tagStatus}";
+                                                } else {
+                                                    $labelTeks = $opsiTeks;
+                                                }
+                                            @endphp
+                                            <option value="{{ $valAwal }}"
+                                                    data-juz="{{ $juzNama }}"
+                                                    data-prefix="{{ $prefix }}"
+                                                    data-ayat-start="{{ $ayatStart }}"
+                                                    data-ayat-end="{{ $ayatEnd }}"
+                                                    data-raw-display="{{ $opsiTeks }}">
+                                                {{ $labelTeks }}
+                                            </option>
                                         @endforeach
                                     </optgroup>
                                 @endforeach
@@ -309,21 +354,15 @@
                                    value="{{ date('Y-m-d') }}" required onchange="onTanggalMulaiChange()">
                         </div>
 
-                        {{-- Kolom 3: Batas Akhir Hafalan (Optgroup per Juz) --}}
+                        {{-- Kolom 3: Batas Akhir Hafalan (Sasaran Capaian Ayat) --}}
                         <div class="col-12 col-md-6">
                             <label class="form-label small fw-semibold text-dark mb-1">
                                 Batas Akhir Hafalan (Sasaran) <span class="text-danger">*</span>
                             </label>
-                            <select name="surah_akhir" id="targetSurahAkhir" class="form-select target-field target-select" required>
-                                <option value="" disabled selected>-- Pilih Batas Akhir --</option>
-                                @foreach($kurikulumTarget as $juzNama => $daftarOpsi)
-                                    <optgroup label="{{ $juzNama }}">
-                                        @foreach($daftarOpsi as $opsiTeks)
-                                            <option value="{{ $opsiTeks }}">{{ $opsiTeks }}</option>
-                                        @endforeach
-                                    </optgroup>
-                                @endforeach
+                            <select name="surah_akhir" id="targetSurahAkhir" class="form-select target-field target-select" required onchange="onSurahAkhirChange()">
+                                <option value="" disabled selected>-- Pilih Batas Awal Terlebih Dahulu --</option>
                             </select>
+                            <div id="targetUrutanError" class="text-danger small mt-1" style="display:none; font-size:12px;"></div>
                         </div>
 
                         {{-- Kolom 4: Tanggal Akhir Target + Pilihan Cepat Durasi --}}
@@ -343,6 +382,20 @@
                                 <button type="button" class="duration-pill-btn" onclick="setDurasiTarget(90, this)">+90 Hari</button>
                             </div>
                         </div>
+                    </div>
+
+                    {{-- Ringkasan Sasaran Target Terpilih --}}
+                    <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 mb-3"
+                         id="boxRingkasanTarget"
+                         style="background: #F0FDF9; border: 1px dashed #A7F3D0; display: none;">
+                        <span class="small text-muted">
+                            <i class="bi bi-info-circle text-success me-1"></i>Rentang Sasaran Target:
+                        </span>
+                        <span class="badge rounded-pill fw-bold text-white px-3 py-1"
+                              style="background-color: #11756D; font-size: 12px;"
+                              id="badgeRingkasanTarget">
+                            1 Surah
+                        </span>
                     </div>
 
                     {{-- Tombol Aksi Simpan Target --}}
@@ -388,12 +441,10 @@
                                             </span>
                                         </td>
                                         <td class="pe-3 text-center">
-                                            @if($tgt->status?->value === 'Aktif')
+                                            @if(($tgt->status?->value ?? $tgt->status) === 'Aktif')
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill">Aktif</span>
-                                            @elseif($tgt->status?->value === 'Selesai')
-                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 rounded-pill">Selesai</span>
                                             @else
-                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5 rounded-pill">Nonaktif</span>
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 rounded-pill">Selesai</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -507,7 +558,57 @@
 // Peta data siswa dan target untuk interaktivitas instan tanpa refresh
 const targetAktifMapData = @json($targetAktifMap);
 const riwayatTargetMapData = @json($riwayatTargetMap);
+const setoranPerSiswaData = @json($setoranPerSiswa);
 let santriTargetTerpilih = null;
+
+function normNama(n) {
+    return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// ── Update Tanda Capaian Setoran pada Dropdown Batas Awal per Siswa ────
+function updateLabelSetoranBatasAwal(siswaId) {
+    const selAwal = document.getElementById('targetSurahAwal');
+    if (!selAwal) return;
+
+    const setoranList = (siswaId && setoranPerSiswaData[siswaId]) ? setoranPerSiswaData[siswaId] : [];
+    
+    // Hitung setoran maksimum per surah (normalized key)
+    const setoranMap = {};
+    setoranList.forEach(s => {
+        const k = normNama(s.surah);
+        const maxA = parseInt(s.ayat_akhir || 0, 10);
+        if (!setoranMap[k] || maxA > setoranMap[k]) {
+            setoranMap[k] = maxA;
+        }
+    });
+
+    // Perbarui teks setiap option di dropdown Batas Awal
+    selAwal.querySelectorAll('option').forEach(opt => {
+        const rawDisplay = opt.getAttribute('data-raw-display');
+        if (!rawDisplay) return; // lewati option placeholder
+
+        const prefix = opt.getAttribute('data-prefix') || '';
+        const surahDisplay = extractSurahDisplayName(prefix);
+        const k = normNama(surahDisplay);
+        const totalAyat = parseInt(opt.getAttribute('data-ayat-end') || '0', 10);
+        const maxSetor = setoranMap[k] || 0;
+
+        let tagStatus = null;
+        if (maxSetor >= totalAyat && totalAyat > 0) {
+            tagStatus = '[Selesai]';
+        } else if (maxSetor > 0) {
+            tagStatus = `[Setor s.d. Ayat ${maxSetor}]`;
+        }
+
+        if (tagStatus) {
+            const padCount = Math.max(6, 46 - rawDisplay.length);
+            const spaces = '\u00A0'.repeat(padCount);
+            opt.textContent = `${rawDisplay}${spaces}${tagStatus}`;
+        } else {
+            opt.textContent = rawDisplay;
+        }
+    });
+}
 
 // Helper: Format tanggal bersih '26 Nov 2026' (bukan ISO timestamp mentah)
 function fmtTglID(str) {
@@ -534,26 +635,114 @@ function setSelectOptionByText(selectEl, textSnippet) {
     }
 }
 
-// ── Pilihan Cepat Preset Target Populer ───────────────────────────────
-function applyPresetTarget(presetKey, btnEl) {
+// ── Sinkronisasi Urutan Target (Per Surah, Memilih Batas Capaian Ayat) ──
+function extractSurahDisplayName(str) {
+    if (!str) return '';
+    const m = String(str).match(/–\s*([^(]+)/);
+    return m ? m[1].trim() : String(str).trim();
+}
+
+function updateRingkasanTarget() {
     const selAwal  = document.getElementById('targetSurahAwal');
     const selAkhir = document.getElementById('targetSurahAkhir');
+    const boxRingkasan   = document.getElementById('boxRingkasanTarget');
+    const badgeRingkasan = document.getElementById('badgeRingkasanTarget');
+    if (!selAwal || !selAkhir || !boxRingkasan || !badgeRingkasan) return;
+
+    const optAwal  = selAwal.options[selAwal.selectedIndex];
+    const optAkhir = selAkhir.options[selAkhir.selectedIndex];
+    if (!optAwal || !optAkhir || !optAwal.value || !optAkhir.value) {
+        boxRingkasan.style.display = 'none';
+        return;
+    }
+
+    const prefix = optAwal.getAttribute('data-prefix') || optAwal.value;
+    const surahDisplay = extractSurahDisplayName(prefix);
+    const startAyat = optAwal.getAttribute('data-ayat-start') || '1';
+    
+    // Ekstrak nomor ayat akhir yang dipilih
+    const matchAkhir = optAkhir.value.match(/Ayat\s*(\d+)/i);
+    const akhirAyat = matchAkhir ? matchAkhir[1] : '?';
+    const totalAyat = optAwal.getAttribute('data-ayat-end') || akhirAyat;
+
+    boxRingkasan.style.display = 'flex';
+    if (String(akhirAyat) === String(totalAyat)) {
+        badgeRingkasan.textContent = `Surah ${surahDisplay} (Ayat ${startAyat} s.d. ${akhirAyat} — Selesai Penuh)`;
+    } else {
+        badgeRingkasan.textContent = `Surah ${surahDisplay} (Ayat ${startAyat} s.d. Ayat ${akhirAyat})`;
+    }
+}
+
+function onSurahAwalChange() {
+    const selAwal  = document.getElementById('targetSurahAwal');
+    const selAkhir = document.getElementById('targetSurahAkhir');
+    const errBox   = document.getElementById('targetUrutanError');
     if (!selAwal || !selAkhir) return;
 
-    if (presetKey === 'juz30_full') {
-        setSelectOptionByText(selAwal, 'An-Naba');
-        setSelectOptionByText(selAkhir, 'An-Nas');
-    } else if (presetKey === 'juz30_pendek') {
-        setSelectOptionByText(selAwal, 'Adh-Dhuha');
-        setSelectOptionByText(selAkhir, 'An-Nas');
-    } else if (presetKey === 'juz1_full') {
-        setSelectOptionByText(selAwal, 'Al-Fatihah');
-        setSelectOptionByText(selAkhir, 'Al-Baqarah (Ayat 1');
-        if (selAkhir.selectedIndex <= 0) setSelectOptionByText(selAkhir, 'Al-Baqarah');
-    } else if (presetKey === 'juz2_full') {
-        setSelectOptionByText(selAwal, 'Al-Baqarah (Ayat 142');
-        setSelectOptionByText(selAkhir, 'Al-Baqarah (Ayat 142');
+    if (errBox) errBox.style.display = 'none';
+    document.querySelectorAll('.preset-pill-btn').forEach(b => b.classList.remove('active'));
+
+    const optAwal = selAwal.options[selAwal.selectedIndex];
+    if (!optAwal || !optAwal.value) {
+        selAkhir.innerHTML = '<option value="" disabled selected>-- Pilih Batas Awal Terlebih Dahulu --</option>';
+        updateRingkasanTarget();
+        return;
     }
+
+    const prefix = optAwal.getAttribute('data-prefix') || optAwal.value;
+    const start  = parseInt(optAwal.getAttribute('data-ayat-start') || '1', 10);
+    const end    = parseInt(optAwal.getAttribute('data-ayat-end') || '1', 10);
+    const surahDisplay = extractSurahDisplayName(prefix);
+
+    // Kosongkan dan buat pilihan ayat KHUSUS surah ini saja (TIDAK ADA SURAH LAIN)
+    selAkhir.innerHTML = '';
+    
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = `Pilihan Capaian Ayat — ${surahDisplay}`;
+
+    for (let a = start; a <= end; a++) {
+        const opt = document.createElement('option');
+        opt.value = `${prefix} (Ayat ${a})`;
+        opt.setAttribute('data-ayat', a);
+        opt.setAttribute('data-prefix', prefix);
+        if (a === end) {
+            opt.textContent = `Ayat ${a} (Selesai 1 Surah Penuh)`;
+        } else {
+            opt.textContent = `Ayat ${a}`;
+        }
+        optgroup.appendChild(opt);
+    }
+
+    selAkhir.appendChild(optgroup);
+
+    // Default: langsung pilih ayat terakhir (selesai surah), ustadz bebas mengubahnya
+    selAkhir.value = `${prefix} (Ayat ${end})`;
+
+    updateRingkasanTarget();
+}
+
+function onSurahAkhirChange() {
+    const errBox = document.getElementById('targetUrutanError');
+    if (errBox) errBox.style.display = 'none';
+    updateRingkasanTarget();
+}
+
+// ── Pilihan Cepat Preset Target Populer ───────────────────────────────
+function applyPresetTarget(presetKey, btnEl) {
+    const selAwal = document.getElementById('targetSurahAwal');
+    if (!selAwal) return;
+
+    if (presetKey === 'juz30_dhuha') {
+        setSelectOptionByText(selAwal, 'Adh-Dhuha');
+    } else if (presetKey === 'juz30_tin') {
+        setSelectOptionByText(selAwal, 'At-Tin');
+    } else if (presetKey === 'juz30_naba') {
+        setSelectOptionByText(selAwal, 'An-Naba');
+    } else if (presetKey === 'juz1_fatihah') {
+        setSelectOptionByText(selAwal, 'Al-Fatihah');
+    }
+
+    onSurahAwalChange();
 
     document.querySelectorAll('.preset-pill-btn').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
@@ -650,11 +839,9 @@ function pilihSantriTarget(id, nama, nis, inisial, el) {
             tbody.innerHTML = `<tr><td colspan="4" class="text-center py-3 text-muted small">Belum ada riwayat penetapan target untuk siswa ini.</td></tr>`;
         } else {
             tbody.innerHTML = riwayat.map((tgt, idx) => {
-                let badgeStatus = '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5 rounded-pill">Nonaktif</span>';
+                let badgeStatus = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 rounded-pill">Selesai</span>';
                 if (tgt.status === 'Aktif') {
                     badgeStatus = '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill">Aktif</span>';
-                } else if (tgt.status === 'Selesai') {
-                    badgeStatus = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 rounded-pill">Selesai</span>';
                 }
                 const tglMulai = fmtTglID(tgt.tanggal_mulai);
                 const tglAkhir = fmtTglID(tgt.tanggal_akhir);
@@ -668,6 +855,9 @@ function pilihSantriTarget(id, nama, nis, inisial, el) {
             }).join('');
         }
     }
+
+    // Perbarui label status setoran pada dropdown Batas Awal untuk santri yang dipilih
+    updateLabelSetoranBatasAwal(id);
 }
 
 function batalPilihTarget() {
@@ -679,7 +869,54 @@ function batalPilihTarget() {
     const form = document.getElementById('formTetapkanTarget');
     if (form) form.reset();
     document.getElementById('targetInputSiswaId').value = '';
+    
+    const selAkhir = document.getElementById('targetSurahAkhir');
+    if (selAkhir) {
+        selAkhir.innerHTML = '<option value="" disabled selected>-- Pilih Batas Awal Terlebih Dahulu --</option>';
+    }
+
+    // Reset label di dropdown Batas Awal kembali ke teks asli
+    updateLabelSetoranBatasAwal(null);
+
+    const errBox = document.getElementById('targetUrutanError');
+    if (errBox) errBox.style.display = 'none';
+    const boxR = document.getElementById('boxRingkasanTarget');
+    if (boxR) boxR.style.display = 'none';
 }
+
+// ── Validasi Form Sebelum Disubmit ────────────────────────────────────
+document.getElementById('formTetapkanTarget')?.addEventListener('submit', function (e) {
+    const selAwal  = document.getElementById('targetSurahAwal');
+    const selAkhir = document.getElementById('targetSurahAkhir');
+    const optAwal  = selAwal?.options[selAwal.selectedIndex];
+    const optAkhir = selAkhir?.options[selAkhir.selectedIndex];
+    const errBox   = document.getElementById('targetUrutanError');
+
+    if (!optAwal || !optAwal.value) {
+        e.preventDefault();
+        alert('Silakan tentukan Mulai Hafalan (Batas Awal) terlebih dahulu.');
+        return false;
+    }
+
+    if (!optAkhir || !optAkhir.value) {
+        e.preventDefault();
+        alert('Silakan tentukan Batas Akhir Hafalan (Sasaran Capaian Ayat).');
+        return false;
+    }
+
+    const prefixAwal  = optAwal.getAttribute('data-prefix');
+    const prefixAkhir = optAkhir.getAttribute('data-prefix');
+
+    if (prefixAwal && prefixAkhir && prefixAwal !== prefixAkhir) {
+        e.preventDefault();
+        if (errBox) {
+            errBox.style.display = 'block';
+            errBox.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Batas akhir target harus berada dalam surah yang sama dengan batas awal (tidak boleh melompat surah)!';
+        }
+        alert('Batas akhir target harus berada dalam surah yang sama dengan batas awal!');
+        return false;
+    }
+});
 
 function fokuskanSantri(id) {
     const card = document.querySelector(`.target-siswa-card[data-id="${id}"]`);

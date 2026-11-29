@@ -265,11 +265,8 @@
                 <div class="d-flex flex-wrap align-items-center justify-content-between p-2.5 px-3 rounded-3 mb-3 gap-2"
                     style="background-color: #F0FDF9; border: 1px solid #CCFBF1;">
                     <div class="small text-dark">
-                        <span
-                            class="badge rounded-pill bg-white text-success border border-success-subtle px-2 py-0.5 me-1 fw-bold">Tips</span>
-                        Klik <strong><i class="bi bi-book-half" style="color:#047857;"></i> ikon Mushaf</strong> pada kolom
-                        tengah untuk membuka Al-Qur'an. Klik <strong><i class="bi bi-plus-lg text-success"></i></strong> di
-                        kolom Aksi untuk mencatat setoran santri.
+                        <span class="badge rounded-pill bg-white text-success border border-success-subtle px-2 py-0.5 me-1 fw-bold">Tips</span>
+                        Klik <strong>Nama Surah</strong> atau <strong>Target Ayat</strong> untuk membuka Al-Qur'an. Klik <strong><i class="bi bi-plus-lg text-success"></i></strong> di kolom Aksi untuk mencatat setoran santri.
                     </div>
                     <div class="d-flex align-items-center gap-2 small">
                         <span
@@ -289,8 +286,7 @@
                             <tr>
                                 <th style="width: 50px;">No</th>
                                 <th>Nama Surah</th>
-                                <th style="width: 52px;" class="text-center">Mushaf</th>
-                                <th style="width: 140px;">Target Ayat</th>
+                                <th style="width: 150px;">Target Ayat</th>
                                 <th style="width: 170px;" class="text-center">Status</th>
                                 <th class="col-aksi">Aksi</th>
                             </tr>
@@ -714,22 +710,26 @@
 
                     return `<tr>
                                             <td style="color:#94A3B8; font-size:13px; vertical-align:middle;">${idx + 1}.</td>
-                                            <td style="vertical-align:middle;">
-                                                <div class="d-flex align-items-center gap-2 py-1">
-                                                    <span class="hafalan-surah-nama fw-semibold text-dark">
-                                                        ${escHtml(s.nama)} &ndash; <span class="hafalan-arab" style="font-family:'Amiri', serif; font-size:18px;">${s.arab}</span>
+                                            <td class="cell-baca-surah"
+                                                title="Klik untuk membuka Mushaf Surah ${escHtml(s.nama)}"
+                                                onclick="bukaMushaf(${s.no}, '${escapedNama}', '${escapedArab}', '${safeKey}')"
+                                                style="vertical-align:middle; cursor:pointer;">
+                                                <div class="d-flex align-items-center justify-content-between gap-2 py-1">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="bi bi-book-half text-success" style="font-size:15px;"></i>
+                                                        <span class="hafalan-surah-nama fw-semibold text-dark">
+                                                            ${escHtml(s.nama)} &ndash; <span class="hafalan-arab" style="font-family:'Amiri', serif; font-size:18px;">${s.arab}</span>
+                                                        </span>
+                                                    </div>
+                                                    <span class="badge-baca-mushaf">
+                                                        <i class="bi bi-book-half"></i> Baca Mushaf
                                                     </span>
                                                 </div>
                                             </td>
-                                            <td class="text-center" style="vertical-align:middle; padding:10px 8px;">
-                                                <button type="button"
-                                                        class="btn-mushaf-icon"
-                                                        title="Baca Mushaf Surah ${escHtml(s.nama)}"
-                                                        onclick="bukaMushaf(${s.no}, '${escapedNama}', '${escapedArab}', '${safeKey}')">
-                                                    <i class="bi bi-book-half"></i>
-                                                </button>
-                                            </td>
-                                            <td style="color:#475569; font-size:13.5px; vertical-align:middle;">
+                                            <td class="cell-baca-surah"
+                                                title="Klik untuk membuka Mushaf Surah ${escHtml(s.nama)}"
+                                                onclick="bukaMushaf(${s.no}, '${escapedNama}', '${escapedArab}', '${safeKey}')"
+                                                style="color:#475569; font-size:13.5px; vertical-align:middle; cursor:pointer;">
                                                 <span>${targetAyatText}</span>
                                             </td>
                                             <td class="text-center" style="vertical-align:middle;">${statusBadge}</td>

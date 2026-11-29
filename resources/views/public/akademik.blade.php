@@ -45,11 +45,13 @@
                         {{ $p['tag'] }}
                     </span>
 
-                    {{-- Area Foto Rencana / Placeholder --}}
-                    <img src="{{ $p['img'] }}"
-                         class="card-img-top program-img"
-                         alt="{{ $p['judul'] }}"
-                         style="height: 220px; object-fit: cover;">
+                    {{-- Area Foto Program --}}
+                    <div class="position-relative overflow-hidden" style="aspect-ratio: 16 / 10;">
+                        <img src="{{ asset('images/program/program-' . $loop->iteration . '.jpg') }}"
+                             class="card-img-top program-img w-100 h-100"
+                             alt="{{ $p['judul'] ?? 'Program Pembinaan Unggulan' }}"
+                             style="object-fit: cover; object-position: center 25%;">
+                    </div>
 
                     {{-- Card Body --}}
                     <div class="card-body p-4">

@@ -27,8 +27,9 @@
 
 {{-- ── Header Banner ──────────────────────────────────────────────────── --}}
 <div class="mb-4">
-    <span class="badge px-3 py-1 text-white mb-2 fw-bold" style="background-color: #11756D;">PENGUATAN HAFALAN</span>
-    <h2 class="fw-bold mb-1" style="color: #1E293B; font-size: 1.65rem;">Evaluasi Murajaah Siswa</h2>
+    <h2 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #1E293B; font-size: 1.65rem;">
+        <i class="bi bi-arrow-repeat" style="color:#0f172a; font-size:1.4rem;"></i>Evaluasi Murajaah Siswa
+    </h2>
     <p class="text-muted small mb-0">Uji dan perkuat hafalan lama siswa binaan agar tetap mutqin dan terjaga kelancarannya.</p>
 </div>
 
@@ -93,14 +94,14 @@
                     <h2>Riwayat Setoran &amp; Evaluasi Murajaah</h2>
                     <p>Pilih baris setoran untuk memperbaiki kualitas hafalan melalui murajaah</p>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="hafalan-santri-pill" id="badgeSantriMurajaah">Siswa: –</span>
                     <button type="button"
-                            class="btn btn-sm text-white fw-semibold rounded-pill px-3 shadow-sm"
-                            style="background:#11756D; font-size:12.5px;"
+                            class="btn btn-sm text-white fw-semibold px-3 py-1 rounded-pill shadow-sm"
+                            style="background:#11756D; font-size:12px; line-height:1.5;"
                             onclick="openModalMurajaahBebas()">
                         <i class="bi bi-journal-plus me-1"></i>Murajaah Mandiri
                     </button>
-                    <span class="hafalan-santri-pill" id="badgeSantriMurajaah">Siswa: –</span>
                 </div>
             </div>
 
@@ -117,7 +118,7 @@
                         <thead style="position: sticky; top: 0; background: #FFFFFF; z-index: 2;">
                             <tr>
                                 <th style="width:110px;">Tanggal</th>
-                                <th>Nama Surah</th>
+                                <th style="min-width:160px;">Nama Surah</th>
                                 <th style="width:140px;">Rentang Ayat</th>
                                 <th style="width:150px;">Kualitas Setor</th>
                                 <th class="col-aksi">Aksi</th>
@@ -141,13 +142,13 @@
                     </span>
                     <span class="text-muted" style="font-size:12px;" id="labelJmlMurajaah">(0 evaluasi)</span>
                 </div>
-                <div class="table-responsive" style="max-height: 260px; overflow-y: auto; border: 1px solid #F1F5F9; border-radius: 10px;">
+                <div class="table-responsive" style="max-height: 260px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px; overflow:hidden;">
                     <table class="hafalan-table mb-0">
                         <thead style="position: sticky; top: 0; background: #FFFFFF; z-index: 2;">
                             <tr>
                                 <th style="width:40px;">No</th>
                                 <th style="width:110px;">Tanggal</th>
-                                <th>Surah &amp; Rentang</th>
+                                <th style="min-width:160px;">Surah &amp; Rentang</th>
                                 <th style="width:150px;">Hasil Evaluasi</th>
                                 <th>Catatan Ustadz</th>
                             </tr>

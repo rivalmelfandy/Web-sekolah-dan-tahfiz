@@ -32,29 +32,6 @@
     border-color: #11756D;
     border-left: 4px solid #11756D;
 }
-.preset-pill-btn {
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-    color: #475569;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 13px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    display: inline-flex;
-    align-items: center;
-}
-.preset-pill-btn:hover {
-    border-color: #11756D;
-    background: #F0FDF9;
-    color: #11756D;
-}
-.preset-pill-btn.active {
-    border-color: #11756D;
-    background: #11756D;
-    color: #FFFFFF;
-}
 .duration-pill-btn {
     border: 1px solid #E2E8F0;
     background: #FFFFFF;
@@ -67,9 +44,9 @@
     transition: all 0.15s ease;
 }
 .duration-pill-btn:hover, .duration-pill-btn.active {
-    border-color: #11756D;
-    background: #F0FDF9;
-    color: #11756D;
+    border-color: #2563EB;
+    background: #EFF6FF;
+    color: #1D4ED8;
     font-weight: 600;
 }
 .target-field {
@@ -122,8 +99,9 @@
 
 {{-- ── Header Banner ──────────────────────────────────────────────────── --}}
 <div class="mb-4">
-    <span class="badge px-3 py-1 text-white mb-2 fw-bold" style="background-color: #11756D;">PENETAPAN TARGET</span>
-    <h2 class="fw-bold mb-1" style="color: #1E293B; font-size: 1.65rem;">Target Hafalan Siswa</h2>
+    <h2 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #1E293B; font-size: 1.65rem;">
+        <i class="bi bi-bullseye" style="color:#0f172a; font-size:1.4rem;"></i>Target Hafalan Siswa
+    </h2>
     <p class="text-muted small mb-0">Tetapkan sasaran juz atau surah dan rentang tanggal target bagi siswa halaqah binaan Anda.</p>
 </div>
 
@@ -219,10 +197,10 @@
 
                 {{-- Card Target Aktif Santri (Desain Elegan, Bersih & Tenang) --}}
                 <div id="targetAktifSantriBox" class="p-3 rounded-3 mb-4"
-                     style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #11756D; {{ $targetAktif ? '' : 'display: none;' }}">
+                     style="background: #F8FAFC; border: 1px solid #DBEAFE; border-left: 4px solid #2563EB; {{ $targetAktif ? '' : 'display: none;' }}">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1.5">
-                        <span class="text-uppercase fw-bold text-muted small" style="font-size: 11px; letter-spacing: 0.05em;">
-                            <i class="bi bi-bullseye text-success me-1"></i>Target Aktif Saat Ini
+                        <span class="text-uppercase fw-bold small" style="font-size: 11px; letter-spacing: 0.05em; color: #1D4ED8;">
+                            <i class="bi bi-bullseye me-1"></i>Target Aktif Saat Ini
                         </span>
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5" style="font-size: 11px;" id="infoTargetBadgeStatus">
@@ -232,7 +210,8 @@
                                   onsubmit="return confirm('Tandai target hafalan ini sebagai Selesai?')">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 11px;">
+                                <button type="submit" class="btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold"
+                                        style="background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; font-size: 11px;">
                                     <i class="bi bi-check2 me-1"></i>Tandai Selesai
                                 </button>
                             </form>
@@ -241,10 +220,10 @@
                     <div class="fw-bold text-dark mb-1" style="font-size: 15px;" id="infoTargetSasaran">
                         {{ $targetAktif ? $targetAktif->surah_awal . ' s.d. ' . $targetAktif->surah_akhir : '-' }}
                     </div>
-                    <div class="text-muted small d-flex flex-wrap align-items-center gap-2" style="font-size: 12.5px;">
+                    <div class="small d-flex flex-wrap align-items-center gap-2" style="font-size: 12.5px; color:#64748B;">
                         <span><i class="bi bi-calendar3 me-1"></i><span id="infoTargetRentangTanggal">{{ $targetAktif ? ($targetAktif->tanggal_mulai?->translatedFormat('d M Y') . ' s.d. ' . $targetAktif->tanggal_akhir?->translatedFormat('d M Y')) : '-' }}</span></span>
-                        <span class="text-muted opacity-50">•</span>
-                        <span id="infoTargetSisa" class="fw-semibold text-success">{{ $hariSisa !== null ? ($hariSisa >= 0 ? "Sisa $hariSisa Hari" : "Terlewat " . abs($hariSisa) . " Hari") : 'Aktif' }}</span>
+                        <span class="opacity-50">•</span>
+                        <span id="infoTargetSisa" class="fw-semibold" style="color:#D97706;">{{ $hariSisa !== null ? ($hariSisa >= 0 ? "Sisa $hariSisa Hari" : "Terlewat " . abs($hariSisa) . " Hari") : 'Aktif' }}</span>
                     </div>
                 </div>
 
@@ -253,27 +232,6 @@
                      style="background: #F8FAFC; border: 1px solid #E2E8F0; {{ $targetAktif ? 'display: none;' : '' }}">
                     <i class="bi bi-info-circle me-1 text-secondary"></i>
                     <span>Belum ada target aktif untuk santri ini. Gunakan formulir di bawah ini untuk menetapkan target baru.</span>
-                </div>
-
-                {{-- Template Cepat Target (Desain Minimalis & Profesional) --}}
-                <div class="mb-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-muted small fw-semibold" style="font-size: 12px;">Pilihan Cepat Target:</span>
-                    </div>
-                    <div class="d-flex flex-wrap gap-1.5" id="presetButtonsContainer">
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_dhuha', this)">
-                            Surah Adh-Dhuha (Penuh)
-                        </button>
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_tin', this)">
-                            Surah At-Tin (Penuh)
-                        </button>
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz30_naba', this)">
-                            Surah An-Naba' (Penuh)
-                        </button>
-                        <button type="button" class="preset-pill-btn" onclick="applyPresetTarget('juz1_fatihah', this)">
-                            Surah Al-Fatihah (Penuh)
-                        </button>
-                    </div>
                 </div>
 
                 {{-- Formulir Input Target Baru --}}
@@ -374,7 +332,7 @@
                                    class="form-control target-field"
                                    value="{{ date('Y-m-d', strtotime('+30 days')) }}" required>
 
-                            <div class="d-flex flex-wrap align-items-center gap-1.5 mt-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                                 <span class="text-muted" style="font-size: 11px;">Durasi:</span>
                                 <button type="button" class="duration-pill-btn" onclick="setDurasiTarget(14, this)">+14 Hari</button>
                                 <button type="button" class="duration-pill-btn active" onclick="setDurasiTarget(30, this)">+30 Hari</button>
@@ -387,12 +345,12 @@
                     {{-- Ringkasan Sasaran Target Terpilih --}}
                     <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 mb-3"
                          id="boxRingkasanTarget"
-                         style="background: #F0FDF9; border: 1px dashed #A7F3D0; display: none;">
-                        <span class="small text-muted">
-                            <i class="bi bi-info-circle text-success me-1"></i>Rentang Sasaran Target:
+                         style="background: #FFFBEB; border: 1px dashed #FDE68A; display: none;">
+                        <span class="small" style="color:#92400E;">
+                            <i class="bi bi-info-circle me-1" style="color:#D97706;"></i>Rentang Sasaran Target:
                         </span>
                         <span class="badge rounded-pill fw-bold text-white px-3 py-1"
-                              style="background-color: #11756D; font-size: 12px;"
+                              style="background-color: #D97706; font-size: 12px;"
                               id="badgeRingkasanTarget">
                             1 Surah
                         </span>
@@ -401,7 +359,7 @@
                     {{-- Tombol Aksi Simpan Target --}}
                     <div class="d-flex align-items-center gap-2 pt-3 border-top">
                         <button type="submit" class="btn text-white fw-bold rounded-pill px-4 py-2 shadow-sm"
-                                style="background-color: #11756D; font-size: 13.5px;">
+                                style="background-color: #0D7377; font-size: 13.5px;">
                             <i class="bi bi-check2 me-1"></i>Simpan Target Baru
                         </button>
                         <button type="button" class="btn btn-light rounded-pill px-4 py-2 fw-semibold text-secondary"
@@ -468,11 +426,11 @@
 
 {{-- ══ TABEL MONITORING TARGET SELURUH SANTRI ════════════════════════════ --}}
 <div class="mt-4">
-    <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+    <div class="card border-0 shadow-sm rounded-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
             <div>
                 <h5 class="fw-bold mb-1 text-dark" style="font-size: 15px;">
-                    <i class="bi bi-table text-success me-1.5"></i>Status Target Seluruh Siswa Halaqah
+                    <i class="bi bi-clipboard2-data me-1" style="color:#117A74;"></i>Status Target Seluruh Siswa Halaqah
                 </h5>
                 <p class="text-muted small mb-0">Daftar lengkap komitmen hafalan siswa yang sedang berlangsung di Halaqah {{ $halaqah?->nama_halaqah ?? 'Ustadz' }}.</p>
             </div>
@@ -549,6 +507,7 @@
             </table>
         </div>
     </div>
+    </div>
 </div>
 
 @endsection
@@ -624,17 +583,6 @@ function fmtTglID(str) {
     return clean;
 }
 
-function setSelectOptionByText(selectEl, textSnippet) {
-    if (!selectEl) return;
-    const lower = textSnippet.toLowerCase();
-    for (let i = 0; i < selectEl.options.length; i++) {
-        if (selectEl.options[i].text.toLowerCase().includes(lower)) {
-            selectEl.selectedIndex = i;
-            return;
-        }
-    }
-}
-
 // ── Sinkronisasi Urutan Target (Per Surah, Memilih Batas Capaian Ayat) ──
 function extractSurahDisplayName(str) {
     if (!str) return '';
@@ -680,7 +628,6 @@ function onSurahAwalChange() {
     if (!selAwal || !selAkhir) return;
 
     if (errBox) errBox.style.display = 'none';
-    document.querySelectorAll('.preset-pill-btn').forEach(b => b.classList.remove('active'));
 
     const optAwal = selAwal.options[selAwal.selectedIndex];
     if (!optAwal || !optAwal.value) {
@@ -725,27 +672,6 @@ function onSurahAkhirChange() {
     const errBox = document.getElementById('targetUrutanError');
     if (errBox) errBox.style.display = 'none';
     updateRingkasanTarget();
-}
-
-// ── Pilihan Cepat Preset Target Populer ───────────────────────────────
-function applyPresetTarget(presetKey, btnEl) {
-    const selAwal = document.getElementById('targetSurahAwal');
-    if (!selAwal) return;
-
-    if (presetKey === 'juz30_dhuha') {
-        setSelectOptionByText(selAwal, 'Adh-Dhuha');
-    } else if (presetKey === 'juz30_tin') {
-        setSelectOptionByText(selAwal, 'At-Tin');
-    } else if (presetKey === 'juz30_naba') {
-        setSelectOptionByText(selAwal, 'An-Naba');
-    } else if (presetKey === 'juz1_fatihah') {
-        setSelectOptionByText(selAwal, 'Al-Fatihah');
-    }
-
-    onSurahAwalChange();
-
-    document.querySelectorAll('.preset-pill-btn').forEach(b => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
 }
 
 // ── Pilihan Cepat Durasi Tanggal ──────────────────────────────────────
@@ -822,6 +748,7 @@ function pilihSantriTarget(id, nama, nis, inisial, el) {
             }
         }
         document.getElementById('infoTargetSisa').textContent = sisaHariText;
+        document.getElementById('infoTargetSisa').style.color = '#D97706';
 
         if (formTandai) formTandai.action = '/ustadz/target/' + targetAktif.id + '/selesai';
         boxAktif.style.display = 'block';

@@ -23,11 +23,9 @@
 
 {{-- ── Badge & Header Halaqah ────────────────────────────────────────── --}}
 <div class="mb-4">
-    <span class="badge px-3 py-2 fw-bold rounded-pill text-white"
-          style="background-color: #117A74; font-size: 11px; letter-spacing: 0.05em;">
-        REKAPITULASI HALAQAH {{ $halaqah ? strtoupper($halaqah->nama_halaqah) : 'BINAAN' }}
-    </span>
-    <h2 class="fw-bold mt-2 mb-1" style="color: #1E293B; font-size: 1.65rem;">Rekap Tahfiz Siswa Binaan</h2>
+    <h2 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #1E293B; font-size: 1.65rem;">
+        <i class="bi bi-grid-1x2-fill" style="color:#0f172a; font-size:1.4rem;"></i>Rekap Tahfiz Siswa Binaan
+    </h2>
     <p class="text-muted mb-0 small">
         Pembimbing: <strong>{{ $user->nama_lengkap }}</strong>
         @if($halaqah)
@@ -38,56 +36,93 @@
 
 {{-- ── 4 KPI Cards (RPLBO Pattern) ──────────────────────────────────── --}}
 <div class="row g-3 mb-4">
-    <div class="col-lg-3 col-sm-6">
-        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:20px 22px; box-shadow:0 2px 10px rgba(0,0,0,0.03); border-left:4px solid #117A74;">
-            <div class="text-uppercase fw-bold text-muted" style="font-size:11px; letter-spacing:0.05em;">Siswa Binaan</div>
-            <div class="fw-bold mt-1" style="font-size:2rem; color:#1E293B;">{{ $totalSantri }}</div>
-            <div class="text-muted" style="font-size:12.5px;">Siswa dalam halaqah</div>
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="width:46px; height:46px; background: linear-gradient(135deg, #10B981, #0D9488); box-shadow: 0 4px 10px rgba(16,185,129,.25);">
+                        <i class="bi bi-mortarboard-fill fs-5" style="color:#FFFFFF !important;"></i>
+                    </div>
+                    <i class="bi bi-people fs-3" style="color:#10B981; opacity:.18;"></i>
+                </div>
+                <div class="display-6 fw-bold" style="color:#1E293B;">{{ $totalSantri }}</div>
+                <div class="fw-semibold small mt-1" style="color:#1E293B;">SISWA BINAAN</div>
+                <div class="text-muted" style="font-size:.72rem;">Siswa dalam halaqah</div>
+            </div>
         </div>
     </div>
-    <div class="col-lg-3 col-sm-6">
-        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:20px 22px; box-shadow:0 2px 10px rgba(0,0,0,0.03); border-left:4px solid #117A74;">
-            <div class="text-uppercase fw-bold text-muted" style="font-size:11px; letter-spacing:0.05em;">Setoran Tercatat</div>
-            <div class="fw-bold mt-1" style="font-size:2rem; color:#1E293B;">{{ $totalSetoran }}</div>
-            <div class="text-muted" style="font-size:12.5px;">Total riwayat setoran</div>
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="width:46px; height:46px; background: linear-gradient(135deg, #3B82F6, #2563EB); box-shadow: 0 4px 10px rgba(59,130,246,.25);">
+                        <i class="bi bi-journal-check fs-5" style="color:#FFFFFF !important;"></i>
+                    </div>
+                    <i class="bi bi-journal-bookmark fs-3" style="color:#3B82F6; opacity:.18;"></i>
+                </div>
+                <div class="display-6 fw-bold" style="color:#1E293B;">{{ $totalSetoran }}</div>
+                <div class="fw-semibold small mt-1" style="color:#1E293B;">SETORAN TERCATAT</div>
+                <div class="text-muted" style="font-size:.72rem;">Total riwayat setoran</div>
+            </div>
         </div>
     </div>
-    <div class="col-lg-3 col-sm-6">
-        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:20px 22px; box-shadow:0 2px 10px rgba(0,0,0,0.03); border-left:4px solid #117A74;">
-            <div class="text-uppercase fw-bold text-muted" style="font-size:11px; letter-spacing:0.05em;">Total Murajaah</div>
-            <div class="fw-bold mt-1" style="font-size:2rem; color:#1E293B;">{{ $totalMurajaah }}</div>
-            <div class="text-muted" style="font-size:12.5px;">Sesi pengulangan mutqin</div>
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="width:46px; height:46px; background: linear-gradient(135deg, #F97316, #EA580C); box-shadow: 0 4px 10px rgba(249,115,22,.25);">
+                        <i class="bi bi-arrow-repeat fs-5" style="color:#FFFFFF !important;"></i>
+                    </div>
+                    <i class="bi bi-activity fs-3" style="color:#F97316; opacity:.18;"></i>
+                </div>
+                <div class="display-6 fw-bold" style="color:#1E293B;">{{ $totalMurajaah }}</div>
+                <div class="fw-semibold small mt-1" style="color:#1E293B;">TOTAL MURAJAAH</div>
+                <div class="text-muted" style="font-size:.72rem;">Sesi pengulangan mutqin</div>
+            </div>
         </div>
     </div>
-    <div class="col-lg-3 col-sm-6">
-        <div style="background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:20px 22px; box-shadow:0 2px 10px rgba(0,0,0,0.03); border-left:4px solid #117A74;">
-            <div class="text-uppercase fw-bold text-muted" style="font-size:11px; letter-spacing:0.05em;">Tingkat Kelancaran</div>
-            <div class="fw-bold mt-1" style="font-size:2rem; color:#117A74;">{{ $persentaseKelancaran }}%</div>
-            <div class="text-muted" style="font-size:12.5px;">Setoran berstatus Lancar</div>
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="width:46px; height:46px; background: linear-gradient(135deg, #EC4899, #DB2777); box-shadow: 0 4px 10px rgba(236,72,153,.25);">
+                        <i class="bi bi-patch-check-fill fs-5" style="color:#FFFFFF !important;"></i>
+                    </div>
+                    <i class="bi bi-graph-up-arrow fs-3" style="color:#EC4899; opacity:.18;"></i>
+                </div>
+                <div class="display-6 fw-bold" style="color:#117A74;">{{ $persentaseKelancaran }}%</div>
+                <div class="fw-semibold small mt-1" style="color:#1E293B;">TINGKAT KELANCARAN</div>
+                <div class="text-muted" style="font-size:.72rem;">Setoran berstatus Lancar</div>
+            </div>
         </div>
     </div>
 </div>
 
 {{-- ── Tabel Daftar Siswa & Rekap Capaian ───────────────────────────── --}}
-<div style="background:#fff; border:1px solid #E2E8F0; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,0.03); overflow:hidden;">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 px-4 py-3" style="border-bottom:1px solid #F1F5F9;">
-        <h5 class="fw-bold mb-0" style="color:#1E293B; font-size:16px;">
-            <i class="bi bi-people-fill me-2" style="color:#117A74;"></i>Daftar Siswa &amp; Rekap Capaian
-        </h5>
-        <div class="d-flex align-items-center gap-3">
-            <span class="badge rounded-pill fw-semibold" id="badgeJumlahSiswa"
-                  style="background:#E6F4F1; color:#117A74; font-size:12px; padding:6px 14px;">
-                {{ $totalSantri }} Siswa Terdaftar
-            </span>
-            <div class="position-relative">
-                <i class="bi bi-search position-absolute" style="left:12px; top:50%; transform:translateY(-50%); color:#94A3B8; font-size:14px;"></i>
-                <input type="text" id="searchSiswaInput" class="form-control form-control-sm"
-                       placeholder="Cari NIS atau nama..."
-                       style="padding-left:36px; border-radius:10px; border:1px solid #E2E8F0; min-width:220px; font-size:13px; height:38px;">
+<div class="card border-0 shadow-sm rounded-4" style="overflow:hidden;">
+    <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3" style="border-bottom:1px solid #F1F5F9;">
+            <h2 class="fw-bold mb-0 h5" style="color:#1E293B;">
+                <i class="bi bi-people-fill me-2" style="color:#117A74;"></i>Daftar Siswa &amp; Rekap Capaian
+            </h2>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge rounded-pill fw-semibold" id="badgeJumlahSiswa"
+                      style="background:#E6F4F1; color:#117A74; font-size:12px; padding:6px 14px;">
+                    {{ $totalSantri }} Siswa Terdaftar
+                </span>
+                <div class="position-relative">
+                    <i class="bi bi-search position-absolute" style="left:12px; top:50%; transform:translateY(-50%); color:#94A3B8; font-size:14px;"></i>
+                    <input type="text" id="searchSiswaInput" class="form-control form-control-sm"
+                           placeholder="Cari NIS atau nama..."
+                           style="padding-left:36px; border-radius:10px; border:1px solid #E2E8F0; min-width:220px; font-size:13px; height:38px;">
+                </div>
             </div>
         </div>
     </div>
-
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" id="tabelRekapSiswa">
             <thead style="background:#F8FAFC;">
@@ -143,6 +178,7 @@
             </tbody>
         </table>
     </div>
+</div>
 </div>
 
 {{-- ── Modal Riwayat per Siswa ─────────────────────────────────────── --}}

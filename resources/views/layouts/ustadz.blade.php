@@ -222,7 +222,7 @@
     </button>
     <img src="{{ asset('images/logo-tahfiz-baru.png') }}" alt="Logo" width="30" height="30"
          class="rounded-circle bg-white p-1 object-fit-contain">
-    <span class="fw-bold text-white" style="font-size:.85rem;">SMA IT Al-Fadhilah</span>
+    <span class="fw-bold text-white" style="font-size:.85rem;">TahfizKu</span>
     <span class="ms-auto text-white-50 small d-none d-sm-block">{{ Auth::user()->nama_lengkap }}</span>
 </div>
 
@@ -239,7 +239,7 @@
         <img src="{{ asset('images/logo-tahfiz-baru.png') }}" alt="Logo" width="38" height="38"
              class="rounded-circle bg-white bg-opacity-10 p-1 object-fit-contain flex-shrink-0">
         <div class="sb-brand-text">
-            <div class="sb-brand-title">SMA IT Al-Fadhilah</div>
+            <div class="sb-brand-title">TahfizKu</div>
             <div class="sb-brand-sub">Ustadz Panel</div>
         </div>
     </a>
@@ -251,7 +251,7 @@
         <div class="sb-avatar"><i class="bi bi-person-fill"></i></div>
         <div class="min-w-0">
             <div class="sb-profile-name text-truncate" style="max-width:160px;">{{ Auth::user()->nama_lengkap }}</div>
-            <div class="sb-profile-role">Ustadz/Ustadzah</div>
+            <div class="sb-profile-role">{{ Auth::user()->role->label() }}</div>
         </div>
     </a>
 
@@ -321,7 +321,7 @@
             <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ now()->translatedFormat('l, d F Y') }}</span>
             <span class="badge fw-semibold rounded-pill px-3 py-1"
                   style="background:#E8F5F4; color:#117A74; font-size:.75rem;">
-                <i class="bi bi-person-check me-1"></i>Ustadz/Ustadzah
+                <i class="bi bi-person-check me-1"></i>{{ Auth::user()->nama_lengkap }}
             </span>
         </div>
     </div>

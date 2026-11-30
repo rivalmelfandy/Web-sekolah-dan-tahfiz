@@ -100,9 +100,9 @@
             font-weight: 600;
             padding: 4px 10px;
             border-radius: 20px;
-            background-color: #ECFDF5;
-            color: #047857;
-            border: 1px solid #A7F3D0;
+            background-color: #C5A059 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #C5A059 !important;
             transition: all 0.15s ease;
             display: inline-flex;
             align-items: center;
@@ -110,10 +110,20 @@
             white-space: nowrap;
         }
 
-        tr:hover .badge-baca-mushaf {
-            background-color: #047857;
-            color: #FFFFFF;
-            border-color: #047857;
+        .badge-baca-mushaf i {
+            color: #FFFFFF !important;
+        }
+
+        tr:hover .badge-baca-mushaf,
+        .badge-baca-mushaf:hover {
+            background-color: #B08D47 !important;
+            color: #FFFFFF !important;
+            border-color: #B08D47 !important;
+        }
+
+        tr:hover .badge-baca-mushaf i,
+        .badge-baca-mushaf:hover i {
+            color: #FFFFFF !important;
         }
 
         /* ── Tombol Mushaf ikon ringkas di kolom tersendiri ─────────── */
@@ -121,10 +131,10 @@
             width: 34px;
             height: 34px;
             min-width: 34px;
-            border: 1.5px solid #A7F3D0;
+            border: 1.5px solid #BFDBFE;
             border-radius: 8px;
-            background: #ECFDF5;
-            color: #047857;
+            background: #EFF6FF;
+            color: #1D4ED8;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -135,10 +145,10 @@
         }
 
         .btn-mushaf-icon:hover {
-            background: #047857;
+            background: #1D4ED8;
             color: #FFFFFF;
-            border-color: #047857;
-            box-shadow: 0 2px 8px rgba(4, 120, 87, 0.25);
+            border-color: #1D4ED8;
+            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
         }
     </style>
 @endsection
@@ -169,8 +179,9 @@
 
     {{-- ── Header Banner ────────────────────────────────────────────────── --}}
     <div class="mb-4">
-        <span class="badge px-3 py-1 text-white mb-2 fw-bold" style="background-color: #117A74;">SETORAN HAFALAN</span>
-        <h2 class="fw-bold mb-1" style="color: #1E293B; font-size: 1.65rem;">Penerimaan Setoran Siswa</h2>
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #1E293B; font-size: 1.65rem;">
+            <i class="bi bi-journal-check" style="color:#0f172a; font-size:1.4rem;"></i>Penerimaan Setoran Siswa
+        </h2>
         <p class="text-muted small mb-0">Pilih siswa di panel kiri untuk membuka daftar surah, membaca mushaf, dan mencatat
             setoran hafalan.</p>
     </div>
@@ -230,7 +241,7 @@
             {{-- State Aktif: Muncul Otomatis Saat Nama Siswa Diklik --}}
             <div id="hafalanSurahArea" style="display: none;">
                 {{-- Header Ringkasan & Filter Target Juz --}}
-                <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3 border-bottom gap-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-4 border-bottom gap-2">
                     <div>
                         <h5 class="fw-bold mb-1 text-dark">Daftar Surah Target Hafalan</h5>
                         <div class="d-flex align-items-center gap-2">
@@ -249,32 +260,15 @@
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span
-                            class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold rounded-pill"
-                            style="font-size: 0.85rem;">
+                            class="badge fw-semibold rounded-pill px-3 py-2"
+                            style="background:#EFF6FF; color:#1E40AF; border:1px solid #DBEAFE; font-size: 0.85rem;">
                             <i class="bi bi-person-fill me-1"></i>Siswa: <span id="displayNamaSantriHafalan"
                                 class="fw-bold">-</span>
                         </span>
-                        <button type="button" class="btn text-white btn-sm px-3 py-1.5 rounded-pill fw-semibold shadow-sm"
-                            style="background:#117A74; font-size:12px;" onclick="bukaSetoranBebas()">
+                        <button type="button" class="btn btn-sm px-3 py-1 rounded-pill fw-semibold shadow-sm"
+                            style="background:#EA580C; color:#FFFFFF; font-size:12px; border:none;" onclick="bukaSetoranBebas()">
                             <i class="bi bi-plus-circle me-1"></i>Setoran Bebas
                         </button>
-                    </div>
-                </div>
-
-                {{-- Bar Keterangan Status & Petunjuk Interaksi --}}
-                <div class="d-flex flex-wrap align-items-center justify-content-between p-2.5 px-3 rounded-3 mb-3 gap-2"
-                    style="background-color: #F0FDF9; border: 1px solid #CCFBF1;">
-                    <div class="small text-dark">
-                        <span class="badge rounded-pill bg-white text-success border border-success-subtle px-2 py-0.5 me-1 fw-bold">Tips</span>
-                        Klik <strong>Nama Surah</strong> atau <strong>Target Ayat</strong> untuk membuka Al-Qur'an. Klik <strong><i class="bi bi-plus-lg text-success"></i></strong> di kolom Aksi untuk mencatat setoran santri.
-                    </div>
-                    <div class="d-flex align-items-center gap-2 small">
-                        <span
-                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1">Selesai</span>
-                        <span
-                            class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2.5 py-1">Sedang
-                            Berjalan</span>
-                        <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1">Belum Setor</span>
                     </div>
                 </div>
 
@@ -308,11 +302,10 @@
                     <div class="table-responsive" style="border:1px solid #E2E8F0; border-radius:10px; overflow:hidden;">
                         <table class="table table-hover align-middle mb-0" style="font-size:12.5px;">
                             <thead style="background:#F8FAFC;">
-                                <tr
-                                    style="font-size:11.5px; color:#64748B; text-transform:uppercase; letter-spacing:0.03em;">
+                                <tr style="font-size:11.5px; color:#64748B; text-transform:uppercase; letter-spacing:0.03em;">
                                     <th class="ps-3 py-2 fw-semibold" style="width:40px;">No</th>
                                     <th class="py-2 fw-semibold" style="width:110px;">Tanggal</th>
-                                    <th class="py-2 fw-semibold">Surah &amp; Ayat</th>
+                                    <th class="py-2 fw-semibold" style="min-width:140px;">Surah &amp; Ayat</th>
                                     <th class="py-2 fw-semibold" style="width:120px;">Nilai</th>
                                     <th class="py-2 pe-3 fw-semibold">Catatan</th>
                                 </tr>

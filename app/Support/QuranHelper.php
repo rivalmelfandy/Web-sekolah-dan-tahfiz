@@ -60,19 +60,6 @@ class QuranHelper
 
         return [
             'Juz 30' => $juz30,
-            'Juz 29' => [
-                'Juz 29 – Al-Mulk (Ayat 1–30)',
-                'Juz 29 – Al-Qalam (Ayat 1–52)',
-                'Juz 29 – Al-Haqqah (Ayat 1–52)',
-                'Juz 29 – Al-Ma\'arij (Ayat 1–44)',
-                'Juz 29 – Nuh (Ayat 1–28)',
-                'Juz 29 – Al-Jinn (Ayat 1–28)',
-                'Juz 29 – Al-Muzzammil (Ayat 1–20)',
-                'Juz 29 – Al-Muddassir (Ayat 1–56)',
-                'Juz 29 – Al-Qiyamah (Ayat 1–40)',
-                'Juz 29 – Al-Insan (Ayat 1–31)',
-                'Juz 29 – Al-Mursalat (Ayat 1–50)',
-            ],
             'Juz 1' => [
                 'Juz 1 – Al-Fatihah (Ayat 1–7)',
                 'Juz 1 – Al-Baqarah (Ayat 1–141)',
@@ -83,6 +70,13 @@ class QuranHelper
             'Juz 3' => [
                 'Juz 3 – Al-Baqarah (Ayat 253–286)',
                 'Juz 3 – Ali \'Imran (Ayat 1–92)',
+            ],
+            'Juz 4' => [
+                'Juz 4 – Ali \'Imran (Ayat 93–200)',
+                'Juz 4 – An-Nisa\' (Ayat 1–23)',
+            ],
+            'Juz 5' => [
+                'Juz 5 – An-Nisa\' (Ayat 24–147)',
             ],
         ];
     }

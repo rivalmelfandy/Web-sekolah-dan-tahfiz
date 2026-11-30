@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Hari Setoran',
                     data: halaqah.data,
-                    backgroundColor: '#2563eb',
+                    backgroundColor: '#0f766e',
                     borderRadius: 6,
                     borderSkipped: false,
                     maxBarThickness: 48,

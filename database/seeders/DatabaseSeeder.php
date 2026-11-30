@@ -12,15 +12,20 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Buat akun Admin awal jika belum ada.
-        // firstOrCreate: tidak duplikat jika dijalankan ulang.
-        User::firstOrCreate(
-            ['nip_nis' => 'admin'],
-            [
-                'password' => Hash::make('admin123'),
-                'nama_lengkap' => 'Administrator',
-                'no_hp' => null,
-                'role' => UserRole::Admin,
-            ]
-        );
+        // Kredensial dibaca dari environment variable (lihat .env).
+        $adminNip = env('ADMIN_DEFAULT_NIP');
+        $adminPass = env('ADMIN_DEFAULT_PASSWORD');
+
+        if ($adminNip && $adminPass) {
+            User::firstOrCreate(
+                ['nip_nis' => $adminNip],
+                [
+                    'password' => Hash::make($adminPass),
+                    'nama_lengkap' => 'Administrator',
+                    'no_hp' => null,
+                    'role' => UserRole::Admin,
+                ]
+            );
+        }
     }
 }

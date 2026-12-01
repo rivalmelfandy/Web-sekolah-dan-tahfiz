@@ -195,6 +195,20 @@
                 <i class="bi bi-person"></i>
                 <span>Pilih Siswa ({{ $santriList->count() }})</span>
             </h2>
+            @if($halaqahList->count() > 1)
+            <div class="mb-2">
+                <select class="form-select form-select-sm"
+                        style="border-color:#E2E8F0; border-radius:8px; font-size:.8rem;"
+                        onchange="window.location.href='{{ route('ustadz.hafalan.index') }}?halaqah_id='+this.value">
+                    <option value="">Semua Halaqah ({{ $halaqahList->count() }})</option>
+                    @foreach($halaqahList as $hl)
+                        <option value="{{ $hl->id }}" {{ $selectedHalaqahId == $hl->id ? 'selected' : '' }}>
+                            {{ $hl->nama_halaqah }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
             <div class="hafalan-search-wrap">
                 <i class="bi bi-search"></i>
                 <input type="search" id="searchHafalanSiswa" placeholder="Cari nama atau NIS..." autocomplete="off">
@@ -213,7 +227,11 @@
                         <span class="hafalan-avatar" aria-hidden="true">{{ $inisial }}</span>
                         <span class="hafalan-siswa-meta">
                             <span class="hafalan-siswa-nama">{{ $s->nama_lengkap }}</span>
-                            <span class="hafalan-siswa-nis">NIS: {{ $s->nip_nis }}</span>
+                            <span class="hafalan-siswa-nis">NIS: {{ $s->nip_nis }}
+                                @if($halaqahList->count() > 1 && $s->halaqah)
+                                    &bull; <span style="color:#0D7377;">{{ $s->halaqah->nama_halaqah }}</span>
+                                @endif
+                            </span>
                         </span>
                         @if($hasTgt)
                             <span
@@ -304,10 +322,10 @@
                                 <tr style="font-size:11.5px; color:#64748B; text-transform:uppercase; letter-spacing:0.03em;">
                                     <th class="ps-3 py-2 fw-semibold" style="width:40px;">No</th>
                                     <th class="py-2 fw-semibold" style="width:110px;">Tanggal</th>
-                                    <th class="py-2 fw-semibold" style="min-width:140px;">Surah &amp; Ayat</th>
+                                    <th class="py-2 fw-semibold" style="min-width:120px;">Surah</th>
+                                    <th class="py-2 fw-semibold" style="width:90px;">Ayat</th>
                                     <th class="py-2 fw-semibold" style="width:120px;">Nilai</th>
-                                    <th class="py-2 fw-semibold">Catatan</th>
-                                    <th class="py-2 pe-3 fw-semibold text-center" style="width:100px;">Aksi</th>
+                                    <th class="py-2 pe-3 fw-semibold text-center" style="width:130px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyRiwayatSetoran">
@@ -434,6 +452,62 @@
         @csrf
         @method('DELETE')
     </form>
+
+    {{-- ═══════════════════════════════════════════════════════════════════
+    MODAL POP-UP: DETAIL SETORAN HAFALAN
+    ════════════════════════════════════════════════════════════════════ --}}
+    <div class="modal fade" id="modalDetailSetoran" tabindex="-1" aria-labelledby="modalDetailSetoranLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-0 text-white py-3 px-4"
+                     style="background: linear-gradient(135deg, #064E3B 0%, #047857 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center"
+                             style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                            <i class="bi bi-journal-bookmark-fill fs-4 text-white"></i>
+                        </div>
+                        <div>
+                            <span class="badge fw-bold px-2 py-0.5 mb-1"
+                                  style="background:rgba(255,255,255,0.2); color:#fff; font-size:0.65rem; letter-spacing:0.5px;">
+                                DETAIL SETORAN HAFALAN
+                            </span>
+                            <h5 class="modal-title fw-bold mb-0 text-white" id="modalDetailSetoranLabel">Informasi Setoran</h5>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <dl class="row g-0 mb-0" style="font-size:13.5px;">
+                        <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Nama Siswa</dt>
+                        <dd class="col-7 fw-bold text-dark py-2 border-bottom mb-0" id="detailSetoranNama">–</dd>
+
+                        <dt class="col-5 text-muted fw-semibold py-2 border-bottom">NIS</dt>
+                        <dd class="col-7 fw-semibold text-secondary py-2 border-bottom mb-0" id="detailSetoranNis">–</dd>
+
+                        <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Tanggal Setor</dt>
+                        <dd class="col-7 py-2 border-bottom mb-0" id="detailSetoranTanggal">–</dd>
+
+                        <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Surah</dt>
+                        <dd class="col-7 fw-bold text-dark py-2 border-bottom mb-0" id="detailSetoranSurah">–</dd>
+
+                        <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Ayat</dt>
+                        <dd class="col-7 py-2 border-bottom mb-0" id="detailSetoranAyat">–</dd>
+
+                        <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Nilai</dt>
+                        <dd class="col-7 py-2 border-bottom mb-0" id="detailSetoranNilai">–</dd>
+
+                        <dt class="col-5 text-muted fw-semibold py-2">Catatan Ustadz</dt>
+                        <dd class="col-7 py-2 mb-0 text-muted" id="detailSetoranCatatan">–</dd>
+                    </dl>
+                </div>
+                <div class="modal-footer px-4 py-3 bg-light border-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- ═══════════════════════════════════════════════════════════════════
     MODAL POP-UP: INPUT SETORAN HAFALAN
@@ -891,15 +965,20 @@
                     return `<tr>
                                             <td class="ps-3 text-muted small">${idx + 1}</td>
                                             <td class="text-nowrap small text-secondary fw-semibold">${tgl}</td>
-                                            <td>
-                                                <div class="fw-bold text-dark">${escHtml(s.surah)}</div>
-                                                <div class="text-muted" style="font-size:11px;">Ayat ${s.ayat_awal} – ${s.ayat_akhir}</div>
-                                            </td>
+                                            <td class="fw-bold text-dark">${escHtml(s.surah)}</td>
+                                            <td class="text-muted small">${s.ayat_awal}–${s.ayat_akhir}</td>
                                             <td>${kualBadge}</td>
-                                            <td class="text-muted small">${escHtml(s.catatan || '–')}</td>
                                             <td class="pe-3 text-center text-nowrap">
+                                                <div class="d-inline-flex gap-1 align-items-center">
                                                 <button type="button"
-                                                        class="btn btn-sm rounded-pill px-2 py-1 me-1"
+                                                        class="btn btn-sm rounded-pill px-2 py-1"
+                                                        style="background:#ECFDF5; color:#065F46; border:1px solid #6EE7B7; font-size:11px;"
+                                                        title="Lihat detail"
+                                                        onclick="bukaDetailSetoran(${s.id}, '${escHtml(s.surah).replace(/'/g,"\\'")}', ${s.ayat_awal}, ${s.ayat_akhir}, ${nilaiH}, '${tgl}', '${escHtml(s.catatan || '').replace(/'/g,"\\'")}')">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-sm rounded-pill px-2 py-1"
                                                         style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; font-size:11px;"
                                                         title="Edit setoran"
                                                         onclick="bukaEditSetoran(${s.id}, '${escHtml(s.surah).replace(/'/g,"\\'")}', ${s.ayat_awal}, ${s.ayat_akhir}, ${s.nilai_hafalan}, '${tgl}', '${escHtml(s.catatan || '').replace(/'/g,"\\'")}')">
@@ -912,10 +991,37 @@
                                                         onclick="konfirmasiHapusSetoran(${s.id}, '${escHtml(s.surah).replace(/'/g,"\\'")}', ${s.ayat_awal}, ${s.ayat_akhir})">
                                                     <i class="bi bi-trash3-fill"></i>
                                                 </button>
+                                                </div>
                                             </td>
                                         </tr>`;
                 }).join('');
             }
+
+            // ── Buka Modal Detail Setoran ─────────────────────────────────────────
+            window.bukaDetailSetoran = function (id, surah, ayatAwal, ayatAkhir, nilai, tanggal, catatan) {
+                // Hitung label predikat dari nilai
+                const n = parseInt(nilai);
+                let predikat = '–';
+                if (!isNaN(n)) {
+                    if (n >= 80) predikat = `A (${n})`;
+                    else if (n >= 75) predikat = `AB (${n})`;
+                    else if (n >= 65) predikat = `B (${n})`;
+                    else if (n >= 60) predikat = `BC (${n})`;
+                    else if (n >= 55) predikat = `C (${n})`;
+                    else if (n >= 50) predikat = `D (${n})`;
+                    else predikat = `E (${n})`;
+                }
+
+                document.getElementById('detailSetoranNama').textContent    = siswaAktif ? siswaAktif.nama : '–';
+                document.getElementById('detailSetoranNis').textContent     = siswaAktif ? siswaAktif.nis  : '–';
+                document.getElementById('detailSetoranTanggal').textContent = tanggal;
+                document.getElementById('detailSetoranSurah').textContent   = surah;
+                document.getElementById('detailSetoranAyat').textContent    = `${ayatAwal}–${ayatAkhir}`;
+                document.getElementById('detailSetoranNilai').textContent   = predikat;
+                document.getElementById('detailSetoranCatatan').textContent = catatan || '–';
+
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetailSetoran')).show();
+            };
 
             // ── Buka Modal Edit Setoran ───────────────────────────────────────────
             window.bukaEditSetoran = function (id, surah, ayatAwal, ayatAkhir, nilai, tanggal, catatan) {

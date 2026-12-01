@@ -42,6 +42,20 @@
             <i class="bi bi-person"></i>
             <span>Pilih Siswa ({{ $santriList->count() }})</span>
         </h2>
+        @if($halaqahList->count() > 1)
+        <div class="mb-2">
+            <select class="form-select form-select-sm"
+                    style="border-color:#E2E8F0; border-radius:8px; font-size:.8rem;"
+                    onchange="window.location.href='{{ route('ustadz.murajaah.index') }}?halaqah_id='+this.value">
+                <option value="">Semua Halaqah ({{ $halaqahList->count() }})</option>
+                @foreach($halaqahList as $hl)
+                    <option value="{{ $hl->id }}" {{ $selectedHalaqahId == $hl->id ? 'selected' : '' }}>
+                        {{ $hl->nama_halaqah }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        @endif
         <div class="hafalan-search-wrap">
             <i class="bi bi-search"></i>
             <input type="search" id="searchMurajaahSiswa" placeholder="Cari nama atau NIS..." autocomplete="off">
@@ -65,7 +79,11 @@
                     <span class="hafalan-avatar" aria-hidden="true">{{ $inisial }}</span>
                     <span class="hafalan-siswa-meta">
                         <span class="hafalan-siswa-nama text-truncate">{{ $s->nama_lengkap }}</span>
-                        <span class="hafalan-siswa-nis">NIS: {{ $s->nip_nis }}</span>
+                        <span class="hafalan-siswa-nis">NIS: {{ $s->nip_nis }}
+                            @if($halaqahList->count() > 1 && $s->halaqah)
+                                &bull; <span style="color:#0D7377;">{{ $s->halaqah->nama_halaqah }}</span>
+                            @endif
+                        </span>
                     </span>
                 </button>
             @empty
@@ -148,13 +166,14 @@
                             <tr>
                                 <th style="width:40px;">No</th>
                                 <th style="width:110px;">Tanggal</th>
-                                <th style="min-width:160px;">Surah &amp; Rentang</th>
+                                <th style="min-width:130px;">Surah</th>
+                                <th style="width:90px;">Ayat</th>
                                 <th style="width:150px;">Hasil Evaluasi</th>
-                                <th>Catatan Ustadz</th>
+                                <th style="width:120px;" class="text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="tabelRiwayatMurajaah">
-                            <tr><td colspan="5" class="text-center text-muted small py-3">Memuat data...</td></tr>
+                            <tr><td colspan="6" class="text-center text-muted small py-3">Memuat data...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -165,7 +184,7 @@
 
 </div>{{-- /hafalan-layout --}}
 
-{{-- ══ MODAL: LEMBAR EVALUASI MURAJAAH ══════════════════════════════════════ --}}
+{{-- ══ MODAL: LEMBAR EVALUASI MURAJAAH (dari baris setoran) ════════════════ --}}
 <div class="modal fade" id="modalEvaluasiMurajaah" tabindex="-1" aria-labelledby="modalEvaluasiMurajaahLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -198,26 +217,20 @@
                 </div>
 
                 <div class="modal-body p-4">
-                    {{-- Nama Surah --}}
+                    {{-- Nama Surah (read-only dari baris setoran) --}}
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-dark">Nama Surah <span class="text-danger">*</span></label>
                         <input type="text" name="surah" id="modalSurah" class="form-control"
-                               placeholder="Pilih atau ketik nama surah..." required
-                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;"
-                               list="datalistSurahMurajaah">
-                        <datalist id="datalistSurahMurajaah">
-                            @foreach($surahList as $sr)
-                                <option value="{{ $sr['nama'] }}">
-                            @endforeach
-                        </datalist>
+                               readonly
+                               style="background:#F1F5F9; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
                     </div>
 
-                    {{-- Rentang Ayat --}}
+                    {{-- Rentang Ayat (read-only, diisi otomatis) --}}
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">Rentang Ayat <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold text-dark">Rentang Ayat</label>
                         <input type="text" name="ayat_range" id="modalAyatRange" class="form-control"
-                               placeholder="Contoh: Ayat 1–20 atau Seluruh Ayat" required
-                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                               readonly
+                               style="background:#F1F5F9; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
                     </div>
 
                     {{-- Nilai Murajaah --}}
@@ -231,7 +244,7 @@
                     {{-- Tanggal Murajaah --}}
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-dark">Tanggal Evaluasi <span class="text-danger">*</span></label>
-                        <input type="date" name="tanggal_murajaah" class="form-control"
+                        <input type="date" name="tanggal_murajaah" id="modalTanggalMurajaah" class="form-control"
                                value="{{ date('Y-m-d') }}" required
                                style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
                     </div>
@@ -239,7 +252,7 @@
                     {{-- Catatan Ustadz --}}
                     <div class="mb-2">
                         <label class="form-label small fw-bold text-dark">Catatan Ustadz (Opsional)</label>
-                        <textarea name="catatan" rows="3" class="form-control"
+                        <textarea name="catatan" id="modalCatatanSetor" rows="3" class="form-control"
                                   placeholder="Catatan makhraj, tajwid, kelancaran sambungan ayat..."
                                   style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:13.5px;"></textarea>
                     </div>
@@ -259,13 +272,277 @@
     </div>
 </div>
 
+{{-- ══ FORM TERSEMBUNYI HAPUS MURAJAAH ═══════════════════════════════════════ --}}
+<form id="formHapusMurajaah" method="POST" style="display:none;">
+    @csrf
+    @method('DELETE')
+</form>
+
+{{-- ══ MODAL: DETAIL EVALUASI MURAJAAH ══════════════════════════════════════ --}}
+<div class="modal fade" id="modalDetailMurajaah" tabindex="-1" aria-labelledby="modalDetailMurajaahLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0 text-white py-3 px-4"
+                 style="background: linear-gradient(135deg, #064E3B 0%, #047857 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                        <i class="bi bi-patch-check-fill fs-4 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="badge fw-bold px-2 py-0.5 mb-1"
+                              style="background:rgba(255,255,255,0.2); color:#fff; font-size:0.65rem; letter-spacing:0.5px;">
+                            DETAIL EVALUASI MURAJAAH
+                        </span>
+                        <h5 class="modal-title fw-bold mb-0 text-white" id="modalDetailMurajaahLabel">Informasi Murajaah</h5>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-4">
+                <dl class="row g-0 mb-0" style="font-size:13.5px;">
+                    <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Nama Siswa</dt>
+                    <dd class="col-7 fw-bold text-dark py-2 border-bottom mb-0" id="detailMurajaahNama">–</dd>
+
+                    <dt class="col-5 text-muted fw-semibold py-2 border-bottom">NIS</dt>
+                    <dd class="col-7 fw-semibold text-secondary py-2 border-bottom mb-0" id="detailMurajaahNis">–</dd>
+
+                    <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Tanggal Evaluasi</dt>
+                    <dd class="col-7 py-2 border-bottom mb-0" id="detailMurajaahTanggal">–</dd>
+
+                    <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Surah</dt>
+                    <dd class="col-7 fw-bold text-dark py-2 border-bottom mb-0" id="detailMurajaahSurah">–</dd>
+
+                    <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Ayat</dt>
+                    <dd class="col-7 py-2 border-bottom mb-0" id="detailMurajaahAyat">–</dd>
+
+                    <dt class="col-5 text-muted fw-semibold py-2 border-bottom">Hasil Evaluasi</dt>
+                    <dd class="col-7 py-2 border-bottom mb-0" id="detailMurajaahNilai">–</dd>
+
+                    <dt class="col-5 text-muted fw-semibold py-2">Catatan Ustadz</dt>
+                    <dd class="col-7 py-2 mb-0 text-muted" id="detailMurajaahCatatan">–</dd>
+                </dl>
+            </div>
+            <div class="modal-footer px-4 py-3 bg-light border-0">
+                <button type="button" class="btn btn-secondary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- ══ MODAL: EDIT EVALUASI MURAJAAH ════════════════════════════════════════ --}}
+<div class="modal fade" id="modalEditMurajaah" tabindex="-1" aria-labelledby="modalEditMurajaahLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <form id="formEditMurajaah" method="POST" action="#">
+                @csrf
+                @method('PUT')
+
+                <div class="modal-header border-0 text-white py-3 px-4"
+                     style="background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center"
+                             style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                            <i class="bi bi-pencil-square fs-4 text-white"></i>
+                        </div>
+                        <div>
+                            <span class="badge fw-bold px-2 py-0.5 mb-1"
+                                  style="background:rgba(255,255,255,0.2); color:#fff; font-size:0.65rem; letter-spacing:0.5px;">
+                                EDIT EVALUASI MURAJAAH
+                            </span>
+                            <h5 class="modal-title fw-bold mb-0 text-white" id="modalEditMurajaahLabel">
+                                Perbarui Evaluasi Murajaah
+                            </h5>
+                            <div class="small text-white-50 mt-0.5">
+                                Santri: <span id="editMurajaahNamaSiswa" class="fw-semibold text-white">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    {{-- Surah & Rentang (readonly, hanya informasi) --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Surah &amp; Rentang Ayat</label>
+                        <input type="text" id="editMurajaahSurahInfo" class="form-control" readonly
+                               style="background:#F1F5F9; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                    </div>
+
+                    {{-- Rentang Ayat (dapat diedit) --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Rentang Ayat (Opsional)</label>
+                        <input type="text" name="ayat_range" id="editMurajaahAyatRange" class="form-control"
+                               placeholder="Contoh: Ayat 1–11"
+                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                    </div>
+
+                    {{-- Nilai Murajaah --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Nilai Murajaah (0–100) <span class="text-danger">*</span></label>
+                        <input type="number" name="nilai_murajaah" id="editMurajaahNilai" class="form-control"
+                               min="0" max="100" required
+                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                    </div>
+
+                    {{-- Tanggal Evaluasi --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Tanggal Evaluasi <span class="text-danger">*</span></label>
+                        <input type="date" name="tanggal_murajaah" id="editMurajaahTanggal" class="form-control"
+                               required
+                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                    </div>
+
+                    {{-- Catatan Ustadz --}}
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark">Catatan Ustadz (Opsional)</label>
+                        <textarea name="catatan" id="editMurajaahCatatan" rows="3" class="form-control"
+                                  placeholder="Catatan makhraj, tajwid, kelancaran sambungan ayat..."
+                                  style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:13.5px;"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex gap-2">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn text-white rounded-pill px-4 fw-bold ms-auto"
+                            style="background:#2563EB;">
+                        <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- ══ MODAL: MURAJAAH MANDIRI ═══════════════════════════════════════════════ --}}
+<div class="modal fade" id="modalMurajaahMandiri" tabindex="-1" aria-labelledby="modalMurajaahMandiriLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 560px;">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <form method="POST" action="{{ route('ustadz.murajaah.store') }}">
+                @csrf
+                {{-- Jalur B: setoran_id kosong, siswa_id + surah + ayat_awal/akhir diisi --}}
+                <input type="hidden" name="siswa_id" id="mandiriSiswaId">
+
+                {{-- Header --}}
+                <div class="modal-header border-0 text-white py-3 px-4"
+                     style="background: linear-gradient(135deg, #0A2E2B 0%, #11756D 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center"
+                             style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                            <i class="bi bi-journal-plus fs-4 text-warning"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-warning text-dark fw-bold px-2 py-0.5 mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                                MURAJAAH MANDIRI
+                            </span>
+                            <h5 class="modal-title fw-bold mb-0 text-white" id="modalMurajaahMandiriLabel">
+                                Evaluasi Murajaah Mandiri
+                            </h5>
+                            <div class="small text-white-50 mt-0.5">
+                                Santri: <span id="mandiriNamaSantri" class="fw-semibold text-white">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body p-4">
+
+                    {{-- Notice belum ada setoran --}}
+                    <div id="mandiriNoticeKosong" class="alert alert-warning small py-2 mb-3" style="display:none;">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        Siswa belum memiliki setoran hafalan. Murajaah Mandiri tidak dapat dilakukan.
+                    </div>
+
+                    {{-- Dropdown Surah dari setoran siswa --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">
+                            Nama Surah <span class="text-danger">*</span>
+                            <span class="text-muted fw-normal">(hanya surah yang sudah disetor)</span>
+                        </label>
+                        <select name="surah" id="mandiriSurah" class="form-select" required
+                                style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;"
+                                onchange="onMandiriSurahChange()">
+                            <option value="" disabled selected>-- Pilih Surah yang Sudah Disetor --</option>
+                        </select>
+                    </div>
+
+                    {{-- Rentang Ayat: Dari Ayat & Sampai Ayat --}}
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-dark">
+                                Dari Ayat <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="ayat_awal" id="mandiriAyatAwal" class="form-control"
+                                   min="1" max="999" required
+                                   style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-dark">
+                                Sampai Ayat <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="ayat_akhir" id="mandiriAyatAkhir" class="form-control"
+                                   min="1" max="999" required
+                                   style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                        </div>
+                    </div>
+                    <div class="text-muted small mb-3" id="mandiriInfoRentang" style="font-size:12px; display:none;">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Rentang yang bisa dievaluasi: Ayat <span id="mandiriInfoMin">?</span>–<span id="mandiriInfoMax">?</span>
+                        (sesuai setoran hafalan siswa)
+                    </div>
+
+                    {{-- Nilai Murajaah --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Nilai Murajaah (0–100) <span class="text-danger">*</span></label>
+                        <input type="number" name="nilai_murajaah" id="mandiriNilai" class="form-control"
+                               value="80" min="0" max="100" required
+                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                    </div>
+
+                    {{-- Tanggal Evaluasi --}}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark">Tanggal Evaluasi <span class="text-danger">*</span></label>
+                        <input type="date" name="tanggal_murajaah" id="mandiriTanggal" class="form-control"
+                               value="{{ date('Y-m-d') }}" required
+                               style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                    </div>
+
+                    {{-- Catatan Ustadz --}}
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark">Catatan Ustadz (Opsional)</label>
+                        <textarea name="catatan" id="mandiriCatatan" rows="3" class="form-control"
+                                  placeholder="Catatan makhraj, tajwid, kelancaran sambungan ayat..."
+                                  style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:13.5px;"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex gap-2">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" id="mandiriBtnSimpan" class="btn text-white rounded-pill px-4 fw-bold ms-auto"
+                            style="background:#11756D;">
+                        <i class="bi bi-save me-1"></i>Simpan Murajaah Mandiri
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @section('scripts')
 <script>
 // ── Data dari DB (di-encode controller) ─────────────────────────────────────
-const SETORAN_PER_SISWA  = @json($setoranPerSiswa);
-const MURAJAAH_PER_SISWA = @json($murajaahPerSiswa);
+const SETORAN_PER_SISWA      = @json($setoranPerSiswa);
+const MURAJAAH_PER_SISWA     = @json($murajaahPerSiswa);
+const SURAH_SETORAN_PER_SISWA = @json($surahSetoranPerSiswa);
 
 // ── State aktif ──────────────────────────────────────────────────────────────
 let aktivSiswaId = null;
@@ -303,7 +580,6 @@ function pilihSantriMurajaah(btn) {
 
     const id      = parseInt(btn.dataset.id);
     const nama    = btn.dataset.nama;
-    const nis     = btn.dataset.nis;
     aktivSiswaId  = id;
 
     // Update header panel kanan
@@ -361,53 +637,226 @@ function renderTabelMurajaah(siswaId) {
     label.textContent = `(${list.length} evaluasi)`;
 
     if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted small py-4">
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted small py-4">
             <i class="bi bi-journal-x" style="font-size:1.75rem;opacity:.35;"></i>
             <div class="mt-2">Belum ada catatan evaluasi murajaah untuk siswa ini.</div>
         </td></tr>`;
         return;
     }
 
+    // Ambil nama & NIS siswa aktif untuk modal detail
+    const siswaCard = document.querySelector(`#listMurajaahSiswa .hafalan-siswa-card[data-id="${siswaId}"]`);
+    const namaSiswa = siswaCard ? siswaCard.dataset.nama : 'Siswa';
+    const nisSiswa  = siswaCard ? (siswaCard.dataset.nis || '–') : '–';
+
     tbody.innerHTML = list.map((m, i) => {
+        // Fallback surah
+        const surahNama = m.surah || m.setoran?.surah || '-';
+
+        // Ayat murni: ekstrak angka dari ayat_range (misal "Ayat 9–11" → "9–11")
+        // atau ambil dari setoran relasi
+        let ayatDisplay = '–';
+        if (m.ayat_range) {
+            ayatDisplay = m.ayat_range.replace(/^Ayat\s*/i, '');
+        } else if (m.setoran?.ayat_awal != null && m.setoran?.ayat_akhir != null) {
+            ayatDisplay = m.setoran.ayat_awal === m.setoran.ayat_akhir
+                ? String(m.setoran.ayat_awal)
+                : `${m.setoran.ayat_awal}–${m.setoran.ayat_akhir}`;
+        }
+
+        const tglIso = m.tanggal_murajaah
+            ? String(m.tanggal_murajaah).substring(0, 10)
+            : new Date().toISOString().slice(0, 10);
+
+        const surahDisplay    = m.ayat_range
+            ? `${surahNama} (${m.ayat_range})`
+            : surahNama;
+        const escapedSurahDisplay = surahDisplay.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const escapedNama         = namaSiswa.replace(/'/g, "\\'");
+        const escapedNis          = nisSiswa.replace(/'/g, "\\'");
+        const escapedAyatRange    = (m.ayat_range || '').replace(/'/g, "\\'");
+        const escapedCatatan      = (m.catatan || '').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+        const escapedSurah        = surahNama.replace(/'/g, "\\'");
+
         return `<tr>
             <td style="color:#94A3B8; font-size:13px;">${i + 1}.</td>
             <td style="color:#64748B; font-size:13px;">${fmtTgl(m.tanggal_murajaah)}</td>
-            <td>
-                <span class="fw-semibold text-dark">${m.surah ?? '-'}</span>
-                <span class="text-muted small ms-1">(${m.ayat_range ?? ''})</span>
-            </td>
+            <td class="fw-semibold text-dark" style="font-size:13px;">${surahNama !== '-' ? surahNama : '–'}</td>
+            <td style="color:#64748B; font-size:13px;">${ayatDisplay}</td>
             <td>${badgeNilai(m.nilai_murajaah ?? '-')}</td>
-            <td class="text-muted small">${m.catatan ? m.catatan : '–'}</td>
+            <td class="text-center text-nowrap">
+                <div class="d-inline-flex gap-1 align-items-center justify-content-center">
+                    <button type="button"
+                            class="btn btn-sm rounded-pill px-2 py-0.5 fw-semibold"
+                            style="background:#ECFDF5; color:#065F46; border:1px solid #6EE7B7; font-size:11.5px;"
+                            onclick="openDetailMurajaah('${escapedNama}', '${escapedNis}', '${tglIso}', '${escapedSurah}', '${ayatDisplay}', ${m.nilai_murajaah ?? 0}, '${escapedCatatan}')">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm rounded-pill px-2 py-1"
+                            style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; font-size:11px;"
+                            title="Edit Evaluasi" aria-label="Edit Evaluasi"
+                            onclick="openEditMurajaah(${m.id}, '${escapedNama}', '${escapedSurahDisplay}', '${escapedAyatRange}', ${m.nilai_murajaah ?? 80}, '${tglIso}', '${escapedCatatan}')">
+                        <i class="bi bi-pencil-fill"></i>
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm rounded-pill px-2 py-1"
+                            style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-size:11px;"
+                            title="Hapus Evaluasi" aria-label="Hapus Evaluasi"
+                            onclick="hapusMurajaah(${m.id}, '${escapedSurah}')">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            </td>
         </tr>`;
     }).join('');
 }
 
-// ── Buka modal dari baris setoran ────────────────────────────────────────────
+// ── Buka Modal Edit Murajaah ─────────────────────────────────────────────────
+function openEditMurajaah(murajaahId, namaSiswa, surahDisplay, ayatRange, nilai, tanggal, catatan) {
+    const baseUrl = '{{ url("ustadz/murajaah") }}';
+    document.getElementById('formEditMurajaah').action = `${baseUrl}/${murajaahId}`;
+    document.getElementById('editMurajaahNamaSiswa').textContent  = namaSiswa;
+    document.getElementById('editMurajaahSurahInfo').value        = surahDisplay;
+    document.getElementById('editMurajaahAyatRange').value        = ayatRange;
+    document.getElementById('editMurajaahNilai').value            = nilai;
+    document.getElementById('editMurajaahTanggal').value          = tanggal;
+    document.getElementById('editMurajaahCatatan').value          = catatan.replace(/\\n/g, '\n');
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditMurajaah')).show();
+}
+
+// ── Buka Modal Detail Murajaah ───────────────────────────────────────────────
+function openDetailMurajaah(nama, nis, tanggal, surah, ayat, nilai, catatan) {
+    const n = parseInt(nilai);
+    let predikat = '–';
+    if (!isNaN(n)) {
+        if (n >= 80) predikat = `A (${n})`;
+        else if (n >= 75) predikat = `AB (${n})`;
+        else if (n >= 65) predikat = `B (${n})`;
+        else if (n >= 60) predikat = `BC (${n})`;
+        else if (n >= 55) predikat = `C (${n})`;
+        else if (n >= 50) predikat = `D (${n})`;
+        else predikat = `E (${n})`;
+    }
+
+    document.getElementById('detailMurajaahNama').textContent    = nama || '–';
+    document.getElementById('detailMurajaahNis').textContent     = nis  || '–';
+    document.getElementById('detailMurajaahTanggal').textContent = tanggal || '–';
+    document.getElementById('detailMurajaahSurah').textContent   = surah || '–';
+    document.getElementById('detailMurajaahAyat').textContent    = ayat  || '–';
+    document.getElementById('detailMurajaahNilai').textContent   = predikat;
+    document.getElementById('detailMurajaahCatatan').textContent = catatan ? catatan.replace(/\\n/g, '\n') : '–';
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetailMurajaah')).show();
+}
+
+// ── Hapus Murajaah ───────────────────────────────────────────────────────────
+function hapusMurajaah(murajaahId, surah) {
+    if (!confirm(`Hapus catatan evaluasi murajaah untuk Surah ${surah}? Tindakan ini tidak dapat dibatalkan.`)) {
+        return;
+    }
+    const baseUrl = '{{ url("ustadz/murajaah") }}';
+    const form    = document.getElementById('formHapusMurajaah');
+    form.action   = `${baseUrl}/${murajaahId}`;
+    form.submit();
+}
+
+// ── Buka modal dari baris setoran (Jalur A) ───────────────────────────────────
 function openModalEvaluasiSetoran(setoranId, surah, ayatRange) {
     document.getElementById('modalSetoranId').value         = setoranId;
     document.getElementById('modalSurah').value             = surah;
     document.getElementById('modalAyatRange').value         = ayatRange;
     document.getElementById('modalMurajaahSiswaId').value   = aktivSiswaId ?? '';
-    
+    document.getElementById('modalNilaiMurajaah').value     = 80;
+    document.getElementById('modalTanggalMurajaah').value   = new Date().toISOString().slice(0, 10);
+
     const siswaCard = document.querySelector(`#listMurajaahSiswa .hafalan-siswa-card[data-id="${aktivSiswaId}"]`);
     const namaSiswa = siswaCard ? siswaCard.dataset.nama : 'Siswa';
     document.getElementById('modalNamaSantriMurajaah').textContent = namaSiswa;
+
+    const catatan = document.getElementById('modalCatatanSetor');
+    if (catatan) { catatan.value = ''; }
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEvaluasiMurajaah')).show();
 }
 
-// ── Buka modal murajaah mandiri (tanpa id setoran) ────────────────────────────
+// ── Buka modal Murajaah Mandiri (Jalur B) ────────────────────────────────────
 function openModalMurajaahBebas() {
-    document.getElementById('modalSetoranId').value         = '';
-    document.getElementById('modalSurah').value             = '';
-    document.getElementById('modalAyatRange').value         = '';
-    document.getElementById('modalMurajaahSiswaId').value   = aktivSiswaId ?? '';
+    const siswaId = aktivSiswaId;
+    document.getElementById('mandiriSiswaId').value = siswaId ?? '';
+    document.getElementById('mandiriNilai').value   = 80;
+    document.getElementById('mandiriTanggal').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('mandiriCatatan').value = '';
 
-    const siswaCard = document.querySelector(`#listMurajaahSiswa .hafalan-siswa-card[data-id="${aktivSiswaId}"]`);
+    const siswaCard = document.querySelector(`#listMurajaahSiswa .hafalan-siswa-card[data-id="${siswaId}"]`);
     const namaSiswa = siswaCard ? siswaCard.dataset.nama : 'Siswa';
-    document.getElementById('modalNamaSantriMurajaah').textContent = namaSiswa;
+    document.getElementById('mandiriNamaSantri').textContent = namaSiswa;
 
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEvaluasiMurajaah')).show();
+    // Isi dropdown surah dari data setoran siswa ini
+    const surahList = (siswaId && SURAH_SETORAN_PER_SISWA[siswaId])
+        ? Object.values(SURAH_SETORAN_PER_SISWA[siswaId])
+        : [];
+
+    const sel     = document.getElementById('mandiriSurah');
+    const notice  = document.getElementById('mandiriNoticeKosong');
+    const btnSave = document.getElementById('mandiriBtnSimpan');
+
+    // Reset dropdown
+    sel.innerHTML = '<option value="" disabled selected>-- Pilih Surah yang Sudah Disetor --</option>';
+
+    if (!surahList.length) {
+        notice.style.display  = '';
+        btnSave.disabled      = true;
+        sel.disabled          = true;
+    } else {
+        notice.style.display  = 'none';
+        btnSave.disabled      = false;
+        sel.disabled          = false;
+
+        surahList.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value              = item.surah;
+            opt.textContent        = `${item.surah} (Ayat ${item.min_ayat}–${item.max_ayat})`;
+            opt.dataset.minAyat    = item.min_ayat;
+            opt.dataset.maxAyat    = item.max_ayat;
+            sel.appendChild(opt);
+        });
+    }
+
+    // Reset ayat & info
+    document.getElementById('mandiriAyatAwal').value  = '';
+    document.getElementById('mandiriAyatAkhir').value = '';
+    document.getElementById('mandiriInfoRentang').style.display = 'none';
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMurajaahMandiri')).show();
+}
+
+// ── Handler: saat surah mandiri dipilih → isi batas ayat otomatis ────────────
+function onMandiriSurahChange() {
+    const sel     = document.getElementById('mandiriSurah');
+    const selOpt  = sel.options[sel.selectedIndex];
+    if (!selOpt || !selOpt.value) { return; }
+
+    const minAyat = parseInt(selOpt.dataset.minAyat || '1', 10);
+    const maxAyat = parseInt(selOpt.dataset.maxAyat || '1', 10);
+
+    const inputAwal  = document.getElementById('mandiriAyatAwal');
+    const inputAkhir = document.getElementById('mandiriAyatAkhir');
+
+    inputAwal.value = minAyat;
+    inputAwal.min   = minAyat;
+    inputAwal.max   = maxAyat;
+
+    inputAkhir.value = maxAyat;
+    inputAkhir.min   = minAyat;
+    inputAkhir.max   = maxAyat;
+
+    // Tampilkan keterangan rentang
+    const info = document.getElementById('mandiriInfoRentang');
+    document.getElementById('mandiriInfoMin').textContent = minAyat;
+    document.getElementById('mandiriInfoMax').textContent = maxAyat;
+    info.style.display = '';
 }
 
 // ── Filter pencarian panel kiri ──────────────────────────────────────────────

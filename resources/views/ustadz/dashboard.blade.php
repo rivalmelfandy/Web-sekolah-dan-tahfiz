@@ -104,14 +104,27 @@
     <div class="card-body p-4">
         <div class="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
             <h2 class="fw-bold mb-0 h5" style="color:#1E293B;">
-                <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Capaian Setoran Siswa Binaan
+                <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Aktivitas Mingguan Halaqah
             </h2>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="text-muted small">Minggu Ini</span>
+                @if($halaqahList->count() > 1)
+                <select id="filterHalaqahDashboard" class="form-select form-select-sm"
+                        style="width:auto; min-width:140px; border-color:#E2E8F0; border-radius:8px; font-size:.8rem;"
+                        onchange="window.location.href='{{ route('ustadz.dashboard') }}' + (this.value ? '?halaqah_id='+this.value : '')">
+                    <option value="" {{ empty($selectedHalaqahId) ? 'selected' : '' }}>Semua Halaqah</option>
+                    @foreach($halaqahList as $hl)
+                        <option value="{{ $hl->id }}" {{ (string) $selectedHalaqahId === (string) $hl->id ? 'selected' : '' }}>
+                            {{ $hl->nama_halaqah }}
+                        </option>
+                    @endforeach
+                </select>
+                @else
                 <span class="badge fw-semibold rounded-pill px-3 py-1"
                       style="background:#E6F4F1; color:#0D7377; font-size:.75rem;">
                     {{ $halaqah?->nama_halaqah ?? '-' }}
                 </span>
+                @endif
             </div>
         </div>
         <div class="text-muted small mb-3" style="font-size:.72rem;">
@@ -143,6 +156,18 @@
                       style="background:#E6F4F1; color:#117A74; font-size:12px; padding:6px 14px;">
                     {{ $totalSantri }} Siswa Terdaftar
                 </span>
+                @if($halaqahList->count() > 1)
+                <select id="filterHalaqahTabel" class="form-select form-select-sm"
+                        style="width:auto; min-width:140px; border-color:#E2E8F0; border-radius:8px; font-size:.8rem;"
+                        onchange="window.location.href='{{ route('ustadz.dashboard') }}?halaqah_id='+this.value">
+                    <option value="">Semua Halaqah</option>
+                    @foreach($halaqahList as $hl)
+                        <option value="{{ $hl->id }}" {{ $selectedHalaqahId == $hl->id ? 'selected' : '' }}>
+                            {{ $hl->nama_halaqah }}
+                        </option>
+                    @endforeach
+                </select>
+                @endif
                 <div class="position-relative">
                     <i class="bi bi-search position-absolute" style="left:12px; top:50%; transform:translateY(-50%); color:#94A3B8; font-size:14px;"></i>
                     <input type="text" id="searchSiswaInput" class="form-control form-control-sm"
@@ -159,6 +184,9 @@
                     <th class="ps-4 py-3 fw-semibold" style="width:50px;">No</th>
                     <th class="py-3 fw-semibold" style="width:110px;">NIS</th>
                     <th class="py-3 fw-semibold">Nama Siswa</th>
+                    @if($halaqahList->count() > 1)
+                    <th class="py-3 fw-semibold" style="width:120px;">Halaqah</th>
+                    @endif
                     <th class="py-3 fw-semibold" style="width:240px;">Persentase Kelancaran</th>
                     <th class="py-3 fw-semibold" style="width:190px;">Setoran Terakhir</th>
                     <th class="py-3 pe-4 fw-semibold text-center" style="width:160px;">Aksi</th>
@@ -173,6 +201,14 @@
                             <div class="fw-bold text-dark nama-cell" style="font-size:14px;">{{ $s->nama_lengkap }}</div>
                             <div class="text-muted small" style="font-size:11.5px;">{{ $s->total_setoran }} setoran &bull; {{ $s->total_murajaah }} murajaah</div>
                         </td>
+                        @if($halaqahList->count() > 1)
+                        <td>
+                            <span class="badge rounded-pill fw-semibold px-2 py-1"
+                                  style="background:#E6F4F1; color:#0D7377; font-size:11px;">
+                                {{ $s->nama_halaqah }}
+                            </span>
+                        </td>
+                        @endif
                         <td>
                             <div class="d-flex align-items-center gap-2">
                                 <div class="progress flex-grow-1" style="height:7px; border-radius:99px; background:#F1F5F9;">

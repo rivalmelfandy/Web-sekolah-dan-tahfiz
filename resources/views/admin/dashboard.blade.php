@@ -168,7 +168,7 @@
     <div class="card-body p-4">
         <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
             <h2 class="fw-bold mb-0 h5" style="color:#000000;">
-                <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Capaian per Kelompok Halaqah
+                <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Aktivitas Mingguan Halaqah
             </h2>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="text-muted small">Minggu Ini</span>

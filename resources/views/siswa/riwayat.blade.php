@@ -101,13 +101,9 @@
         </div>
     </div>
 
-    {{-- ── LAYOUT 2 KOLOM: TABEL + PANEL INFO ──────────────────────────── --}}
-    <div class="row g-3 align-items-start">
-
-        {{-- ── KIRI: Tabel riwayat ──────────────────────────────────────── --}}
-        <div class="col-12 col-xl-8">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-body p-0">
+    {{-- ── LAYOUT PENUH: TABEL AKTIVITAS ──────────────────────────────── --}}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
+        <div class="card-body p-0">
                     {{-- Header --}}
                     <div class="p-4 pb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom">
                         <div>
@@ -159,7 +155,8 @@
                                         <th class="px-3 py-3 text-uppercase">Kategori</th>
                                         <th class="px-3 py-3 text-uppercase">Surah</th>
                                         <th class="px-3 py-3 text-uppercase">Ayat</th>
-                                        <th class="px-4 py-3 text-uppercase text-center">Nilai</th>
+                                        <th class="px-3 py-3 text-uppercase text-center">Nilai</th>
+                                        <th class="px-3 py-3 text-uppercase">Catatan</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -220,13 +217,17 @@
                                                 @endif
                                             </td>
 
-                                            <td class="px-4 py-3 text-center">
+                                            <td class="px-3 py-3 text-center">
                                                 @if($kVal !== '–')
                                                     <span class="badge fw-semibold px-2 py-1 rounded-pill"
                                                         style="background:{{ $kBg['bg'] }}; color:{{ $kBg['color'] }}; font-size:.7rem;">
                                                         {{ $kVal }}
                                                     </span>
                                                 @endif
+                                            </td>
+
+                                            <td class="px-3 py-3 small text-muted">
+                                                {{ $item['catatan'] ?? '–' ?: '–' }}
                                             </td>
                                         </tr>
                                     @endforeach
@@ -235,15 +236,15 @@
                         </div>
                     @endif
                 </div>
-            </div>
-        </div>
+    </div>
 
-        {{-- ── KANAN: Panel informasi ────────────────────────────────────── --}}
-        <div class="col-12 col-xl-4 d-flex flex-column gap-3">
+    {{-- ── BARIS BAWAH: Distribusi Nilai & Panduan Penilaian ───────────── --}}
+    <div class="row g-3">
 
-            {{-- Distribusi indeks nilai setoran --}}
+        {{-- Distribusi indeks nilai setoran --}}
+        <div class="col-12 col-lg-6">
             @if($distribusiKualitas->isNotEmpty() && ($filterKategori === 'semua' || $filterKategori === 'Hafalan'))
-                <div class="card border-0 shadow-sm rounded-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body p-4">
                         <h4 class="fw-bold h6 text-dark mb-3">
                             <i class="bi bi-bar-chart-fill me-2" style="color:#117A74;"></i>Distribusi Indeks Nilai
@@ -280,9 +281,11 @@
                     </div>
                 </div>
             @endif
+        </div>
 
-            {{-- Panduan indeks nilai --}}
-            <div class="card border-0 shadow-sm rounded-4"
+        {{-- Panduan indeks nilai --}}
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100"
                 style="background:linear-gradient(135deg,#F0FDF4,#ECFDF5); border-left:4px solid #10B981 !important;">
                 <div class="card-body p-4">
                     <span class="badge fw-bold px-3 py-1 rounded-pill mb-3 d-inline-block"
@@ -312,7 +315,6 @@
                     </div>
                 </div>
             </div>
-
         </div>
 
     </div>

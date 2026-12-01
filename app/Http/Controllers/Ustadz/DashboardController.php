@@ -21,14 +21,31 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // ── Halaqah yang diampu ustadz ini ──────────────────────────────
-        $halaqahIds = Halaqah::where('ustadz_id', $user->id)->pluck('id');
-        $halaqah = Halaqah::where('ustadz_id', $user->id)->first();
+        // ── Semua halaqah yang diampu ustadz ────────────────────────────
+        $halaqahList = Halaqah::where('ustadz_id', $user->id)
+            ->orderBy('nama_halaqah')
+            ->get();
+        $halaqahIds = $halaqahList->pluck('id');
 
-        // ── Daftar santri binaan (hanya siswa dengan halaqah_id sah) ────
-        $santriList = User::where('role', UserRole::Siswa)
+        // ── Filter halaqah (opsional) ────────────────────────────────────
+        $selectedHalaqahId = (int) $request->query('halaqah_id', 0) ?: null;
+        if ($selectedHalaqahId && ! $halaqahIds->contains($selectedHalaqahId)) {
+            $selectedHalaqahId = null;
+        }
+        $activeHalaqahIds = $selectedHalaqahId
+            ? collect([$selectedHalaqahId])
+            : $halaqahIds;
+
+        // Halaqah aktif untuk tampilan badge / referensi tunggal
+        $halaqah = $selectedHalaqahId
+            ? $halaqahList->firstWhere('id', $selectedHalaqahId)
+            : $halaqahList->first();
+
+        // ── Daftar santri binaan (eager-load halaqah untuk badge nama kelas) ──
+        $santriList = User::with('halaqah')
+            ->where('role', UserRole::Siswa)
             ->whereNotNull('halaqah_id')
-            ->whereIn('halaqah_id', $halaqahIds)
+            ->whereIn('halaqah_id', $activeHalaqahIds)
             ->orderBy('nama_lengkap')
             ->get();
 
@@ -38,13 +55,11 @@ class DashboardController extends Controller
         $totalSantri = $santriList->count();
         $totalSetoran = SetoranHafalan::whereIn('siswa_id', $santriIds)->count();
 
-        // Murajaah via setoran_hafalan (tidak ada siswa_id langsung di murajaah).
         $totalMurajaah = Murajaah::whereHas(
             'setoran',
             fn ($q) => $q->whereIn('siswa_id', $santriIds)
         )->count();
 
-        // "Setoran baik" = nilai_hafalan >= 80 (predikat AB ke atas).
         $setoranBaik = SetoranHafalan::whereIn('siswa_id', $santriIds)
             ->where('nilai_hafalan', '>=', 80)
             ->count();
@@ -60,14 +75,12 @@ class DashboardController extends Controller
             ->get()
             ->groupBy('siswa_id');
 
-        // Murajaah per siswa via JOIN ke setoran_hafalan
         $murajaahRaw = Murajaah::with('setoran:id,siswa_id')
             ->whereHas('setoran', fn ($q) => $q->whereIn('siswa_id', $santriIds))
             ->orderByDesc('tanggal_murajaah')
             ->orderByDesc('id')
             ->get();
 
-        // Kelompokkan murajaah berdasarkan siswa_id dari setoran terkait
         $murajaahMap = $murajaahRaw->groupBy(
             fn ($m) => $m->setoran?->siswa_id
         );
@@ -78,10 +91,7 @@ class DashboardController extends Controller
 
             $totalSetor = $setoranSiswa->count();
             $baikCount = $setoranSiswa->where('nilai_hafalan', '>=', 80)->count();
-
-            $capaian = $totalSetor > 0
-                ? round(($baikCount / $totalSetor) * 100)
-                : 0;
+            $capaian = $totalSetor > 0 ? round(($baikCount / $totalSetor) * 100) : 0;
 
             $terakhirSetor = $setoranSiswa->first();
 
@@ -89,6 +99,7 @@ class DashboardController extends Controller
                 'id' => $santri->id,
                 'nip_nis' => $santri->nip_nis,
                 'nama_lengkap' => $santri->nama_lengkap,
+                'nama_halaqah' => $santri->halaqah?->nama_halaqah ?? '–',
                 'capaian' => $capaian,
                 'total_setoran' => $totalSetor,
                 'total_murajaah' => $murajaahSiswa->count(),
@@ -109,7 +120,6 @@ class DashboardController extends Controller
         $grafikData = [];
 
         if ($santriIds->isNotEmpty()) {
-            // Ambil semua setoran minggu ini untuk santri binaan
             $setoranMingguIni = SetoranHafalan::whereIn('siswa_id', $santriIds)
                 ->whereBetween('tanggal_setor', [$mulaiMinggu, $akhirMinggu])
                 ->get(['siswa_id', 'tanggal_setor'])
@@ -118,7 +128,6 @@ class DashboardController extends Controller
             foreach ($santriList as $santri) {
                 $grafikLabels[] = $santri->nama_lengkap;
                 $setoranSantriMinggu = $setoranMingguIni->get($santri->id, collect());
-                // Hitung hari unik (Y-m-d) agar setor 2× sehari = 1 poin
                 $hariUnik = $setoranSantriMinggu
                     ->pluck('tanggal_setor')
                     ->map(fn ($d) => $d instanceof Carbon ? $d->format('Y-m-d') : substr((string) $d, 0, 10))
@@ -133,6 +142,8 @@ class DashboardController extends Controller
         return view('ustadz.dashboard', [
             'user' => $user,
             'halaqah' => $halaqah,
+            'halaqahList' => $halaqahList,
+            'selectedHalaqahId' => $selectedHalaqahId,
             'totalSantri' => $totalSantri,
             'totalSetoran' => $totalSetoran,
             'totalMurajaah' => $totalMurajaah,

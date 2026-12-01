@@ -26,12 +26,29 @@ class TargetController extends Controller
         $user = $request->user();
 
         // ── Ambil halaqah dan santri binaan ─────────────────────────────
-        $halaqahIds = Halaqah::where('ustadz_id', $user->id)->pluck('id');
-        $halaqah = Halaqah::where('ustadz_id', $user->id)->first();
+        $halaqahList = Halaqah::where('ustadz_id', $user->id)
+            ->orderBy('nama_halaqah')
+            ->get();
+        $halaqahIds = $halaqahList->pluck('id');
+        $halaqah = $halaqahList->first();
 
-        $santriList = User::where('role', UserRole::Siswa)
+        $selectedHalaqahId = (int) $request->query('halaqah_id', 0) ?: null;
+        if ($selectedHalaqahId && ! $halaqahIds->contains($selectedHalaqahId)) {
+            $selectedHalaqahId = null;
+        }
+        $activeHalaqahIds = $selectedHalaqahId
+            ? collect([$selectedHalaqahId])
+            : $halaqahIds;
+
+        // Halaqah aktif untuk subjudul kartu monitoring
+        $halaqahAktif = $selectedHalaqahId
+            ? $halaqahList->firstWhere('id', $selectedHalaqahId)
+            : null;
+
+        $santriList = User::with('halaqah')
+            ->where('role', UserRole::Siswa)
             ->whereNotNull('halaqah_id')
-            ->whereIn('halaqah_id', $halaqahIds)
+            ->whereIn('halaqah_id', $activeHalaqahIds)
             ->orderBy('nama_lengkap')
             ->get();
 
@@ -81,6 +98,9 @@ class TargetController extends Controller
         return view('ustadz.target', [
             'user' => $user,
             'halaqah' => $halaqah,
+            'halaqahList' => $halaqahList,
+            'selectedHalaqahId' => $selectedHalaqahId,
+            'halaqahAktif' => $halaqahAktif,
             'santriList' => $santriList,
             'targetAktifMap' => $targetAktifMap,
             'riwayatTargetMap' => $riwayatTargetMap,

@@ -114,6 +114,20 @@
                 <i class="bi bi-person text-secondary"></i>
                 <span>Pilih Siswa ({{ $santriList->count() }})</span>
             </h6>
+            @if($halaqahList->count() > 1)
+            <div class="mb-2">
+                <select class="form-select form-select-sm"
+                        style="border-color:#E2E8F0; border-radius:8px; font-size:.8rem;"
+                        onchange="window.location.href='{{ route('ustadz.target.index') }}?halaqah_id='+this.value">
+                    <option value="">Semua Halaqah ({{ $halaqahList->count() }})</option>
+                    @foreach($halaqahList as $hl)
+                        <option value="{{ $hl->id }}" {{ $selectedHalaqahId == $hl->id ? 'selected' : '' }}>
+                            {{ $hl->nama_halaqah }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
             <div class="mb-3 position-relative">
                 <i class="bi bi-search position-absolute text-muted" style="top: 13px; left: 14px; font-size: 14px;"></i>
                 <input type="text" id="cariSantriTarget" class="form-control ps-5"
@@ -144,7 +158,11 @@
                         </div>
                         <div class="flex-grow-1 overflow-hidden">
                             <div class="fw-bold text-dark text-truncate" style="font-size: 13.5px;">{{ $s->nama_lengkap }}</div>
-                            <div class="small text-muted text-truncate" style="font-size: 11.5px;">NIS: {{ $s->nip_nis }}</div>
+                            <div class="small text-muted text-truncate" style="font-size: 11.5px;">NIS: {{ $s->nip_nis }}
+                                @if($halaqahList->count() > 1 && $s->halaqah)
+                                    &bull; <span style="color:#0D7377;">{{ $s->halaqah->nama_halaqah }}</span>
+                                @endif
+                            </div>
                         </div>
                         @if($hasTarget)
                             <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-0.5" style="font-size: 10px;">
@@ -451,7 +469,15 @@
                 <h5 class="fw-bold mb-1 text-dark" style="font-size: 15px;">
                     <i class="bi bi-clipboard2-data me-1" style="color:#117A74;"></i>Status Target Seluruh Siswa Halaqah
                 </h5>
-                <p class="text-muted small mb-0">Daftar lengkap komitmen hafalan siswa yang sedang berlangsung di Halaqah {{ $halaqah?->nama_halaqah ?? 'Ustadz' }}.</p>
+                <p class="text-muted small mb-0">Daftar lengkap komitmen hafalan siswa yang sedang berlangsung
+                    @if($halaqahAktif)
+                        di Halaqah <strong>{{ $halaqahAktif->nama_halaqah }}</strong>.
+                    @elseif($halaqahList->count() > 1)
+                        di seluruh halaqah binaan Anda.
+                    @else
+                        di Halaqah {{ $halaqah?->nama_halaqah ?? 'Ustadz' }}.
+                    @endif
+                </p>
             </div>
             <span class="badge bg-light text-muted border px-3 py-1.5 fw-semibold" style="font-size: 12px;">
                 {{ $santriList->count() }} Total Siswa

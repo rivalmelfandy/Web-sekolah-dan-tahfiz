@@ -79,6 +79,10 @@ Route::middleware('auth')->group(function () {
             ->name('murajaah.index');
         Route::post('murajaah', [UstadzMurajaahController::class, 'store'])
             ->name('murajaah.store');
+        Route::put('murajaah/{murajaah}', [UstadzMurajaahController::class, 'update'])
+            ->name('murajaah.update');
+        Route::delete('murajaah/{murajaah}', [UstadzMurajaahController::class, 'destroy'])
+            ->name('murajaah.destroy');
 
         Route::get('target', [UstadzTargetController::class, 'index'])
             ->name('target.index');

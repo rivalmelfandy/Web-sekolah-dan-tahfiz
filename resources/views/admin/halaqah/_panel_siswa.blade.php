@@ -1,9 +1,10 @@
 {{--
     Partial: Panel Anggota Siswa
     Variabel wajib dari view induk:
-      $siswaList       — Collection<User> (role=siswa, with halaqah:id,nama_halaqah)
-      $checkedIds      — array<int> ID siswa yang harus dicentang (awal / old)
+      $siswaList        — Collection<User> (role=siswa, sudah difilter sesuai konteks)
+      $checkedIds       — array<int> ID siswa yang harus dicentang (awal / old)
       $currentHalaqahId — int|null  ID halaqah yang sedang diedit (null saat create)
+      $semuaSiswaSudahPunyaHalaqah — bool (opsional, default false) untuk empty state create
 --}}
 <div class="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column" id="panelSiswa">
 
@@ -35,6 +36,17 @@
     {{-- ── Daftar checkbox siswa (scrollable) ──────────────────────── --}}
     <div class="px-3 pb-1 flex-grow-1" style="overflow-y:auto; max-height:340px; min-height:120px;" id="daftarSiswa">
 
+        @php
+            $semuaSiswaSudahPunyaHalaqah = $semuaSiswaSudahPunyaHalaqah ?? false;
+        @endphp
+
+        @if($semuaSiswaSudahPunyaHalaqah)
+        {{-- Empty state khusus: tidak ada siswa bebas saat membuat halaqah baru --}}
+        <div class="text-center py-4 small">
+            <i class="bi bi-person-check d-block mb-2 opacity-50" style="font-size:1.5rem; color:#047857;"></i>
+            <span class="text-muted">Semua siswa sudah terdaftar dalam kelompok halaqah.</span>
+        </div>
+        @else
         @forelse($siswaList as $siswa)
         @php
             // Centang jika: (a) ada di $checkedIds, atau (b) old('siswa_ids') mengandung id-nya
@@ -43,14 +55,6 @@
             $checked  = $isOld
                 ? in_array($siswa->id, $oldIds)
                 : in_array($siswa->id, $checkedIds);
-
-            // Label halaqah saat ini (selain halaqah yang sedang diedit)
-            $labelHalaqah = null;
-            if ($siswa->halaqah_id && $siswa->halaqah_id !== $currentHalaqahId) {
-                $labelHalaqah = $siswa->halaqah?->nama_halaqah;
-            } elseif ($siswa->halaqah_id && $siswa->halaqah_id === $currentHalaqahId) {
-                $labelHalaqah = null; // sudah di halaqah ini, tidak perlu label tambahan
-            }
         @endphp
         <div class="siswa-item d-flex align-items-center gap-2 px-2 py-2 rounded-3 mb-1"
              style="transition: background .12s;"
@@ -73,12 +77,6 @@
                     </div>
                     <div style="font-size:.71rem; color:#64748B;">NIS: {{ $siswa->nip_nis }}</div>
                 </div>
-                @if($labelHalaqah)
-                    <span class="flex-shrink-0 badge rounded-pill fw-semibold"
-                          style="background:#FEF9C3; color:#92400E; font-size:.65rem; border:1px solid #FDE68A; white-space:nowrap;">
-                        {{ Str::limit($labelHalaqah, 18) }}
-                    </span>
-                @endif
             </label>
         </div>
         @empty
@@ -87,6 +85,7 @@
             Belum ada siswa terdaftar.
         </div>
         @endforelse
+        @endif
 
     </div>
 

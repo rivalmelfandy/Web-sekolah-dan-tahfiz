@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Ustadz;
 
+use App\Support\QuranHelper;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -43,7 +44,7 @@ class StoreTargetRequest extends FormRequest
     }
 
     /**
-     * Validasi tambahan: target hafalan harus dalam surah yang sama dan ayat tidak boleh melangkah mundur.
+     * Validasi tambahan: batas akhir hafalan tidak boleh mendahului urutan batas awal dalam kurikulum.
      */
     public function withValidator($validator): void
     {
@@ -51,52 +52,46 @@ class StoreTargetRequest extends FormRequest
             $awal = $this->input('surah_awal');
             $akhir = $this->input('surah_akhir');
 
-            if ($awal && $akhir) {
-                // Ekstrak nama surah dan nomor ayat
-                // Contoh: "Juz 30 – At-Tin (Ayat 1)" atau "Juz 30 – At-Tin (Ayat 1–8)"
-                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)/u', $awal, $mAwal);
-                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)/u', $akhir, $mAkhir);
+            if (! $awal || ! $akhir) {
+                return;
+            }
 
-                if (!empty($mAwal[1]) && !empty($mAkhir[1])) {
-                    $prefixAwal = trim($mAwal[1]);
-                    $prefixAkhir = trim($mAkhir[1]);
-                    $ayatAwal = (int) $mAwal[2];
-                    $ayatAkhir = (int) $mAkhir[2];
+            $kurikulum = QuranHelper::getKurikulumTarget();
 
-                    if ($prefixAwal !== $prefixAkhir) {
-                        $validator->errors()->add('surah_akhir', 'Batas akhir target harus berada dalam surah yang sama dengan batas awal (tidak boleh melompat ke surah lain).');
-                    } elseif ($ayatAkhir < $ayatAwal) {
-                        $validator->errors()->add('surah_akhir', 'Batas akhir ayat tidak boleh mendahului ayat awal.');
+            // Buat indeks global untuk setiap opsi kurikulum
+            $indexMap = [];
+            $i = 0;
+            foreach ($kurikulum as $list) {
+                foreach ($list as $opsiTeks) {
+                    // Nilai yang dikirim form = "Juz X – Nama (Ayat N)" tanpa bagian "–akhir"
+                    // Nilai $opsiTeks = "Juz X – Nama (Ayat 1–N)"
+                    // Normalisasi: ambil prefix + ayat pertama
+                    preg_match('/^(.*?)\s*\(Ayat\s*(\d+)/u', $opsiTeks, $m);
+                    if (! empty($m[1]) && ! empty($m[2])) {
+                        $normKey = trim($m[1]).' (Ayat '.(int) $m[2].')';
+                        $indexMap[$normKey] = $i;
                     }
-                } else {
-                    // Fallback untuk pencocokan list kurikulum langsung
-                    $kurikulum = \App\Support\QuranHelper::getKurikulumTarget();
-                    $juzAwal = null;
-                    $idxAwal = null;
-                    $juzAkhir = null;
-                    $idxAkhir = null;
-
-                    foreach ($kurikulum as $juzNama => $list) {
-                        $posAwal = array_search($awal, $list, true);
-                        if ($posAwal !== false) {
-                            $juzAwal = $juzNama;
-                            $idxAwal = $posAwal;
-                        }
-                        $posAkhir = array_search($akhir, $list, true);
-                        if ($posAkhir !== false) {
-                            $juzAkhir = $juzNama;
-                            $idxAkhir = $posAkhir;
-                        }
-                    }
-
-                    if ($juzAwal && $juzAkhir) {
-                        if ($juzAwal !== $juzAkhir) {
-                            $validator->errors()->add('surah_akhir', 'Batas akhir target harus berada dalam juz yang sama dengan batas awal.');
-                        } elseif ($idxAkhir < $idxAwal) {
-                            $validator->errors()->add('surah_akhir', 'Batas akhir target tidak boleh mendahului urutan batas awal hafalan.');
-                        }
-                    }
+                    $i++;
                 }
+            }
+
+            $idxAwal = $indexMap[$awal] ?? null;
+            $idxAkhir = $indexMap[$akhir] ?? null;
+
+            if ($idxAwal === null) {
+                $validator->errors()->add('surah_awal', 'Pilihan batas awal hafalan tidak valid.');
+
+                return;
+            }
+
+            if ($idxAkhir === null) {
+                $validator->errors()->add('surah_akhir', 'Pilihan batas akhir hafalan tidak valid.');
+
+                return;
+            }
+
+            if ($idxAkhir < $idxAwal) {
+                $validator->errors()->add('surah_akhir', 'Batas akhir target tidak boleh mendahului urutan batas awal hafalan.');
             }
         });
     }

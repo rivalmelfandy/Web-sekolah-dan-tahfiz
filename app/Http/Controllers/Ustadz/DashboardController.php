@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Ustadz;
 
-use App\Enums\NilaiIndeks;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Halaqah;
 use App\Models\Murajaah;
 use App\Models\SetoranHafalan;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -22,24 +22,20 @@ class DashboardController extends Controller
         $user = $request->user();
 
         // ── Halaqah yang diampu ustadz ini ──────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $user->id)->pluck('id');
         $halaqah = Halaqah::where('ustadz_id', $user->id)->first();
 
-        // ── Daftar santri binaan ────────────────────────────────────────
-        if ($halaqah) {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->where('halaqah_id', $halaqah->id)
-                ->orderBy('nama_lengkap')
-                ->get();
-        } else {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->orderBy('nama_lengkap')
-                ->get();
-        }
+        // ── Daftar santri binaan (hanya siswa dengan halaqah_id sah) ────
+        $santriList = User::where('role', UserRole::Siswa)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->orderBy('nama_lengkap')
+            ->get();
 
         $santriIds = $santriList->pluck('id');
 
         // ── 4 Indikator KPI ─────────────────────────────────────────────
-        $totalSantri  = $santriList->count();
+        $totalSantri = $santriList->count();
         $totalSetoran = SetoranHafalan::whereIn('siswa_id', $santriIds)->count();
 
         // Murajaah via setoran_hafalan (tidak ada siswa_id langsung di murajaah).
@@ -77,11 +73,11 @@ class DashboardController extends Controller
         );
 
         $rekapSantri = $santriList->map(function ($santri) use ($setoranMap, $murajaahMap) {
-            $setoranSiswa  = $setoranMap->get($santri->id, collect());
+            $setoranSiswa = $setoranMap->get($santri->id, collect());
             $murajaahSiswa = $murajaahMap->get($santri->id, collect());
 
-            $totalSetor  = $setoranSiswa->count();
-            $baikCount   = $setoranSiswa->where('nilai_hafalan', '>=', 80)->count();
+            $totalSetor = $setoranSiswa->count();
+            $baikCount = $setoranSiswa->where('nilai_hafalan', '>=', 80)->count();
 
             $capaian = $totalSetor > 0
                 ? round(($baikCount / $totalSetor) * 100)
@@ -90,29 +86,61 @@ class DashboardController extends Controller
             $terakhirSetor = $setoranSiswa->first();
 
             return (object) [
-                'id'             => $santri->id,
-                'nip_nis'        => $santri->nip_nis,
-                'nama_lengkap'   => $santri->nama_lengkap,
-                'capaian'        => $capaian,
-                'total_setoran'  => $totalSetor,
+                'id' => $santri->id,
+                'nip_nis' => $santri->nip_nis,
+                'nama_lengkap' => $santri->nama_lengkap,
+                'capaian' => $capaian,
+                'total_setoran' => $totalSetor,
                 'total_murajaah' => $murajaahSiswa->count(),
                 'tanggal_terakhir' => $terakhirSetor?->tanggal_setor?->translatedFormat('d M Y') ?? '–',
-                'surah_terakhir'   => $terakhirSetor
+                'surah_terakhir' => $terakhirSetor
                     ? "{$terakhirSetor->surah} (Ayat {$terakhirSetor->ayat_awal}–{$terakhirSetor->ayat_akhir})"
                     : 'Belum ada setoran',
-                'riwayat_setoran'  => $setoranSiswa->take(5),
+                'riwayat_setoran' => $setoranSiswa->take(5),
                 'riwayat_murajaah' => $murajaahSiswa->take(5),
             ];
         });
 
+        // ── Grafik konsistensi mingguan per siswa ───────────────────────
+        $mulaiMinggu = Carbon::now()->startOfWeek();
+        $akhirMinggu = Carbon::now()->endOfWeek();
+
+        $grafikLabels = [];
+        $grafikData = [];
+
+        if ($santriIds->isNotEmpty()) {
+            // Ambil semua setoran minggu ini untuk santri binaan
+            $setoranMingguIni = SetoranHafalan::whereIn('siswa_id', $santriIds)
+                ->whereBetween('tanggal_setor', [$mulaiMinggu, $akhirMinggu])
+                ->get(['siswa_id', 'tanggal_setor'])
+                ->groupBy('siswa_id');
+
+            foreach ($santriList as $santri) {
+                $grafikLabels[] = $santri->nama_lengkap;
+                $setoranSantriMinggu = $setoranMingguIni->get($santri->id, collect());
+                // Hitung hari unik (Y-m-d) agar setor 2× sehari = 1 poin
+                $hariUnik = $setoranSantriMinggu
+                    ->pluck('tanggal_setor')
+                    ->map(fn ($d) => $d instanceof Carbon ? $d->format('Y-m-d') : substr((string) $d, 0, 10))
+                    ->unique()
+                    ->count();
+                $grafikData[] = min($hariUnik, 7);
+            }
+        }
+
+        $labelMinggu = $mulaiMinggu->translatedFormat('d M').' – '.$akhirMinggu->translatedFormat('d M Y');
+
         return view('ustadz.dashboard', [
-            'user'                   => $user,
-            'halaqah'                => $halaqah,
-            'totalSantri'            => $totalSantri,
-            'totalSetoran'           => $totalSetoran,
-            'totalMurajaah'          => $totalMurajaah,
-            'persentaseKelancaran'   => $persentaseKelancaran,
-            'rekapSantri'            => $rekapSantri,
+            'user' => $user,
+            'halaqah' => $halaqah,
+            'totalSantri' => $totalSantri,
+            'totalSetoran' => $totalSetoran,
+            'totalMurajaah' => $totalMurajaah,
+            'persentaseKelancaran' => $persentaseKelancaran,
+            'rekapSantri' => $rekapSantri,
+            'grafikLabels' => $grafikLabels,
+            'grafikData' => $grafikData,
+            'labelMinggu' => $labelMinggu,
         ]);
     }
 }

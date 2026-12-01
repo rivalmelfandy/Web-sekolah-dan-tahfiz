@@ -105,96 +105,102 @@
 
 </div>
 
-{{-- ── GRAFIK BATANG + RINGKASAN ───────────────────────────────────── --}}
-<div class="row g-3 mb-4">
+{{-- ── KARTU INFORMASI MUTABAAH ────────────────────────────────────── --}}
+<div class="card border-0 shadow-sm rounded-4 mb-4"
+     style="background: linear-gradient(135deg, #FFFBEB 0%, #FEF9C3 100%); border-left: 4px solid #F59E0B !important;">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-4">
 
-    {{-- Grafik --}}
-    <div class="col-12 col-xl-8">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-body p-4">
-                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                    <h2 class="fw-bold mb-0 h5" style="color:#000000;">
-                        <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Capaian per Kelompok Halaqah
-                    </h2>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="text-muted small">Minggu Ini</span>
-                        @if($grafikMingguan->isNotEmpty())
-                        <select id="pilihanHalaqah" class="form-select form-select-sm"
-                                style="width:auto; min-width:160px; border-color:#E2E8F0; border-radius:8px; font-size:.8rem;">
-                            @foreach($grafikMingguan as $gh)
-                                <option value="{{ $loop->index }}">{{ $gh['nama_halaqah'] }}</option>
-                            @endforeach
-                        </select>
-                        @endif
-                    </div>
-                </div>
-                <div class="text-muted small mb-3" style="font-size:.72rem;">
-                    <i class="bi bi-calendar3 me-1"></i>{{ $labelMinggu }}
-                </div>
-
-                @if($grafikMingguan->isEmpty())
-                    <div class="text-center py-5 text-muted">
-                        <i class="bi bi-bar-chart display-5 d-block mb-2 opacity-25"></i>
-                        <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambah halaqah</a> untuk melihat grafik.</p>
-                    </div>
-                @else
-                    <div id="grafik-kosong" class="text-center py-5 text-muted" style="display:none;">
-                        <i class="bi bi-people display-5 d-block mb-2 opacity-25"></i>
-                        <p class="mb-0 small">Belum ada siswa di halaqah ini.</p>
-                    </div>
-                    <div id="grafik-wrapper" style="position: relative; height: 260px; width: 100%;">
-                        <canvas id="grafikHalaqahChart"></canvas>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
-
-    {{-- Info Panel kanan --}}
-    <div class="col-12 col-xl-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100"
-             style="background: linear-gradient(135deg, #FFFBEB 0%, #FEF9C3 100%); border-left: 4px solid #F59E0B !important;">
-            <div class="card-body p-4">
+            {{-- Teks kiri --}}
+            <div class="flex-grow-1" style="min-width: 220px;">
                 <span class="badge fw-bold px-3 py-1 rounded-pill mb-3 d-inline-block"
                       style="background:#FEF9C3; color:#B45309; font-size:.7rem; letter-spacing:.05em;">
                     <i class="bi bi-lightbulb-fill me-1"></i>INFORMASI MUTABAAH
                 </span>
                 <h3 class="fw-bold h6 mb-2" style="color:#1F4172;">Evaluasi Berkala Siswa</h3>
-                <p class="text-muted small mb-3" style="line-height:1.65;">
+                <p class="text-muted small mb-0" style="line-height:1.65; max-width:480px;">
                     Seluruh data capaian siswa disinkronkan langsung dari catatan harian
                     para asatidz pembina halaqah. Buka menu laporan untuk mencetak rekap semester.
                 </p>
-
-                {{-- Ringkasan cepat --}}
-                <div class="d-flex flex-column gap-2">
-                    <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                         style="background:rgba(17,122,116,.07);">
-                        <span class="small text-muted">Ustadz</span>
-                        <span class="fw-bold small" style="color:#117A74;">{{ $totalUstadz ?? 0 }} user</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                         style="background:rgba(17,122,116,.07);">
-                        <span class="small text-muted">Siswa</span>
-                        <span class="fw-bold small" style="color:#117A74;">{{ $totalSiswaDalamHalaqah ?? 0 }} user</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                         style="background:rgba(17,122,116,.07);">
-                        <span class="small text-muted">Halaqah</span>
-                        <span class="fw-bold small" style="color:#117A74;">{{ $totalHalaqah ?? 0 }} kelompok</span>
-                    </div>
-                </div>
-
                 @if(Route::has('admin.laporan'))
                 <a href="{{ route('admin.laporan') }}"
-                   class="btn btn-sm fw-semibold mt-3 w-100 rounded-pill"
-                   style="background:#F59E0B; border:none; color:#fff;">
+                   class="btn btn-sm fw-semibold mt-3 rounded-pill"
+                   style="background:#F59E0B; border:none; color:#fff; padding-left:18px; padding-right:18px;">
                     <i class="bi bi-file-earmark-bar-graph me-1"></i>Buka Laporan Evaluasi
                 </a>
                 @endif
             </div>
+
+            {{-- 3 Badge ringkasan di kanan --}}
+            <div class="d-flex flex-wrap gap-3 align-items-start" style="min-width: 240px;">
+                <div class="d-flex align-items-center gap-3 py-2 px-3 rounded-3 flex-grow-1"
+                     style="background:rgba(17,122,116,.07); min-width:120px;">
+                    <i class="bi bi-person-check-fill fs-4" style="color:#117A74;"></i>
+                    <div>
+                        <div class="fw-bold" style="color:#117A74; font-size:1.1rem; line-height:1;">{{ $totalUstadz ?? 0 }}</div>
+                        <div class="text-muted" style="font-size:.72rem;">Ustadz</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3 py-2 px-3 rounded-3 flex-grow-1"
+                     style="background:rgba(17,122,116,.07); min-width:120px;">
+                    <i class="bi bi-mortarboard-fill fs-4" style="color:#117A74;"></i>
+                    <div>
+                        <div class="fw-bold" style="color:#117A74; font-size:1.1rem; line-height:1;">{{ $totalSiswaDalamHalaqah ?? 0 }}</div>
+                        <div class="text-muted" style="font-size:.72rem;">Siswa</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3 py-2 px-3 rounded-3 flex-grow-1"
+                     style="background:rgba(17,122,116,.07); min-width:120px;">
+                    <i class="bi bi-collection-fill fs-4" style="color:#117A74;"></i>
+                    <div>
+                        <div class="fw-bold" style="color:#117A74; font-size:1.1rem; line-height:1;">{{ $totalHalaqah ?? 0 }}</div>
+                        <div class="text-muted" style="font-size:.72rem;">Halaqah</div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
+</div>
 
+{{-- ── GRAFIK BATANG (LEBAR PENUH) ─────────────────────────────────── --}}
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+            <h2 class="fw-bold mb-0 h5" style="color:#000000;">
+                <i class="bi bi-bar-chart-fill me-2" style="color:#0f172a;"></i>Capaian per Kelompok Halaqah
+            </h2>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="text-muted small">Minggu Ini</span>
+                @if($grafikMingguan->isNotEmpty())
+                <select id="pilihanHalaqah" class="form-select form-select-sm"
+                        style="width:auto; min-width:160px; border-color:#E2E8F0; border-radius:8px; font-size:.8rem;">
+                    @foreach($grafikMingguan as $gh)
+                        <option value="{{ $loop->index }}">{{ $gh['nama_halaqah'] }}</option>
+                    @endforeach
+                </select>
+                @endif
+            </div>
+        </div>
+        <div class="text-muted small mb-3" style="font-size:.72rem;">
+            <i class="bi bi-calendar3 me-1"></i>{{ $labelMinggu }}
+        </div>
+
+        @if($grafikMingguan->isEmpty())
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-bar-chart display-5 d-block mb-2 opacity-25"></i>
+                <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambah halaqah</a> untuk melihat grafik.</p>
+            </div>
+        @else
+            <div id="grafik-kosong" class="text-center py-5 text-muted" style="display:none;">
+                <i class="bi bi-people display-5 d-block mb-2 opacity-25"></i>
+                <p class="mb-0 small">Belum ada siswa di halaqah ini.</p>
+            </div>
+            <div id="grafik-wrapper" style="position: relative; height: 260px; width: 100%;">
+                <canvas id="grafikHalaqahChart"></canvas>
+            </div>
+        @endif
+    </div>
 </div>
 
 {{-- ── TABEL RINGKASAN KELOMPOK HALAQAH ───────────────────────────── --}}

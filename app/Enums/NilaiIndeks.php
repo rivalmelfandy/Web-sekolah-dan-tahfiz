@@ -6,13 +6,13 @@ namespace App\Enums;
  * Indeks huruf penilaian hafalan (0–100 → A/AB/B/BC/C/D/E).
  *
  * Konversi:
- *   90–100 → A
- *   80–89  → AB
- *   70–79  → B
- *   60–69  → BC
- *   50–59  → C
- *   40–49  → D
- *    0–39  → E
+ *   80–100 → A
+ *   75–79  → AB
+ *   65–74  → B
+ *   60–64  → BC
+ *   55–59  → C
+ *   50–54  → D
+ *    0–49  → E
  */
 enum NilaiIndeks: string
 {
@@ -32,12 +32,12 @@ enum NilaiIndeks: string
         $n = (int) round($nilai);
 
         return match (true) {
-            $n >= 90 => self::A,
-            $n >= 80 => self::AB,
-            $n >= 70 => self::B,
+            $n >= 80 => self::A,
+            $n >= 75 => self::AB,
+            $n >= 65 => self::B,
             $n >= 60 => self::BC,
-            $n >= 50 => self::C,
-            $n >= 40 => self::D,
+            $n >= 55 => self::C,
+            $n >= 50 => self::D,
             default => self::E,
         };
     }

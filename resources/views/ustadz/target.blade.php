@@ -206,6 +206,13 @@
                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5" style="font-size: 11px;" id="infoTargetBadgeStatus">
                                 Aktif
                             </span>
+                            <button type="button"
+                                    id="btnEditTargetAktif"
+                                    class="btn btn-sm rounded-pill px-2 py-0.5 fw-semibold"
+                                    style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; font-size: 11px;"
+                                    onclick="bukaEditTarget(null)">
+                                <i class="bi bi-pencil-fill me-1"></i>Edit
+                            </button>
                             <form id="formTandaiSelesai" action="{{ $targetAktif ? route('ustadz.target.selesai', $targetAktif->id) : '#' }}" method="POST"
                                   onsubmit="return confirm('Tandai target hafalan ini sebagai Selesai?')">
                                 @csrf
@@ -240,10 +247,10 @@
                     <input type="hidden" name="siswa_id" id="targetInputSiswaId" value="{{ $selectedSiswa?->id ?? '' }}">
 
                     <div class="row g-3 mb-3">
-                        {{-- Kolom 1: Mulai Hafalan (Optgroup per Juz) --}}
+                        {{-- Baris 1 Kiri: Mulai Hafalan --}}
                         <div class="col-12 col-md-6">
                             <label class="form-label small fw-semibold text-dark mb-1">
-                                Mulai Hafalan (Batas Awal) <span class="text-danger">*</span>
+                                Mulai Hafalan (Juz / Surah) <span class="text-danger">*</span>
                             </label>
                             @php
                                 $setoranMapAwal = [];
@@ -258,7 +265,8 @@
                                 }
                             @endphp
                             <select name="surah_awal" id="targetSurahAwal" class="form-select target-field target-select" required onchange="onSurahAwalChange()">
-                                <option value="" disabled selected>-- Pilih Batas Awal (Surah) --</option>
+                                <option value="" disabled selected>-- Pilih Batas Awal --</option>
+                                @php $globalIdxAwal = 0; @endphp
                                 @foreach($kurikulumTarget as $juzNama => $daftarOpsi)
                                     <optgroup label="{{ $juzNama }}" data-juz="{{ $juzNama }}">
                                         @foreach($daftarOpsi as $idx => $opsiTeks)
@@ -289,6 +297,7 @@
                                                 }
                                             @endphp
                                             <option value="{{ $valAwal }}"
+                                                    data-global-idx="{{ $globalIdxAwal }}"
                                                     data-juz="{{ $juzNama }}"
                                                     data-prefix="{{ $prefix }}"
                                                     data-ayat-start="{{ $ayatStart }}"
@@ -296,13 +305,14 @@
                                                     data-raw-display="{{ $opsiTeks }}">
                                                 {{ $labelTeks }}
                                             </option>
+                                            @php $globalIdxAwal++; @endphp
                                         @endforeach
                                     </optgroup>
                                 @endforeach
                             </select>
                         </div>
 
-                        {{-- Kolom 2: Tanggal Mulai --}}
+                        {{-- Baris 1 Kanan: Tanggal Mulai --}}
                         <div class="col-12 col-md-6">
                             <label class="form-label small fw-semibold text-dark mb-1">
                                 Tanggal Mulai <span class="text-danger">*</span>
@@ -312,51 +322,53 @@
                                    value="{{ date('Y-m-d') }}" required onchange="onTanggalMulaiChange()">
                         </div>
 
-                        {{-- Kolom 3: Batas Akhir Hafalan (Sasaran Capaian Ayat) --}}
+                        {{-- Baris 2 Kiri: Batas Akhir Hafalan --}}
                         <div class="col-12 col-md-6">
                             <label class="form-label small fw-semibold text-dark mb-1">
-                                Batas Akhir Hafalan (Sasaran) <span class="text-danger">*</span>
+                                Batas Akhir Hafalan (Juz / Surah) <span class="text-danger">*</span>
                             </label>
                             <select name="surah_akhir" id="targetSurahAkhir" class="form-select target-field target-select" required onchange="onSurahAkhirChange()">
-                                <option value="" disabled selected>-- Pilih Batas Awal Terlebih Dahulu --</option>
+                                <option value="" disabled selected>-- Pilih Batas Akhir --</option>
+                                @php $globalIdxAkhir = 0; @endphp
+                                @foreach($kurikulumTarget as $juzNama => $daftarOpsi)
+                                    <optgroup label="{{ $juzNama }}" data-juz="{{ $juzNama }}">
+                                        @foreach($daftarOpsi as $opsiTeks)
+                                            @php
+                                                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)[–-](\d+)\)/u', $opsiTeks, $m);
+                                                $prefixAkhir = isset($m[1]) ? trim($m[1]) : $opsiTeks;
+                                                $ayatStartAkhir = isset($m[2]) ? (int)$m[2] : 1;
+                                                $ayatEndAkhir   = isset($m[3]) ? (int)$m[3] : 1;
+                                                $valAkhir = "{$prefixAkhir} (Ayat {$ayatStartAkhir})";
+                                            @endphp
+                                            <option value="{{ $valAkhir }}"
+                                                    data-global-idx="{{ $globalIdxAkhir }}"
+                                                    data-juz="{{ $juzNama }}"
+                                                    data-prefix="{{ $prefixAkhir }}"
+                                                    data-ayat-start="{{ $ayatStartAkhir }}"
+                                                    data-ayat-end="{{ $ayatEndAkhir }}"
+                                                    data-raw-display="{{ $opsiTeks }}">
+                                                {{ $opsiTeks }}
+                                            </option>
+                                            @php $globalIdxAkhir++; @endphp
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
                             </select>
                             <div id="targetUrutanError" class="text-danger small mt-1" style="display:none; font-size:12px;"></div>
                         </div>
 
-                        {{-- Kolom 4: Tanggal Akhir Target + Pilihan Cepat Durasi --}}
+                        {{-- Baris 2 Kanan: Tanggal Akhir --}}
                         <div class="col-12 col-md-6">
                             <label class="form-label small fw-semibold text-dark mb-1">
-                                Batas Akhir Target <span class="text-danger">*</span>
+                                Tanggal Akhir <span class="text-danger">*</span>
                             </label>
                             <input type="date" name="tanggal_akhir" id="targetTanggalAkhir"
                                    class="form-control target-field"
                                    value="{{ date('Y-m-d', strtotime('+30 days')) }}" required>
-
-                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                                <span class="text-muted" style="font-size: 11px;">Durasi:</span>
-                                <button type="button" class="duration-pill-btn" onclick="setDurasiTarget(14, this)">+14 Hari</button>
-                                <button type="button" class="duration-pill-btn active" onclick="setDurasiTarget(30, this)">+30 Hari</button>
-                                <button type="button" class="duration-pill-btn" onclick="setDurasiTarget(60, this)">+60 Hari</button>
-                                <button type="button" class="duration-pill-btn" onclick="setDurasiTarget(90, this)">+90 Hari</button>
-                            </div>
                         </div>
                     </div>
 
-                    {{-- Ringkasan Sasaran Target Terpilih --}}
-                    <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 mb-3"
-                         id="boxRingkasanTarget"
-                         style="background: #FFFBEB; border: 1px dashed #FDE68A; display: none;">
-                        <span class="small" style="color:#92400E;">
-                            <i class="bi bi-info-circle me-1" style="color:#D97706;"></i>Rentang Sasaran Target:
-                        </span>
-                        <span class="badge rounded-pill fw-bold text-white px-3 py-1"
-                              style="background-color: #D97706; font-size: 12px;"
-                              id="badgeRingkasanTarget">
-                            1 Surah
-                        </span>
-                    </div>
-
-                    {{-- Tombol Aksi Simpan Target --}}
+                    {{-- Tombol Aksi --}}
                     <div class="d-flex align-items-center gap-2 pt-3 border-top">
                         <button type="submit" class="btn text-white fw-bold rounded-pill px-4 py-2 shadow-sm"
                                 style="background-color: #0D7377; font-size: 13.5px;">
@@ -388,10 +400,17 @@
                             </thead>
                             <tbody id="tbodyRiwayatTarget">
                                 @forelse($riwayatTarget as $idx => $tgt)
+                                    @php
+                                        $statusVal = $tgt->status?->value ?? $tgt->status;
+                                        preg_match('/–\s*([^(]+)/u', $tgt->surah_awal, $mAwal);
+                                        preg_match('/–\s*([^(]+)/u', $tgt->surah_akhir, $mAkhir);
+                                        $namaAwal  = isset($mAwal[1])  ? trim($mAwal[1])  : $tgt->surah_awal;
+                                        $namaAkhir = isset($mAkhir[1]) ? trim($mAkhir[1]) : $tgt->surah_akhir;
+                                    @endphp
                                     <tr>
                                         <td class="ps-3 text-muted small">{{ $idx + 1 }}</td>
                                         <td>
-                                            <span class="fw-semibold text-dark">{{ $tgt->surah_awal }} &rarr; {{ $tgt->surah_akhir }}</span>
+                                            <span class="fw-semibold text-dark">{{ $namaAwal }} &rarr; {{ $namaAkhir }}</span>
                                         </td>
                                         <td>
                                             <span class="text-secondary small">
@@ -399,7 +418,7 @@
                                             </span>
                                         </td>
                                         <td class="pe-3 text-center">
-                                            @if(($tgt->status?->value ?? $tgt->status) === 'Aktif')
+                                            @if($statusVal === 'Aktif')
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill">Aktif</span>
                                             @else
                                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 rounded-pill">Selesai</span>
@@ -448,7 +467,7 @@
                         <th class="py-2.5">Target Sasaran</th>
                         <th class="py-2.5">Rentang Tanggal</th>
                         <th class="py-2.5 text-center">Status</th>
-                        <th class="pe-3 py-2.5 text-center" style="width: 120px;">Aksi</th>
+                        <th class="pe-3 py-2.5 text-center" style="width: 230px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -464,7 +483,13 @@
                             </td>
                             <td>
                                 @if($tgtData)
-                                    <span class="fw-semibold text-dark">{{ $tgtData->surah_awal }} &rarr; {{ $tgtData->surah_akhir }}</span>
+                                    @php
+                                        preg_match('/–\s*([^(]+)/u', $tgtData->surah_awal, $mTA);
+                                        preg_match('/–\s*([^(]+)/u', $tgtData->surah_akhir, $mTK);
+                                        $tampilAwal  = isset($mTA[1]) ? trim($mTA[1]) : $tgtData->surah_awal;
+                                        $tampilAkhir = isset($mTK[1]) ? trim($mTK[1]) : $tgtData->surah_akhir;
+                                    @endphp
+                                    <span class="fw-semibold text-dark">{{ $tampilAwal }} &rarr; {{ $tampilAkhir }}</span>
                                 @else
                                     <span class="text-muted small">Belum ada target</span>
                                 @endif
@@ -489,11 +514,34 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="pe-3 text-center">
-                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 py-0.5 fw-semibold" style="font-size: 11.5px;"
-                                        onclick="event.stopPropagation(); fokuskanSantri({{ $st->id }})">
-                                    <i class="bi bi-pencil-square me-1"></i>Kelola
-                                </button>
+                            <td class="pe-3 text-center text-nowrap">
+                                <div class="d-inline-flex gap-1 align-items-center justify-content-center">
+                                    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 11.5px;"
+                                            onclick="event.stopPropagation(); fokuskanSantri({{ $st->id }})">
+                                        <i class="bi bi-pencil-square me-1"></i>Kelola
+                                    </button>
+                                    @if($tgtData)
+                                        <button type="button"
+                                                class="btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold"
+                                                style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; font-size: 11.5px;"
+                                                data-id="{{ $tgtData->id }}"
+                                                data-nama="{{ $st->nama_lengkap }}"
+                                                data-surah-awal="{{ $tgtData->surah_awal }}"
+                                                data-surah-akhir="{{ $tgtData->surah_akhir }}"
+                                                data-tanggal-mulai="{{ $tgtData->tanggal_mulai?->format('Y-m-d') }}"
+                                                data-tanggal-akhir="{{ $tgtData->tanggal_akhir?->format('Y-m-d') }}"
+                                                data-status="{{ $tgtData->status?->value ?? $tgtData->status }}"
+                                                onclick="event.stopPropagation(); openEditTargetModal(this)">
+                                            <i class="bi bi-pencil-fill me-1"></i>Edit
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold"
+                                                style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-size: 11.5px;"
+                                                onclick="event.stopPropagation(); hapusTarget({{ $tgtData->id }})">
+                                            <i class="bi bi-trash-fill me-1"></i>Hapus
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -507,6 +555,128 @@
             </table>
         </div>
     </div>
+</div>
+
+{{-- ══ FORM TERSEMBUNYI HAPUS TARGET ═════════════════════════════════════ --}}
+<form id="formHapusTarget" method="POST" style="display: none;">
+    @csrf
+    @method('DELETE')
+</form>
+
+{{-- ══ MODAL EDIT TARGET HAFALAN ═════════════════════════════════════════ --}}
+<div class="modal fade" id="modalEditTarget" tabindex="-1" aria-labelledby="modalEditTargetLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0 text-white px-4 py-3" style="background: linear-gradient(135deg, #0D7377, #117A74);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center"
+                         style="width: 42px; height: 42px; background: rgba(255,255,255,0.16);">
+                        <i class="bi bi-pencil-square fs-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0 text-white" id="modalEditTargetLabel">Edit Target Hafalan</h5>
+                        <div class="small text-white-50">
+                            Siswa: <span id="editTargetNamaSiswa" class="fw-semibold text-white">-</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <form id="formEditTarget" action="#" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="editSurahAwal" class="form-label small fw-semibold text-dark mb-1">
+                                Mulai Hafalan (Juz / Surah) <span class="text-danger">*</span>
+                            </label>
+                            <select name="surah_awal" id="editSurahAwal" class="form-select target-field target-select" required onchange="onEditSurahAwalChange()">
+                                <option value="" disabled>-- Pilih Batas Awal --</option>
+                                @php $editIdxAwal = 0; @endphp
+                                @foreach($kurikulumTarget as $juzNama => $daftarOpsi)
+                                    <optgroup label="{{ $juzNama }}" data-juz="{{ $juzNama }}">
+                                        @foreach($daftarOpsi as $opsiTeks)
+                                            @php
+                                                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)[–-](\d+)\)/u', $opsiTeks, $m);
+                                                $prefix = isset($m[1]) ? trim($m[1]) : $opsiTeks;
+                                                $ayatStart = isset($m[2]) ? (int) $m[2] : 1;
+                                                $valAwal = "{$prefix} (Ayat {$ayatStart})";
+                                            @endphp
+                                            <option value="{{ $valAwal }}" data-global-idx="{{ $editIdxAwal }}">
+                                                {{ $opsiTeks }}
+                                            </option>
+                                            @php $editIdxAwal++; @endphp
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="editTanggalMulai" class="form-label small fw-semibold text-dark mb-1">
+                                Tanggal Mulai <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" name="tanggal_mulai" id="editTanggalMulai" class="form-control target-field" required>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="editSurahAkhir" class="form-label small fw-semibold text-dark mb-1">
+                                Batas Akhir Hafalan (Juz / Surah) <span class="text-danger">*</span>
+                            </label>
+                            <select name="surah_akhir" id="editSurahAkhir" class="form-select target-field target-select" required>
+                                <option value="" disabled>-- Pilih Batas Akhir --</option>
+                                @php $editIdxAkhir = 0; @endphp
+                                @foreach($kurikulumTarget as $juzNama => $daftarOpsi)
+                                    <optgroup label="{{ $juzNama }}" data-juz="{{ $juzNama }}">
+                                        @foreach($daftarOpsi as $opsiTeks)
+                                            @php
+                                                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)[–-](\d+)\)/u', $opsiTeks, $m);
+                                                $prefixAkhir = isset($m[1]) ? trim($m[1]) : $opsiTeks;
+                                                $ayatStartAkhir = isset($m[2]) ? (int) $m[2] : 1;
+                                                $valAkhir = "{$prefixAkhir} (Ayat {$ayatStartAkhir})";
+                                            @endphp
+                                            <option value="{{ $valAkhir }}" data-global-idx="{{ $editIdxAkhir }}">
+                                                {{ $opsiTeks }}
+                                            </option>
+                                            @php $editIdxAkhir++; @endphp
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
+                            </select>
+                            <div id="editTargetUrutanError" class="text-danger small mt-1" style="display:none; font-size:12px;"></div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="editTanggalAkhir" class="form-label small fw-semibold text-dark mb-1">
+                                Tanggal Akhir <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" name="tanggal_akhir" id="editTanggalAkhir" class="form-control target-field" required>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="editStatusTarget" class="form-label small fw-semibold text-dark mb-1">
+                                Status Target
+                            </label>
+                            <select name="status" id="editStatusTarget" class="form-select target-field" required>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top px-4 py-3">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn text-white rounded-pill px-4 fw-bold shadow-sm" style="background-color: #0D7377;">
+                        <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -631,41 +801,40 @@ function onSurahAwalChange() {
 
     const optAwal = selAwal.options[selAwal.selectedIndex];
     if (!optAwal || !optAwal.value) {
-        selAkhir.innerHTML = '<option value="" disabled selected>-- Pilih Batas Awal Terlebih Dahulu --</option>';
-        updateRingkasanTarget();
+        // Tampilkan kembali semua opsi batas akhir
+        selAkhir.querySelectorAll('option, optgroup').forEach(el => el.style.display = '');
+        selAkhir.value = '';
         return;
     }
 
-    const prefix = optAwal.getAttribute('data-prefix') || optAwal.value;
-    const start  = parseInt(optAwal.getAttribute('data-ayat-start') || '1', 10);
-    const end    = parseInt(optAwal.getAttribute('data-ayat-end') || '1', 10);
-    const surahDisplay = extractSurahDisplayName(prefix);
+    const minIdx = parseInt(optAwal.getAttribute('data-global-idx') || '0', 10);
 
-    // Kosongkan dan buat pilihan ayat KHUSUS surah ini saja (TIDAK ADA SURAH LAIN)
-    selAkhir.innerHTML = '';
-    
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = `Pilihan Capaian Ayat — ${surahDisplay}`;
-
-    for (let a = start; a <= end; a++) {
-        const opt = document.createElement('option');
-        opt.value = `${prefix} (Ayat ${a})`;
-        opt.setAttribute('data-ayat', a);
-        opt.setAttribute('data-prefix', prefix);
-        if (a === end) {
-            opt.textContent = `Ayat ${a} (Selesai 1 Surah Penuh)`;
+    // Sembunyikan opsi yang indeksnya < batas awal, tampilkan sisanya
+    let firstVisibleOpt = null;
+    selAkhir.querySelectorAll('option[data-global-idx]').forEach(opt => {
+        const idx = parseInt(opt.getAttribute('data-global-idx') || '0', 10);
+        if (idx < minIdx) {
+            opt.style.display = 'none';
+            if (opt.selected) {
+                opt.selected = false;
+                selAkhir.value = '';
+            }
         } else {
-            opt.textContent = `Ayat ${a}`;
+            opt.style.display = '';
+            if (!firstVisibleOpt) firstVisibleOpt = opt;
         }
-        optgroup.appendChild(opt);
+    });
+
+    // Sembunyikan optgroup yang seluruh isinya tersembunyi
+    selAkhir.querySelectorAll('optgroup').forEach(grp => {
+        const hasVisible = [...grp.querySelectorAll('option')].some(o => o.style.display !== 'none');
+        grp.style.display = hasVisible ? '' : 'none';
+    });
+
+    // Default: pilih opsi pertama yang tersedia (sama surah = batas awal itu sendiri)
+    if (firstVisibleOpt && !selAkhir.value) {
+        selAkhir.value = firstVisibleOpt.value;
     }
-
-    selAkhir.appendChild(optgroup);
-
-    // Default: langsung pilih ayat terakhir (selesai surah), ustadz bebas mengubahnya
-    selAkhir.value = `${prefix} (Ayat ${end})`;
-
-    updateRingkasanTarget();
 }
 
 function onSurahAkhirChange() {
@@ -799,7 +968,8 @@ function batalPilihTarget() {
     
     const selAkhir = document.getElementById('targetSurahAkhir');
     if (selAkhir) {
-        selAkhir.innerHTML = '<option value="" disabled selected>-- Pilih Batas Awal Terlebih Dahulu --</option>';
+        selAkhir.querySelectorAll('option, optgroup').forEach(el => el.style.display = '');
+        selAkhir.value = '';
     }
 
     // Reset label di dropdown Batas Awal kembali ke teks asli
@@ -827,20 +997,19 @@ document.getElementById('formTetapkanTarget')?.addEventListener('submit', functi
 
     if (!optAkhir || !optAkhir.value) {
         e.preventDefault();
-        alert('Silakan tentukan Batas Akhir Hafalan (Sasaran Capaian Ayat).');
+        alert('Silakan tentukan Batas Akhir Hafalan.');
         return false;
     }
 
-    const prefixAwal  = optAwal.getAttribute('data-prefix');
-    const prefixAkhir = optAkhir.getAttribute('data-prefix');
+    const idxAwal  = parseInt(optAwal.getAttribute('data-global-idx')  || '0', 10);
+    const idxAkhir = parseInt(optAkhir.getAttribute('data-global-idx') || '0', 10);
 
-    if (prefixAwal && prefixAkhir && prefixAwal !== prefixAkhir) {
+    if (idxAkhir < idxAwal) {
         e.preventDefault();
         if (errBox) {
             errBox.style.display = 'block';
-            errBox.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Batas akhir target harus berada dalam surah yang sama dengan batas awal (tidak boleh melompat surah)!';
+            errBox.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Batas akhir tidak boleh mendahului urutan batas awal hafalan.';
         }
-        alert('Batas akhir target harus berada dalam surah yang sama dengan batas awal!');
         return false;
     }
 });
@@ -852,6 +1021,151 @@ function fokuskanSantri(id) {
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 }
+
+// ── Modal Edit & Hapus Target ─────────────────────────────────────────
+function onEditSurahAwalChange() {
+    const selAwal  = document.getElementById('editSurahAwal');
+    const selAkhir = document.getElementById('editSurahAkhir');
+    const errBox   = document.getElementById('editTargetUrutanError');
+    if (!selAwal || !selAkhir) return;
+
+    if (errBox) errBox.style.display = 'none';
+
+    const optAwal = selAwal.options[selAwal.selectedIndex];
+    if (!optAwal || !optAwal.value) {
+        selAkhir.querySelectorAll('option, optgroup').forEach(el => el.style.display = '');
+        return;
+    }
+
+    const minIdx = parseInt(optAwal.getAttribute('data-global-idx') || '0', 10);
+
+    selAkhir.querySelectorAll('option[data-global-idx]').forEach(opt => {
+        const idx = parseInt(opt.getAttribute('data-global-idx') || '0', 10);
+        if (idx < minIdx) {
+            opt.style.display = 'none';
+            if (opt.selected) {
+                opt.selected = false;
+                selAkhir.value = '';
+            }
+        } else {
+            opt.style.display = '';
+        }
+    });
+
+    selAkhir.querySelectorAll('optgroup').forEach(grp => {
+        const hasVisible = [...grp.querySelectorAll('option')].some(o => o.style.display !== 'none');
+        grp.style.display = hasVisible ? '' : 'none';
+    });
+}
+
+function openEditTargetModal(source) {
+    let data = null;
+    if (source instanceof HTMLElement) {
+        data = {
+            id: source.getAttribute('data-id'),
+            nama_siswa: source.getAttribute('data-nama') || '-',
+            surah_awal: source.getAttribute('data-surah-awal') || '',
+            surah_akhir: source.getAttribute('data-surah-akhir') || '',
+            tanggal_mulai: source.getAttribute('data-tanggal-mulai') || '',
+            tanggal_akhir: source.getAttribute('data-tanggal-akhir') || '',
+            status: source.getAttribute('data-status') || 'Aktif',
+        };
+    } else if (source && typeof source === 'object') {
+        data = source;
+    }
+
+    if (!data || !data.id) return;
+
+    document.getElementById('editTargetNamaSiswa').textContent = data.nama_siswa || '-';
+
+    const formEdit = document.getElementById('formEditTarget');
+    formEdit.action = `{{ url('/ustadz/target') }}/${data.id}`;
+
+    const selAwal   = document.getElementById('editSurahAwal');
+    const selAkhir  = document.getElementById('editSurahAkhir');
+    const tglMulai  = document.getElementById('editTanggalMulai');
+    const tglAkhir  = document.getElementById('editTanggalAkhir');
+    const selStatus = document.getElementById('editStatusTarget');
+    const errBox    = document.getElementById('editTargetUrutanError');
+
+    if (errBox) errBox.style.display = 'none';
+
+    selAwal.value = data.surah_awal || '';
+    onEditSurahAwalChange();
+    selAkhir.value = data.surah_akhir || '';
+
+    tglMulai.value = String(data.tanggal_mulai || '').substring(0, 10);
+    tglAkhir.value = String(data.tanggal_akhir || '').substring(0, 10);
+    selStatus.value = (data.status === 'Aktif') ? 'Aktif' : 'Selesai';
+
+    const modalEl = document.getElementById('modalEditTarget');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+}
+
+function bukaEditTarget(targetId) {
+    const siswaId = santriTargetTerpilih?.id || document.getElementById('targetInputSiswaId')?.value;
+    if (!siswaId) return;
+
+    let tgt = null;
+    if (targetId === null || targetId === undefined) {
+        tgt = targetAktifMapData[siswaId] || null;
+    } else {
+        const riwayat = riwayatTargetMapData[siswaId] || [];
+        tgt = riwayat.find(t => Number(t.id) === Number(targetId)) || null;
+        if (!tgt && targetAktifMapData[siswaId] && Number(targetAktifMapData[siswaId].id) === Number(targetId)) {
+            tgt = targetAktifMapData[siswaId];
+        }
+    }
+
+    if (!tgt) return;
+
+    const namaSiswa = santriTargetTerpilih?.nama || document.getElementById('targetBadgeNama')?.textContent || '-';
+    openEditTargetModal({
+        id: tgt.id,
+        nama_siswa: namaSiswa,
+        surah_awal: tgt.surah_awal,
+        surah_akhir: tgt.surah_akhir,
+        tanggal_mulai: tgt.tanggal_mulai,
+        tanggal_akhir: tgt.tanggal_akhir,
+        status: tgt.status,
+    });
+}
+
+function hapusTarget(targetId) {
+    if (!targetId) return;
+    if (!confirm('Apakah Anda yakin ingin menghapus target hafalan ini?')) return;
+
+    const formHapus = document.getElementById('formHapusTarget');
+    if (!formHapus) return;
+    formHapus.action = `{{ url('/ustadz/target') }}/${targetId}`;
+    formHapus.submit();
+}
+
+document.getElementById('formEditTarget')?.addEventListener('submit', function (e) {
+    const selAwal  = document.getElementById('editSurahAwal');
+    const selAkhir = document.getElementById('editSurahAkhir');
+    const optAwal  = selAwal?.options[selAwal.selectedIndex];
+    const optAkhir = selAkhir?.options[selAkhir.selectedIndex];
+    const errBox   = document.getElementById('editTargetUrutanError');
+
+    if (!optAwal || !optAwal.value || !optAkhir || !optAkhir.value) {
+        return;
+    }
+
+    const idxAwal  = parseInt(optAwal.getAttribute('data-global-idx')  || '0', 10);
+    const idxAkhir = parseInt(optAkhir.getAttribute('data-global-idx') || '0', 10);
+
+    if (idxAkhir < idxAwal) {
+        e.preventDefault();
+        if (errBox) {
+            errBox.style.display = 'block';
+            errBox.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Batas akhir tidak boleh mendahului urutan batas awal hafalan.';
+        }
+        return false;
+    }
+});
 
 // ── Pencarian Real-Time Siswa di Panel Kiri ───────────────────────────
 document.getElementById('cariSantriTarget')?.addEventListener('input', function () {

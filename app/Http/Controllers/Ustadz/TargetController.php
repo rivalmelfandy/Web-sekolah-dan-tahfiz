@@ -26,18 +26,14 @@ class TargetController extends Controller
         $user = $request->user();
 
         // ── Ambil halaqah dan santri binaan ─────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $user->id)->pluck('id');
         $halaqah = Halaqah::where('ustadz_id', $user->id)->first();
 
-        if ($halaqah) {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->where('halaqah_id', $halaqah->id)
-                ->orderBy('nama_lengkap')
-                ->get();
-        } else {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->orderBy('nama_lengkap')
-                ->get();
-        }
+        $santriList = User::where('role', UserRole::Siswa)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->orderBy('nama_lengkap')
+            ->get();
 
         $santriIds = $santriList->pluck('id');
 
@@ -107,6 +103,15 @@ class TargetController extends Controller
         $data['ustadz_id'] = $request->user()->id;
         $data['status'] = TargetStatus::Aktif->value;
 
+        // ── Guard: siswa harus benar-benar binaan ustadz ini ─────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $data['siswa_id'])
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Siswa tidak terdaftar dalam halaqah binaan Anda.');
+
         // Nonaktifkan target aktif sebelumnya jika ada
         TargetHafalan::where('siswa_id', $data['siswa_id'])
             ->where('status', TargetStatus::Aktif->value)
@@ -123,10 +128,118 @@ class TargetController extends Controller
     }
 
     /**
+     * Perbarui data target hafalan.
+     * Guard 403: target harus milik siswa dalam halaqah binaan ustadz ini.
+     * Jika status diubah ke Aktif, target aktif lama otomatis diubah menjadi Selesai.
+     */
+    public function update(Request $request, TargetHafalan $target): RedirectResponse
+    {
+        // ── Guard kepemilikan ────────────────────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $target->siswa_id)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Target ini bukan milik siswa dalam halaqah binaan Anda.');
+
+        // ── Validasi input ───────────────────────────────────────────────
+        $data = $request->validate([
+            'surah_awal' => ['required', 'string', 'max:180'],
+            'surah_akhir' => ['required', 'string', 'max:180'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_akhir' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'status' => ['required', 'string', 'in:Aktif,Selesai,Nonaktif'],
+        ], [
+            'surah_awal.required' => 'Batas awal hafalan wajib diisi.',
+            'surah_akhir.required' => 'Batas akhir hafalan wajib diisi.',
+            'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
+            'tanggal_akhir.required' => 'Tanggal akhir wajib diisi.',
+            'tanggal_akhir.after_or_equal' => 'Tanggal akhir harus sama dengan atau setelah tanggal mulai.',
+            'status.in' => 'Status tidak valid.',
+        ]);
+
+        // Validasi urutan kurikulum (sama dengan StoreTargetRequest)
+        $kurikulum = QuranHelper::getKurikulumTarget();
+        $indexMap = [];
+        $i = 0;
+        foreach ($kurikulum as $list) {
+            foreach ($list as $opsiTeks) {
+                preg_match('/^(.*?)\s*\(Ayat\s*(\d+)/u', $opsiTeks, $m);
+                if (! empty($m[1]) && ! empty($m[2])) {
+                    $indexMap[trim($m[1]).' (Ayat '.(int) $m[2].')'] = $i;
+                }
+                $i++;
+            }
+        }
+        $idxAwal = $indexMap[$data['surah_awal']] ?? null;
+        $idxAkhir = $indexMap[$data['surah_akhir']] ?? null;
+        if ($idxAwal !== null && $idxAkhir !== null && $idxAkhir < $idxAwal) {
+            return back()->withInput()->withErrors([
+                'surah_akhir' => 'Batas akhir tidak boleh mendahului urutan batas awal hafalan.',
+            ]);
+        }
+
+        // ── Jika status diubah ke Aktif, nonaktifkan target aktif lain milik siswa ─
+        if ($data['status'] === TargetStatus::Aktif->value && $target->status !== TargetStatus::Aktif) {
+            TargetHafalan::where('siswa_id', $target->siswa_id)
+                ->where('status', TargetStatus::Aktif->value)
+                ->where('id', '!=', $target->id)
+                ->update(['status' => TargetStatus::Selesai->value]);
+        }
+
+        $target->update($data);
+
+        $siswa = User::find($target->siswa_id);
+        $namaSiswa = $siswa?->nama_lengkap ?? 'Siswa';
+
+        return redirect()
+            ->route('ustadz.target.index', ['siswa_id' => $target->siswa_id])
+            ->with('success', "Target hafalan {$namaSiswa} ({$target->surah_awal} s.d. {$target->surah_akhir}) berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus target hafalan.
+     * Guard 403: target harus milik siswa dalam halaqah binaan ustadz ini.
+     */
+    public function destroy(Request $request, TargetHafalan $target): RedirectResponse
+    {
+        // ── Guard kepemilikan ────────────────────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $target->siswa_id)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Target ini bukan milik siswa dalam halaqah binaan Anda.');
+
+        $siswaId = $target->siswa_id;
+        $surahAwal = $target->surah_awal;
+        $surahAkhr = $target->surah_akhir;
+        $siswa = User::find($siswaId);
+        $namaSiswa = $siswa?->nama_lengkap ?? 'Siswa';
+
+        $target->delete();
+
+        return redirect()
+            ->route('ustadz.target.index', ['siswa_id' => $siswaId])
+            ->with('success', "Target hafalan {$namaSiswa} ({$surahAwal} s.d. {$surahAkhr}) berhasil dihapus.");
+    }
+
+    /**
      * Tandai target hafalan sebagai Selesai.
      */
     public function markSelesai(Request $request, TargetHafalan $target): RedirectResponse
     {
+        // ── Guard: target harus milik siswa binaan ustadz ini ────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $target->siswa_id)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Siswa tidak terdaftar dalam halaqah binaan Anda.');
+
         $target->update(['status' => TargetStatus::Nonaktif->value]);
 
         $siswa = User::find($target->siswa_id);

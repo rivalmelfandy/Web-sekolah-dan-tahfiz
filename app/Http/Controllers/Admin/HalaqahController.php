@@ -10,6 +10,7 @@ use App\Models\Halaqah;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class HalaqahController extends Controller
@@ -33,6 +34,7 @@ class HalaqahController extends Controller
 
     /**
      * Form tambah halaqah baru.
+     * Hanya menampilkan siswa yang belum memiliki kelompok halaqah.
      */
     public function create(): View
     {
@@ -40,9 +42,9 @@ class HalaqahController extends Controller
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'nip_nis']);
 
-        // Semua siswa dengan info halaqah saat ini untuk panel pemilihan anggota.
+        // Hanya siswa yang belum masuk halaqah mana pun.
         $siswaList = User::where('role', UserRole::Siswa)
-            ->with('halaqah:id,nama_halaqah')
+            ->whereNull('halaqah_id')
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'nip_nis', 'halaqah_id']);
 
@@ -52,23 +54,40 @@ class HalaqahController extends Controller
     /**
      * Simpan halaqah baru.
      * Setelah record halaqah dibuat, perbarui halaqah_id untuk siswa yang dicentang.
+     * Validasi ketat: semua siswa_ids wajib belum memiliki halaqah_id.
      */
     public function store(StoreHalaqahRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
+        $siswaIds = array_map('intval', $data['siswa_ids'] ?? []);
+
+        // Validasi ketat: pastikan tidak ada siswa yang sudah terdaftar di halaqah lain.
+        if (! empty($siswaIds)) {
+            $sudahPunyaHalaqah = User::where('role', UserRole::Siswa)
+                ->whereIn('id', $siswaIds)
+                ->whereNotNull('halaqah_id')
+                ->pluck('nama_lengkap');
+
+            if ($sudahPunyaHalaqah->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'siswa_ids' => 'Salah satu siswa yang dipilih sudah terdaftar di kelompok halaqah lain. Keluarkan dari halaqah sebelumnya terlebih dahulu.',
+                ]);
+            }
+        }
+
         $halaqah = Halaqah::create([
             'kode_halaqah' => $data['kode_halaqah'],
             'nama_halaqah' => $data['nama_halaqah'],
-            'ustadz_id'    => $data['ustadz_id'] ?? null,
-            'target_juz'   => 'Juz 29 - 30',
+            'ustadz_id' => $data['ustadz_id'] ?? null,
+            'target_juz' => 'Juz 29 - 30',
         ]);
 
         // Tetapkan halaqah_id untuk siswa yang dicentang (hanya role=siswa).
-        $siswaIds = $data['siswa_ids'] ?? [];
         if (! empty($siswaIds)) {
             User::where('role', UserRole::Siswa)
                 ->whereIn('id', $siswaIds)
+                ->whereNull('halaqah_id')
                 ->update(['halaqah_id' => $halaqah->id]);
         }
 
@@ -79,6 +98,7 @@ class HalaqahController extends Controller
 
     /**
      * Form edit halaqah.
+     * Daftar siswa hanya menampilkan: anggota halaqah ini + siswa yang belum punya halaqah.
      */
     public function edit(Halaqah $halaqah): View
     {
@@ -86,9 +106,12 @@ class HalaqahController extends Controller
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'nip_nis']);
 
-        // Semua siswa: anggota halaqah ini ditandai, siswa lain juga ditampilkan.
+        // Hanya siswa milik halaqah ini ATAU yang belum masuk halaqah mana pun.
         $siswaList = User::where('role', UserRole::Siswa)
-            ->with('halaqah:id,nama_halaqah')
+            ->where(function ($q) use ($halaqah) {
+                $q->where('halaqah_id', $halaqah->id)
+                    ->orWhereNull('halaqah_id');
+            })
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'nip_nis', 'halaqah_id']);
 
@@ -106,7 +129,7 @@ class HalaqahController extends Controller
      *
      * - Siswa dicentang → halaqah_id = $halaqah->id
      * - Siswa sebelumnya di halaqah ini tapi tidak dicentang → halaqah_id = null
-     * - Siswa di halaqah lain yang tidak dicentang → tidak diubah
+     * - Validasi ketat: siswa_ids hanya boleh dari anggota halaqah ini atau yang belum punya halaqah.
      */
     public function update(UpdateHalaqahRequest $request, Halaqah $halaqah): RedirectResponse
     {
@@ -116,6 +139,23 @@ class HalaqahController extends Controller
             $data['target_juz'] = 'Juz 29 - 30';
         }
 
+        $siswaIds = array_map('intval', $data['siswa_ids'] ?? []);
+
+        // Validasi ketat: pastikan semua siswa_ids berasal dari halaqah ini atau belum punya halaqah.
+        if (! empty($siswaIds)) {
+            $tidakValid = User::where('role', UserRole::Siswa)
+                ->whereIn('id', $siswaIds)
+                ->whereNotNull('halaqah_id')
+                ->where('halaqah_id', '!=', $halaqah->id)
+                ->pluck('nama_lengkap');
+
+            if ($tidakValid->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'siswa_ids' => 'Salah satu siswa yang dipilih sudah terdaftar di kelompok halaqah lain. Keluarkan dari halaqah sebelumnya terlebih dahulu.',
+                ]);
+            }
+        }
+
         $halaqah->update([
             'kode_halaqah' => $data['kode_halaqah'],
             'nama_halaqah' => $data['nama_halaqah'],
@@ -123,21 +163,22 @@ class HalaqahController extends Controller
             'target_juz' => $data['target_juz'],
         ]);
 
-        $siswaIds = array_map('intval', $data['siswa_ids'] ?? []);
-
-        // Tambahkan anggota baru yang dicentang.
-        if (! empty($siswaIds)) {
-            User::where('role', UserRole::Siswa)
-                ->whereIn('id', $siswaIds)
-                ->update(['halaqah_id' => $halaqah->id]);
-        }
-
-        // Lepaskan siswa yang sebelumnya di halaqah ini tapi kini tidak dicentang.
+        // Lepaskan dulu semua anggota lama halaqah ini yang tidak ada di daftar terpilih.
         User::where('role', UserRole::Siswa)
             ->where('halaqah_id', $halaqah->id)
             ->when(! empty($siswaIds), fn ($q) => $q->whereNotIn('id', $siswaIds))
-            ->when(empty($siswaIds), fn ($q) => $q) // hapus semua jika kosong
             ->update(['halaqah_id' => null]);
+
+        // Tetapkan halaqah_id untuk siswa terpilih (yang belum punya halaqah atau sudah di halaqah ini).
+        if (! empty($siswaIds)) {
+            User::where('role', UserRole::Siswa)
+                ->whereIn('id', $siswaIds)
+                ->where(function ($q) use ($halaqah) {
+                    $q->whereNull('halaqah_id')
+                        ->orWhere('halaqah_id', $halaqah->id);
+                })
+                ->update(['halaqah_id' => $halaqah->id]);
+        }
 
         return redirect()
             ->route('admin.halaqah.index')

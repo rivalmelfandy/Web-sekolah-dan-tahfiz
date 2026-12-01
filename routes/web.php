@@ -70,6 +70,10 @@ Route::middleware('auth')->group(function () {
             ->name('hafalan.index');
         Route::post('hafalan', [UstadzHafalanController::class, 'store'])
             ->name('hafalan.store');
+        Route::put('hafalan/{setoran}', [UstadzHafalanController::class, 'update'])
+            ->name('hafalan.update');
+        Route::delete('hafalan/{setoran}', [UstadzHafalanController::class, 'destroy'])
+            ->name('hafalan.destroy');
 
         Route::get('murajaah', [UstadzMurajaahController::class, 'index'])
             ->name('murajaah.index');
@@ -80,6 +84,10 @@ Route::middleware('auth')->group(function () {
             ->name('target.index');
         Route::post('target', [UstadzTargetController::class, 'store'])
             ->name('target.store');
+        Route::put('target/{target}', [UstadzTargetController::class, 'update'])
+            ->name('target.update');
+        Route::delete('target/{target}', [UstadzTargetController::class, 'destroy'])
+            ->name('target.destroy');
         Route::patch('target/{target}/selesai', [UstadzTargetController::class, 'markSelesai'])
             ->name('target.selesai');
     });

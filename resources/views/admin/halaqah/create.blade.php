@@ -119,9 +119,10 @@
     {{-- ── Kolom kanan: Panel Anggota Siswa ────────────────────────── --}}
     <div class="col-12 col-xl-7">
         @include('admin.halaqah._panel_siswa', [
-            'siswaList'         => $siswaList,
-            'checkedIds'        => [],
-            'currentHalaqahId'  => null,
+            'siswaList'                   => $siswaList,
+            'checkedIds'                  => [],
+            'currentHalaqahId'            => null,
+            'semuaSiswaSudahPunyaHalaqah' => $siswaList->isEmpty(),
         ])
     </div>
 

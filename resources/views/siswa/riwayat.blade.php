@@ -7,7 +7,7 @@
     {{-- ── HEADER ──────────────────────────────────────────────────────── --}}
     <div class="mb-4">
         <h2 class="fw-bold mb-1 h4 text-dark">
-            <i class="bi bi-journal-bookmark-fill me-2" style="color:#117A74;"></i>Riwayat Hafalan
+            <i class="bi bi-journal-bookmark-fill me-2" style="color:#0f172a;"></i>Riwayat Hafalan
         </h2>
         <p class="text-muted mb-0 small">Seluruh catatan setoran hafalan dan sesi murajaah Anda.</p>
     </div>
@@ -208,7 +208,11 @@
 
                                             <td class="px-3 py-3 small text-muted text-nowrap">
                                                 @if($item['ayat_awal'] !== null && $item['ayat_akhir'] !== null)
-                                                    Ayat {{ $item['ayat_awal'] }}–{{ $item['ayat_akhir'] }}
+                                                    @if($item['ayat_awal'] == $item['ayat_akhir'])
+                                                        {{ $item['ayat_awal'] }}
+                                                    @else
+                                                        {{ $item['ayat_awal'] }}–{{ $item['ayat_akhir'] }}
+                                                    @endif
                                                 @elseif(!empty($item['ayat_range']))
                                                     {{ $item['ayat_range'] }}
                                                 @else
@@ -287,13 +291,13 @@
                     </span>
                     <div class="d-flex flex-column" style="font-size:.8rem;">
                         @foreach([
-                                ['A',  '90–100', 'Sangat Baik',   '#D1FAE5', '#065F46'],
-                                ['AB', '80–89',  'Baik Sekali',   '#D1FAE5', '#065F46'],
-                                ['B',  '70–79',  'Baik',          '#DBEAFE', '#1D4ED8'],
-                                ['BC', '60–69',  'Cukup Baik',    '#DBEAFE', '#1D4ED8'],
-                                ['C',  '50–59',  'Cukup',         '#FEF9C3', '#92400E'],
-                                ['D',  '40–49',  'Kurang',        '#FEE2E2', '#991B1B'],
-                                ['E',  '0–39',   'Sangat Kurang', '#F3F4F6', '#374151'],
+                                ['A',  '80–100', 'Sangat Baik',   '#D1FAE5', '#065F46'],
+                                ['AB', '75–79',  'Baik Sekali',   '#D1FAE5', '#065F46'],
+                                ['B',  '65–74',  'Baik',          '#DBEAFE', '#1D4ED8'],
+                                ['BC', '60–64',  'Cukup Baik',    '#DBEAFE', '#1D4ED8'],
+                                ['C',  '55–59',  'Cukup',         '#FEF9C3', '#92400E'],
+                                ['D',  '50–54',  'Kurang',        '#FEE2E2', '#991B1B'],
+                                ['E',  '0–49',   'Sangat Kurang', '#F3F4F6', '#374151'],
                             ] as [$label, $range, $desc, $bg, $color])
                             <div class="d-flex align-items-center gap-2 py-1"
                                 style="border-bottom:1px solid rgba(0,0,0,.04);">

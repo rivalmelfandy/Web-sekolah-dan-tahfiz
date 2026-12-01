@@ -245,16 +245,16 @@
                     <div>
                         <h5 class="fw-bold mb-1 text-dark">Daftar Surah Target Hafalan</h5>
                         <div class="d-flex align-items-center gap-2">
-                            <span class="small text-muted">Target Aktif:</span>
+                            <span class="small text-muted">Daftar Juz:</span>
                             <select class="form-select form-select-sm fw-bold border-0 bg-light text-dark"
                                 style="width: auto; cursor: pointer; border-radius:8px;" id="selectJuzHafalan">
-                                <option value="30_dhuha" selected>Juz 30 (Adh-Dhuha – An-Nas) — 22 Surah</option>
-                                <option value="30">Juz 30 (An-Naba – An-Nas) — 37 Surah</option>
-                                <option value="1">Juz 1 (Al-Fatihah &amp; Al-Baqarah 1–141)</option>
-                                <option value="2">Juz 2 (Al-Baqarah 142–252)</option>
-                                <option value="3">Juz 3 (Al-Baqarah 253–286 &amp; Ali 'Imran 1–92)</option>
-                                <option value="4">Juz 4 (Ali 'Imran 93–200 &amp; An-Nisa' 1–23)</option>
-                                <option value="5">Juz 5 (An-Nisa' 24–147)</option>
+                                <option value="1">Juz 1 (2 Surah)</option>
+                                <option value="2">Juz 2 (1 Surah)</option>
+                                <option value="3">Juz 3 (2 Surah)</option>
+                                <option value="4">Juz 4 (2 Surah)</option>
+                                <option value="5">Juz 5 (1 Surah)</option>
+                                <option value="30">Juz 30 (37 Surah)</option>
+                                <option value="30_dhuha" selected>Juz 30 — Target Aktif (22 Surah)</option>
                             </select>
                         </div>
                     </div>
@@ -295,8 +295,7 @@
                 <div class="pt-3 border-top">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="fw-bold mb-0 text-dark" style="font-size:13.5px;">
-                            <i class="bi bi-clock-history me-1" style="color:#117A74;"></i>Riwayat Setoran Tercatat di
-                            Database (<span id="totalSetoranCount">0</span>)
+                            <i class="bi bi-clock-history me-1" style="color:#117A74;"></i>Riwayat Setoran
                         </h6>
                     </div>
                     <div class="table-responsive" style="border:1px solid #E2E8F0; border-radius:10px; overflow:hidden;">
@@ -307,12 +306,13 @@
                                     <th class="py-2 fw-semibold" style="width:110px;">Tanggal</th>
                                     <th class="py-2 fw-semibold" style="min-width:140px;">Surah &amp; Ayat</th>
                                     <th class="py-2 fw-semibold" style="width:120px;">Nilai</th>
-                                    <th class="py-2 pe-3 fw-semibold">Catatan</th>
+                                    <th class="py-2 fw-semibold">Catatan</th>
+                                    <th class="py-2 pe-3 fw-semibold text-center" style="width:100px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyRiwayatSetoran">
                                 <tr>
-                                    <td colspan="5" class="text-center py-4 text-muted small">
+                                    <td colspan="6" class="text-center py-4 text-muted small">
                                         Pilih siswa untuk melihat riwayat setoran.
                                     </td>
                                 </tr>
@@ -324,6 +324,116 @@
         </section>
 
     </div>
+
+    {{-- ═══════════════════════════════════════════════════════════════════
+    MODAL POP-UP: EDIT SETORAN HAFALAN
+    ════════════════════════════════════════════════════════════════════ --}}
+    <div class="modal fade" id="modalEditSetoran" tabindex="-1" aria-labelledby="modalEditSetoranLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-0 text-white py-3 px-4"
+                     style="background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center"
+                             style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                            <i class="bi bi-pencil-square fs-4 text-warning"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-warning text-dark fw-bold px-2 mb-1 d-inline-block"
+                                  style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                                EDIT SETORAN
+                            </span>
+                            <h5 class="modal-title fw-bold mb-0 text-white" id="editModalJudulSurah">Edit Setoran</h5>
+                            <div class="small text-white-50" id="editModalSubInfo">–</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"
+                            aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-3"
+                         style="background-color: #EFF6FF; border: 1px solid #BFDBFE;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                 style="width: 36px; height: 36px; background: #2563EB; font-size: 0.82rem;"
+                                 id="editModalAvatarSantri">–</div>
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 0.7rem;">Santri:</small>
+                                <span class="fw-bold text-dark" style="font-size: 13.5px;" id="editModalNamaSantri">–</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-white text-muted border px-2 py-1" style="font-size:11px;"
+                              id="editModalNisSantri">NIS: –</span>
+                    </div>
+
+                    <form id="formEditSetoran" method="POST" action="">
+                        @csrf
+                        @method('PUT')
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-dark mb-1">
+                                    Dari Ayat <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" name="ayat_awal" id="editModalAyatAwal"
+                                       class="form-control" min="1" required
+                                       style="border-radius:10px; height:42px; font-size:14px;">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-dark mb-1">
+                                    Sampai Ayat <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" name="ayat_akhir" id="editModalAyatAkhir"
+                                       class="form-control" min="1" required
+                                       style="border-radius:10px; height:42px; font-size:14px;">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-dark mb-1">
+                                    Nilai Hafalan (0–100) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" name="nilai_hafalan" id="editModalNilai"
+                                       class="form-control" min="0" max="100" required
+                                       style="border-radius:10px; height:42px; font-size:14px;">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-dark mb-1">
+                                    Tanggal Setor <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" name="tanggal_setor" id="editModalTanggal"
+                                       class="form-control" required
+                                       style="border-radius:10px; height:42px; font-size:14px;">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-dark mb-1">Catatan Ustadz (Opsional)</label>
+                            <textarea name="catatan" id="editModalCatatan" class="form-control" rows="3"
+                                      placeholder="Catatan makhraj, tajwid, atau kelancaran hafalan..."
+                                      style="border-radius:10px; font-size:13.5px;"></textarea>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary"
+                                    data-bs-dismiss="modal">
+                                Batal
+                            </button>
+                            <button type="submit" class="btn text-white rounded-pill px-4 fw-bold shadow-sm"
+                                    style="background:#2563EB;">
+                                <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ═══════════════════════════════════════════════════════════════════
+    FORM TERSEMBUNYI: HAPUS SETORAN HAFALAN
+    ════════════════════════════════════════════════════════════════════ --}}
+    <form id="formHapusSetoran" method="POST" action="" style="display:none;">
+        @csrf
+        @method('DELETE')
+    </form>
 
     {{-- ═══════════════════════════════════════════════════════════════════
     MODAL POP-UP: INPUT SETORAN HAFALAN
@@ -406,6 +516,7 @@
                                 <input type="number" name="ayat_awal" id="modalInputAyatAwal" class="form-control fw-bold"
                                     value="1" min="1" required
                                     style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; height:42px; font-size:14px;">
+                                <div id="infoAutoResume" class="mt-1 text-muted" style="display:none; font-size:11px; line-height:1.4;"></div>
                             </div>
                             <div class="col-6">
                                 <label class="form-label small fw-bold text-dark mb-1">
@@ -686,9 +797,10 @@
                 tbody.innerHTML = surahArray.map((s, idx) => {
                     const k = normNama(s.nama);
                     const maxSetoran = setoranMap[k] || 0;
+                    const sudahSelesai = maxSetoran >= s.ayat;
 
                     let statusBadge;
-                    if (maxSetoran >= s.ayat) {
+                    if (sudahSelesai) {
                         statusBadge = `<span class="hafalan-badge hafalan-badge-selesai"><i class="bi bi-check-circle-fill me-1"></i>Selesai</span>`;
                     } else if (maxSetoran > 0) {
                         statusBadge = `<span class="hafalan-badge hafalan-badge-berjalan"><i class="bi bi-clock-history me-1"></i>Sedang Berjalan</span>`;
@@ -700,6 +812,18 @@
                     const escapedArab = (s.arab || '').replace(/'/g, "\\'");
                     const safeKey = s.key || '';
                     const targetAyatText = s.keterangan ? s.keterangan : `Ayat 1–${s.ayat}`;
+
+                    // Tombol + dinonaktifkan & berubah ikon centang jika seluruh ayat sudah selesai
+                    const tombolAksi = sudahSelesai
+                        ? `<button type="button" class="btn-setoran-plus" disabled
+                                   title="Seluruh ayat ${escHtml(s.nama)} sudah disetor"
+                                   style="opacity:.45; cursor:not-allowed; background:#D1FAE5; border-color:#6EE7B7; color:#065F46;">
+                               <i class="bi bi-check-lg"></i>
+                           </button>`
+                        : `<button type="button" class="btn-setoran-plus" title="Catat Setoran ${escHtml(s.nama)}"
+                                   onclick="bukaLembarSetoran('${escapedNama}', ${s.ayat}, ${maxSetoran})">
+                               <i class="bi bi-plus-lg"></i>
+                           </button>`;
 
                     return `<tr>
                                             <td style="color:#94A3B8; font-size:13px; vertical-align:middle;">${idx + 1}.</td>
@@ -726,12 +850,7 @@
                                                 <span>${targetAyatText}</span>
                                             </td>
                                             <td class="text-center" style="vertical-align:middle;">${statusBadge}</td>
-                                            <td class="col-aksi" style="vertical-align:middle;">
-                                                <button type="button" class="btn-setoran-plus" title="Catat Setoran ${escHtml(s.nama)}"
-                                                        onclick="bukaLembarSetoran('${escapedNama}', ${s.ayat})">
-                                                    <i class="bi bi-plus-lg"></i>
-                                                </button>
-                                            </td>
+                                            <td class="col-aksi" style="vertical-align:middle;">${tombolAksi}</td>
                                         </tr>`;
                 }).join('');
             }
@@ -746,7 +865,7 @@
 
                 if (!tbody) return;
                 if (list.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted small">Belum ada riwayat setoran hafalan yang tercatat untuk siswa ini.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted small">Belum ada riwayat setoran hafalan yang tercatat untuk siswa ini.</td></tr>`;
                     return;
                 }
 
@@ -754,16 +873,20 @@
                     const tgl = s.tanggal_setor ? s.tanggal_setor.substring(0, 10) : '-';
                     const nilaiH = s.nilai_hafalan ?? '–';
                     let kualBadge;
-                    if (nilaiH >= 90) {
+                    if (nilaiH >= 80) {
                         kualBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">A (${nilaiH})</span>`;
-                    } else if (nilaiH >= 80) {
+                    } else if (nilaiH >= 75) {
                         kualBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">AB (${nilaiH})</span>`;
-                    } else if (nilaiH >= 70) {
+                    } else if (nilaiH >= 65) {
                         kualBadge = `<span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 rounded-pill">B (${nilaiH})</span>`;
                     } else if (nilaiH >= 60) {
                         kualBadge = `<span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill">BC (${nilaiH})</span>`;
+                    } else if (nilaiH >= 55) {
+                        kualBadge = `<span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill">C (${nilaiH})</span>`;
+                    } else if (nilaiH >= 50) {
+                        kualBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill">D (${nilaiH})</span>`;
                     } else {
-                        kualBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill">C/D/E (${nilaiH})</span>`;
+                        kualBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill">E (${nilaiH})</span>`;
                     }
                     return `<tr>
                                             <td class="ps-3 text-muted small">${idx + 1}</td>
@@ -773,17 +896,71 @@
                                                 <div class="text-muted" style="font-size:11px;">Ayat ${s.ayat_awal} – ${s.ayat_akhir}</div>
                                             </td>
                                             <td>${kualBadge}</td>
-                                            <td class="pe-3 text-muted small">${escHtml(s.catatan || '–')}</td>
+                                            <td class="text-muted small">${escHtml(s.catatan || '–')}</td>
+                                            <td class="pe-3 text-center text-nowrap">
+                                                <button type="button"
+                                                        class="btn btn-sm rounded-pill px-2 py-1 me-1"
+                                                        style="background:#EFF6FF; color:#2563EB; border:1px solid #BFDBFE; font-size:11px;"
+                                                        title="Edit setoran"
+                                                        onclick="bukaEditSetoran(${s.id}, '${escHtml(s.surah).replace(/'/g,"\\'")}', ${s.ayat_awal}, ${s.ayat_akhir}, ${s.nilai_hafalan}, '${tgl}', '${escHtml(s.catatan || '').replace(/'/g,"\\'")}')">
+                                                    <i class="bi bi-pencil-fill"></i>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-sm rounded-pill px-2 py-1"
+                                                        style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-size:11px;"
+                                                        title="Hapus setoran"
+                                                        onclick="konfirmasiHapusSetoran(${s.id}, '${escHtml(s.surah).replace(/'/g,"\\'")}', ${s.ayat_awal}, ${s.ayat_akhir})">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                </button>
+                                            </td>
                                         </tr>`;
                 }).join('');
             }
 
+            // ── Buka Modal Edit Setoran ───────────────────────────────────────────
+            window.bukaEditSetoran = function (id, surah, ayatAwal, ayatAkhir, nilai, tanggal, catatan) {
+                const urlUpdate = '{{ route("ustadz.hafalan.update", ":id") }}'.replace(':id', id);
+                document.getElementById('formEditSetoran').action = urlUpdate;
+
+                document.getElementById('editModalJudulSurah').textContent = 'Edit Setoran – ' + surah;
+                document.getElementById('editModalSubInfo').textContent = 'Ayat ' + ayatAwal + '–' + ayatAkhir;
+                document.getElementById('editModalNamaSantri').textContent = siswaAktif ? siswaAktif.nama : '–';
+                document.getElementById('editModalNisSantri').textContent = 'NIS: ' + (siswaAktif ? siswaAktif.nis : '–');
+                document.getElementById('editModalAvatarSantri').textContent = siswaAktif ? siswaAktif.inisial : '–';
+
+                document.getElementById('editModalAyatAwal').value  = ayatAwal;
+                document.getElementById('editModalAyatAkhir').value = ayatAkhir;
+                document.getElementById('editModalNilai').value     = nilai;
+                document.getElementById('editModalTanggal').value   = tanggal;
+                document.getElementById('editModalCatatan').value   = catatan;
+
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSetoran')).show();
+            };
+
+            // ── Konfirmasi & Kirim Hapus Setoran ─────────────────────────────────
+            window.konfirmasiHapusSetoran = function (id, surah, ayatAwal, ayatAkhir) {
+                const konfirmasi = confirm(
+                    'Hapus setoran Surah ' + surah + ' (Ayat ' + ayatAwal + '–' + ayatAkhir + ')?\n\nTindakan ini tidak dapat dibatalkan.'
+                );
+                if (!konfirmasi) return;
+
+                const urlDelete = '{{ route("ustadz.hafalan.destroy", ":id") }}'.replace(':id', id);
+                const form = document.getElementById('formHapusSetoran');
+                form.action = urlDelete;
+                form.submit();
+            };
+
             // ── Buka Lembar Setoran Eksklusif ────────────────────────────────────
-            window.bukaLembarSetoran = function (surahNama, totalAyat) {
+            // maxSetoranAkhir: ayat_akhir tertinggi yang sudah disetor (0 jika belum pernah)
+            window.bukaLembarSetoran = function (surahNama, totalAyat, maxSetoranAkhir) {
                 if (!siswaAktif) {
                     alert('Silakan pilih santri terlebih dahulu di panel kiri!');
                     return;
                 }
+
+                maxSetoranAkhir = parseInt(maxSetoranAkhir || 0, 10);
+                const ayatBerikutnya = maxSetoranAkhir > 0 ? maxSetoranAkhir + 1 : 1;
+                const adaRiwayat = maxSetoranAkhir > 0;
 
                 document.getElementById('modalInputSiswaId').value = siswaAktif.id;
                 document.getElementById('modalInputSurahNama').value = surahNama;
@@ -796,12 +973,41 @@
                 document.getElementById('modalAvatarSantri').textContent = siswaAktif.inisial;
                 document.getElementById('modalBadgeTotalAyat').textContent = 'Total ' + totalAyat + ' Ayat';
 
-                const inputAwal = document.getElementById('modalInputAyatAwal');
+                const inputAwal  = document.getElementById('modalInputAyatAwal');
                 const inputAkhir = document.getElementById('modalInputAyatAkhir');
-                inputAwal.value = 1;
-                inputAwal.max = totalAyat;
+                const infoResume = document.getElementById('infoAutoResume');
+
+                // ── Set nilai & atribut Dari Ayat ─────────────────────────────
+                inputAwal.value = ayatBerikutnya;
+                inputAwal.min   = ayatBerikutnya;
+                inputAwal.max   = totalAyat;
+
+                if (adaRiwayat) {
+                    // Kunci input — tidak boleh mundur ke ayat yang sudah disetor
+                    inputAwal.setAttribute('readonly', 'readonly');
+                    inputAwal.style.background  = '#F1F5F9';
+                    inputAwal.style.cursor      = 'not-allowed';
+                    inputAwal.style.color       = '#475569';
+                    if (infoResume) {
+                        infoResume.style.display = 'block';
+                        infoResume.innerHTML =
+                            `<i class="bi bi-lock-fill me-1" style="color:#0D9488;"></i>` +
+                            `Otomatis melanjutkan setelah ayat terakhir yang disetor ` +
+                            `<strong>(Ayat 1–${maxSetoranAkhir})</strong>.`;
+                    }
+                } else {
+                    // Surah belum pernah disetor — biarkan input bebas diedit
+                    inputAwal.removeAttribute('readonly');
+                    inputAwal.style.background = '';
+                    inputAwal.style.cursor     = '';
+                    inputAwal.style.color      = '';
+                    if (infoResume) infoResume.style.display = 'none';
+                }
+
+                // ── Set nilai & atribut Sampai Ayat ──────────────────────────
                 inputAkhir.value = totalAyat;
-                inputAkhir.max = totalAyat;
+                inputAkhir.min   = ayatBerikutnya;
+                inputAkhir.max   = totalAyat;
 
                 document.getElementById('modalAyatError').style.display = 'none';
 

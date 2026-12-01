@@ -128,7 +128,7 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
                 <div>
                     <h2 class="fw-bold mb-0 h5 text-dark">
-                        <i class="bi bi-graph-up-arrow me-2" style="color:#117A74;"></i>Ringkasan Progres Hafalan
+                        <i class="bi bi-graph-up-arrow me-2" style="color:#0f172a;"></i>Ringkasan Progres Hafalan
                     </h2>
                     <p class="text-muted small mb-0 mt-1">Capaian berdasarkan rata-rata nilai hafalan yang dicatat Ustadz.</p>
                 </div>
@@ -322,7 +322,7 @@
                     <div class="p-4 pb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom">
                         <div>
                             <h2 class="fw-bold mb-0 h5 text-dark">
-                                <i class="bi bi-journal-bookmark-fill me-2" style="color:#117A74;"></i>Setoran Hafalan Terbaru
+                                <i class="bi bi-journal-bookmark-fill me-2" style="color:#0f172a;"></i>Setoran Hafalan Terbaru
                             </h2>
                             <p class="text-muted small mb-0 mt-1">5 catatan setoran hafalan terakhir Anda.</p>
                         </div>

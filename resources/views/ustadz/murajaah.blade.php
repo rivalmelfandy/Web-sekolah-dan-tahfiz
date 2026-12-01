@@ -282,12 +282,13 @@ function fmtTgl(str) {
 function badgeNilai(nilai) {
     const n = parseInt(nilai);
     if (isNaN(n)) return `<span class="hafalan-badge hafalan-badge-belum">${nilai || '-'}</span>`;
-    if (n >= 90) return `<span class="hafalan-badge hafalan-badge-selesai"><i class="bi bi-check-circle-fill me-1"></i>A (${n})</span>`;
-    if (n >= 80) return `<span class="hafalan-badge hafalan-badge-selesai"><i class="bi bi-check-circle-fill me-1"></i>AB (${n})</span>`;
-    if (n >= 70) return `<span class="hafalan-badge hafalan-badge-berjalan"><i class="bi bi-clock-history me-1"></i>B (${n})</span>`;
+    if (n >= 80) return `<span class="hafalan-badge hafalan-badge-selesai"><i class="bi bi-check-circle-fill me-1"></i>A (${n})</span>`;
+    if (n >= 75) return `<span class="hafalan-badge hafalan-badge-selesai"><i class="bi bi-check-circle-fill me-1"></i>AB (${n})</span>`;
+    if (n >= 65) return `<span class="hafalan-badge hafalan-badge-berjalan"><i class="bi bi-clock-history me-1"></i>B (${n})</span>`;
     if (n >= 60) return `<span class="hafalan-badge hafalan-badge-berjalan"><i class="bi bi-clock-history me-1"></i>BC (${n})</span>`;
-    if (n >= 50) return `<span class="hafalan-badge" style="background:#FEF9C3; color:#B45309;"><i class="bi bi-dash-circle me-1"></i>C (${n})</span>`;
-    return `<span class="hafalan-badge" style="background:#FEE2E2; color:#B91C1C;"><i class="bi bi-x-circle-fill me-1"></i>D/E (${n})</span>`;
+    if (n >= 55) return `<span class="hafalan-badge" style="background:#FEF9C3; color:#B45309;"><i class="bi bi-dash-circle me-1"></i>C (${n})</span>`;
+    if (n >= 50) return `<span class="hafalan-badge" style="background:#FEE2E2; color:#B91C1C;"><i class="bi bi-x-circle-fill me-1"></i>D (${n})</span>`;
+    return `<span class="hafalan-badge" style="background:#FEE2E2; color:#B91C1C;"><i class="bi bi-x-circle-fill me-1"></i>E (${n})</span>`;
 }
 
 // ── Pilih santri ─────────────────────────────────────────────────────────────

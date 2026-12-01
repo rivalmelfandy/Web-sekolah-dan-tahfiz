@@ -25,18 +25,14 @@ class MurajaahController extends Controller
         $user = $request->user();
 
         // ── Halaqah dan santri binaan ───────────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $user->id)->pluck('id');
         $halaqah = Halaqah::where('ustadz_id', $user->id)->first();
 
-        if ($halaqah) {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->where('halaqah_id', $halaqah->id)
-                ->orderBy('nama_lengkap')
-                ->get();
-        } else {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->orderBy('nama_lengkap')
-                ->get();
-        }
+        $santriList = User::where('role', UserRole::Siswa)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->orderBy('nama_lengkap')
+            ->get();
 
         $santriIds = $santriList->pluck('id');
 
@@ -63,20 +59,20 @@ class MurajaahController extends Controller
 
         // ── Santri yang sedang dipilih ──────────────────────────────────
         $selectedSiswaId = $request->integer('siswa_id') ?: null;
-        $selectedSiswa   = $selectedSiswaId
+        $selectedSiswa = $selectedSiswaId
             ? $santriList->firstWhere('id', $selectedSiswaId)
             : null;
 
         $surahList = QuranHelper::getSurahList();
 
         return view('ustadz.murajaah', [
-            'user'             => $user,
-            'halaqah'          => $halaqah,
-            'santriList'       => $santriList,
-            'selectedSiswa'    => $selectedSiswa,
-            'setoranPerSiswa'  => $setoranPerSiswa,
+            'user' => $user,
+            'halaqah' => $halaqah,
+            'santriList' => $santriList,
+            'selectedSiswa' => $selectedSiswa,
+            'setoranPerSiswa' => $setoranPerSiswa,
             'murajaahPerSiswa' => $murajaahPerSiswa,
-            'surahList'        => $surahList,
+            'surahList' => $surahList,
         ]);
     }
 
@@ -87,15 +83,24 @@ class MurajaahController extends Controller
      */
     public function store(StoreMurajaahRequest $request): RedirectResponse
     {
-        $data              = $request->validated();
+        $data = $request->validated();
         $data['ustadz_id'] = $request->user()->id;
+
+        // ── Guard: setoran harus milik siswa binaan ustadz ini ───────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $setoran = SetoranHafalan::findOrFail($data['setoran_id']);
+        $siswaValid = User::where('id', $setoran->siswa_id)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Siswa tidak terdaftar dalam halaqah binaan Anda.');
 
         $murajaah = Murajaah::create($data);
 
         // Ambil nama siswa dari setoran yang dimurajaah
-        $setoran   = SetoranHafalan::find($data['setoran_id']);
-        $namaSiswa = $setoran?->siswa?->nama_lengkap ?? 'Siswa';
-        $siswaId   = $setoran?->siswa_id;
+        $namaSiswa = $setoran->siswa?->nama_lengkap ?? 'Siswa';
+        $siswaId = $setoran->siswa_id;
 
         $indeks = NilaiIndeks::dariNilai($murajaah->nilai_murajaah);
 
@@ -103,8 +108,8 @@ class MurajaahController extends Controller
             ->route('ustadz.murajaah.index', array_filter(['siswa_id' => $siswaId]))
             ->with(
                 'success',
-                "Alhamdulillah! Evaluasi murajaah {$namaSiswa} untuk Surah {$setoran?->surah}"
-                . " berhasil disimpan. Nilai: {$murajaah->nilai_murajaah} (Predikat {$indeks->value})."
+                "Alhamdulillah! Evaluasi murajaah {$namaSiswa} untuk Surah {$setoran->surah}"
+                ." berhasil disimpan. Nilai: {$murajaah->nilai_murajaah} (Predikat {$indeks->value})."
             );
     }
 }

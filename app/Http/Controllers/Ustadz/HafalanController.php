@@ -25,18 +25,14 @@ class HafalanController extends Controller
         $user = $request->user();
 
         // ── Ambil halaqah dan santri binaan ─────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $user->id)->pluck('id');
         $halaqah = Halaqah::where('ustadz_id', $user->id)->first();
 
-        if ($halaqah) {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->where('halaqah_id', $halaqah->id)
-                ->orderBy('nama_lengkap')
-                ->get();
-        } else {
-            $santriList = User::where('role', UserRole::Siswa)
-                ->orderBy('nama_lengkap')
-                ->get();
-        }
+        $santriList = User::where('role', UserRole::Siswa)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->orderBy('nama_lengkap')
+            ->get();
 
         $santriIds = $santriList->pluck('id');
 
@@ -79,6 +75,30 @@ class HafalanController extends Controller
         $data = $request->validated();
         $data['ustadz_id'] = $request->user()->id;
 
+        // ── Guard: siswa harus benar-benar binaan ustadz ini ─────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $data['siswa_id'])
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Siswa tidak terdaftar dalam halaqah binaan Anda.');
+
+        // ── Guard: ayat_awal tidak boleh tumpang tindih dengan setoran sebelumnya ──
+        $maxAyatTercatat = SetoranHafalan::where('siswa_id', $data['siswa_id'])
+            ->where('surah', $data['surah'])
+            ->max('ayat_akhir');
+
+        if ($maxAyatTercatat !== null && (int) $data['ayat_awal'] <= (int) $maxAyatTercatat) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'ayat_awal' => 'Ayat awal tidak boleh tumpang tindih dengan setoran sebelumnya. '
+                        ."Setoran terakhir surah {$data['surah']} sudah sampai Ayat {$maxAyatTercatat}. "
+                        .'Ayat awal minimal adalah '.($maxAyatTercatat + 1).'.',
+                ]);
+        }
+
         $setoran = SetoranHafalan::create($data);
 
         $siswa = User::find($data['siswa_id']);
@@ -87,5 +107,76 @@ class HafalanController extends Controller
         return redirect()
             ->route('ustadz.hafalan.index', ['siswa_id' => $data['siswa_id']])
             ->with('success', "Alhamdulillah! Setoran {$namaSiswa} untuk Surah {$setoran->surah} (Ayat {$setoran->ayat_awal}–{$setoran->ayat_akhir}) nilai {$setoran->nilai_hafalan} berhasil dicatat.");
+    }
+
+    /**
+     * Perbarui data setoran hafalan yang sudah ada.
+     * Guard 403: setoran harus milik siswa dalam halaqah binaan ustadz ini.
+     */
+    public function update(Request $request, SetoranHafalan $setoran): RedirectResponse
+    {
+        // ── Guard kepemilikan ────────────────────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $setoran->siswa_id)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Setoran ini bukan milik siswa dalam halaqah binaan Anda.');
+
+        // ── Validasi input ───────────────────────────────────────────────
+        $data = $request->validate([
+            'ayat_awal' => ['required', 'integer', 'min:1'],
+            'ayat_akhir' => ['required', 'integer', 'gte:ayat_awal'],
+            'nilai_hafalan' => ['required', 'integer', 'min:0', 'max:100'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+            'tanggal_setor' => ['required', 'date'],
+        ], [
+            'ayat_awal.required' => 'Ayat awal wajib diisi.',
+            'ayat_awal.min' => 'Ayat awal minimal 1.',
+            'ayat_akhir.required' => 'Ayat akhir wajib diisi.',
+            'ayat_akhir.gte' => 'Ayat akhir harus ≥ ayat awal.',
+            'nilai_hafalan.required' => 'Nilai hafalan wajib diisi.',
+            'nilai_hafalan.min' => 'Nilai minimal 0.',
+            'nilai_hafalan.max' => 'Nilai maksimal 100.',
+            'tanggal_setor.required' => 'Tanggal setor wajib diisi.',
+        ]);
+
+        $setoran->update($data);
+
+        $siswa = User::find($setoran->siswa_id);
+        $namaSiswa = $siswa?->nama_lengkap ?? 'Siswa';
+
+        return redirect()
+            ->route('ustadz.hafalan.index', ['siswa_id' => $setoran->siswa_id])
+            ->with('success', "Setoran {$namaSiswa} untuk Surah {$setoran->surah} (Ayat {$setoran->ayat_awal}–{$setoran->ayat_akhir}) berhasil diperbarui.");
+    }
+
+    /**
+     * Hapus setoran hafalan.
+     * Guard 403: setoran harus milik siswa dalam halaqah binaan ustadz ini.
+     */
+    public function destroy(Request $request, SetoranHafalan $setoran): RedirectResponse
+    {
+        // ── Guard kepemilikan ────────────────────────────────────────────
+        $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');
+        $siswaValid = User::where('id', $setoran->siswa_id)
+            ->whereNotNull('halaqah_id')
+            ->whereIn('halaqah_id', $halaqahIds)
+            ->exists();
+
+        abort_unless($siswaValid, 403, 'Setoran ini bukan milik siswa dalam halaqah binaan Anda.');
+
+        $siswaId = $setoran->siswa_id;
+        $surah = $setoran->surah;
+        $ayatRange = "{$setoran->ayat_awal}–{$setoran->ayat_akhir}";
+        $siswa = User::find($siswaId);
+        $namaSiswa = $siswa?->nama_lengkap ?? 'Siswa';
+
+        $setoran->delete();
+
+        return redirect()
+            ->route('ustadz.hafalan.index', ['siswa_id' => $siswaId])
+            ->with('success', "Setoran {$namaSiswa} untuk Surah {$surah} (Ayat {$ayatRange}) berhasil dihapus.");
     }
 }

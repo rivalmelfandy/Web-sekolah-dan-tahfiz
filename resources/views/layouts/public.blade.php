@@ -188,6 +188,42 @@
     crossorigin="anonymous">
 </script>
 
+{{-- Fallback toggle hamburger jika Bootstrap Collapse belum sempat terinisialisasi --}}
+<script>
+(function () {
+    document.addEventListener('DOMContentLoaded', function () {
+        var toggler = document.querySelector('.navbar-toggler[data-bs-target="#navMenu"]');
+        var menu    = document.getElementById('navMenu');
+        if (!toggler || !menu) return;
+
+        toggler.addEventListener('click', function () {
+            // Jika Bootstrap sudah aktif, biarkan; jika belum, toggle manual
+            if (typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+                try {
+                    bootstrap.Collapse.getOrCreateInstance(menu).toggle();
+                } catch (e) {
+                    menu.classList.toggle('show');
+                    toggler.setAttribute('aria-expanded', menu.classList.contains('show'));
+                }
+            } else {
+                menu.classList.toggle('show');
+                toggler.setAttribute('aria-expanded', menu.classList.contains('show'));
+            }
+        });
+
+        // Tutup menu saat link di-klik (UX mobile)
+        menu.querySelectorAll('.nav-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth < 992 && menu.classList.contains('show')) {
+                    menu.classList.remove('show');
+                    toggler.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    });
+})();
+</script>
+
 @yield('scripts')
 </body>
 </html>

@@ -201,8 +201,44 @@
         /* ── Responsive: layar < 992px ──────────────────────────────── */
         @media (max-width: 991.98px) {
             :root { --topbar-h: 52px; }
-            #ustadzTopbar  { display: flex; }
-            #ustadzSidebar { transform: translateX(-100%); top: 0; }
+            #ustadzTopbar { display: flex; }
+
+            /* Sidebar: isi penuh dari top:0 sampai bottom:0,
+               tanpa height/min-height agar tidak ada tumpang-tindih
+               dengan chrome browser HP (address bar, nav bar). */
+            #ustadzSidebar {
+                position: fixed !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                transform: translateX(-100%);
+                display: flex !important;
+                flex-direction: column !important;
+                overflow-y: auto !important;
+                z-index: 1055 !important;
+            }
+
+            /* Spacer: memberi jarak fleksibel antara menu dan footer */
+            #ustadzSidebar .sb-spacer {
+                flex: 1 1 auto !important;
+                min-height: 8px !important;
+                overflow: visible !important;
+            }
+
+            /* Footer Keluar Sesi: selalu menempel di dasar sidebar */
+            #ustadzSidebar .sb-footer {
+                margin-top: auto !important;
+                position: sticky !important;
+                bottom: 0 !important;
+                z-index: 10 !important;
+                background: inherit !important;
+                flex-shrink: 0 !important;
+                padding-bottom: 16px !important;
+            }
+
             #ustadzSidebar.open { transform: translateX(0); }
             #sbOverlayUstadz.open { display: block; }
             #ustadzContent { margin-left: 0; padding-top: var(--topbar-h); }

@@ -150,6 +150,93 @@
             border-color: #1D4ED8;
             box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
         }
+
+        /* ══ Responsif Modal Mushaf (mobile < 768px) ══════════════════ */
+
+        /* Dialog: lebar penuh di mobile, hapus min-width statis */
+        @media (max-width: 767.98px) {
+            .hafalan-modal-mushaf {
+                width: calc(100vw - 16px) !important;
+                max-width: 100% !important;
+                margin: 8px auto !important;
+                min-width: unset !important;
+            }
+
+            /* Cegah horizontal scroll di halaman belakang modal */
+            body.modal-open {
+                overflow-x: hidden;
+            }
+
+            /* Header: wrap ke dua baris */
+            .mushaf-header-mewah {
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+                padding: 14px 16px !important;
+            }
+
+            /* Baris 1: judul surah + tombol tutup tetap di pojok kanan */
+            .mushaf-header-mewah > div:first-child {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+
+            /* Baris 2: kontrol Lompat Ayat turun ke baris penuh */
+            .mushaf-header-mewah .mushaf-lompat-wrap {
+                width: 100%;
+                order: 3;
+            }
+
+            /* Tombol tutup tetap di pojok kanan baris 1 */
+            .mushaf-header-mewah .btn-close {
+                order: 2;
+                margin-left: auto;
+            }
+
+            /* Kontainer div yang menggabungkan Lompat+Close */
+            .mushaf-header-mewah .mushaf-controls-wrap {
+                display: contents;
+            }
+
+            /* Area body scroll: tinggi proporsional viewport */
+            .mushaf-body-mewah {
+                max-height: calc(70vh - 110px) !important;
+                padding: 14px !important;
+            }
+
+            /* Kartu ayat: padding lebih rapat */
+            .card-ayat-mushaf {
+                padding: 14px 14px !important;
+                border-radius: 10px !important;
+            }
+
+            /* Teks Arab: ukuran adaptif, tidak melebihi lebar kartu */
+            .teks-arab-mushaf {
+                font-size: clamp(1.35rem, 5.5vw, 1.85rem) !important;
+                line-height: 2 !important;
+                word-break: break-word;
+                overflow-wrap: break-word;
+            }
+
+            /* Nomor ayat sedikit mengecil */
+            .nomor-ayat-mushaf {
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                font-size: 12px !important;
+            }
+        }
+
+        /* Layar sangat sempit < 400px */
+        @media (max-width: 399.98px) {
+            .teks-arab-mushaf {
+                font-size: clamp(1.2rem, 6vw, 1.5rem) !important;
+                line-height: 1.9 !important;
+            }
+
+            .mushaf-body-mewah {
+                padding: 10px !important;
+            }
+        }
     </style>
 @endsection
 
@@ -646,15 +733,20 @@
 
     {{-- ══ MODAL BACA SURAH (MUSHAF INTERAKTIF) ═════════════════════════════ --}}
     <div class="modal fade" id="modalBacaSurah" tabindex="-1" aria-labelledby="mushafJudul" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-xl hafalan-modal-mushaf" style="max-width: 920px !important;">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-sm-down hafalan-modal-mushaf">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="mushaf-header mushaf-header-mewah d-flex justify-content-between align-items-center">
-                    <div>
+                <div class="mushaf-header mushaf-header-mewah d-flex align-items-start gap-2 flex-wrap">
+
+                    {{-- Baris 1 kiri: nama surah & subjudul --}}
+                    <div class="flex-grow-1" style="min-width: 0;">
                         <h5 id="mushafJudul" class="mb-1 fw-bold text-white d-flex align-items-center flex-wrap gap-2"></h5>
                         <p id="mushafSubjudul" class="mb-0 text-white-50 small"></p>
                     </div>
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="d-flex align-items-center gap-2 p-2 px-3 rounded-3"
+
+                    {{-- Baris 1 kanan: Lompat Ayat + tombol tutup (desktop inline, mobile wrap) --}}
+                    <div class="d-flex align-items-center gap-2 mushaf-controls-wrap flex-wrap justify-content-end">
+                        {{-- Kontrol Lompat Ayat (kelas mushaf-lompat-wrap agar bisa turun ke baris 2 di mobile) --}}
+                        <div class="mushaf-lompat-wrap d-flex align-items-center gap-2 p-2 px-3 rounded-3"
                             style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);">
                             <label for="inputAyatMushaf" class="small text-white text-nowrap mb-0 fw-semibold"
                                 style="font-size:12px;">Lompat Ayat:</label>
@@ -667,9 +759,10 @@
                                 Lompat
                             </button>
                         </div>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="modal"
                             aria-label="Tutup"></button>
                     </div>
+
                 </div>
                 <div class="mushaf-body mushaf-body-mewah" id="mushafBody">
                     {{-- Diisi secara dinamis oleh JavaScript / API --}}

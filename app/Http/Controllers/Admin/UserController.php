@@ -21,7 +21,7 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $users = User::with('halaqah')
-            ->orderByRaw("FIELD(role, 'admin', 'ustadz', 'siswa')")
+            ->orderByRaw("CASE role WHEN 'admin' THEN 1 WHEN 'ustadz' THEN 2 WHEN 'siswa' THEN 3 ELSE 4 END")
             ->orderBy('nama_lengkap')
             ->paginate(20)
             ->withQueryString();

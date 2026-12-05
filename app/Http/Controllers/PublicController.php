@@ -80,7 +80,7 @@ class PublicController extends Controller
             ['nama' => 'Muhadhoroh Ikhwan',      'kategori' => 'Keagamaan',   'icon' => 'bi-mic-fill',           'gradient' => 'linear-gradient(135deg, #1F4172 0%, #1e293b 100%)'],
             ['nama' => 'Muhadhoroh Akhwat',       'kategori' => 'Keagamaan',   'icon' => 'bi-chat-heart-fill',    'gradient' => 'linear-gradient(135deg, #059669 0%, #065f46 100%)'],
             ['nama' => 'Pencak Silat Tapak Suci', 'kategori' => 'Bela Diri',   'icon' => 'bi-shield-shaded',      'gradient' => 'linear-gradient(135deg, #DC2626 0%, #991b1b 100%)'],
-            ['nama' => 'MTQ (Tilawah, MSQ, Kaligrafi, Fahmil Qur\'an)', 'kategori' => "Al-Qur'an",   'icon' => 'bi-book-half',          'gradient' => 'linear-gradient(135deg, #0D9488 0%, #115e59 100%)'],
+            ['nama' => 'MTQ', 'kategori' => "Al-Qur'an",   'icon' => 'bi-book-half',          'gradient' => 'linear-gradient(135deg, #0D9488 0%, #115e59 100%)'],
             ['nama' => 'Pramuka',                 'kategori' => 'Kepanduan',   'icon' => 'bi-compass-fill',       'gradient' => 'linear-gradient(135deg, #78350F 0%, #451a03 100%)'],
             ['nama' => 'Paskibra',                'kategori' => 'Kedisiplinan','icon' => 'bi-flag-fill',          'gradient' => 'linear-gradient(135deg, #B91C1C 0%, #7f1d1d 100%)'],
             ['nama' => 'Sanggar Fadhilah',        'kategori' => 'Seni Islami', 'icon' => 'bi-palette-fill',       'gradient' => 'linear-gradient(135deg, #7C3AED 0%, #5b21b6 100%)'],

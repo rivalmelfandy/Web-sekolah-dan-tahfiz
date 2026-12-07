@@ -28,6 +28,7 @@ class TargetHafalan extends Model
     protected $fillable = [
         'siswa_id',
         'ustadz_id',
+        'periode_id',
         'surah_awal',
         'surah_akhir',
         'tanggal_mulai',
@@ -72,5 +73,13 @@ class TargetHafalan extends Model
     public function ustadz(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ustadz_id');
+    }
+
+    /**
+     * Periode aktif saat target ini dibuat.
+     */
+    public function periode(): BelongsTo
+    {
+        return $this->belongsTo(Periode::class, 'periode_id');
     }
 }

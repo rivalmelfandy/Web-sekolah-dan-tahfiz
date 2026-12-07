@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\HalaqahController as AdminHalaqahController;
 use App\Http\Controllers\Admin\LaporanTahfizController as AdminLaporanTahfizController;
+use App\Http\Controllers\Admin\PeriodeController as AdminPeriodeController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\RekapTahfidzController as AdminRekapTahfidzController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -132,5 +133,15 @@ Route::middleware('auth')->group(function () {
             ->name('profil.update');
         Route::put('profil/password', [AdminProfileController::class, 'updatePassword'])
             ->name('profil.password');
+
+        // ── Manajemen Periode ──────────────────────────────────────────
+        Route::post('periodes', [AdminPeriodeController::class, 'store'])
+            ->name('periodes.store');
+        Route::post('periodes/{periode}/aktifkan', [AdminPeriodeController::class, 'aktifkan'])
+            ->name('periodes.aktifkan');
+        Route::post('periodes/{periode}/nonaktifkan', [AdminPeriodeController::class, 'nonaktifkan'])
+            ->name('periodes.nonaktifkan');
+        Route::delete('periodes/{periode}', [AdminPeriodeController::class, 'destroy'])
+            ->name('periodes.destroy');
     });
 });

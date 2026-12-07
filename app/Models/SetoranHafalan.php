@@ -31,6 +31,7 @@ class SetoranHafalan extends Model
     protected $fillable = [
         'siswa_id',
         'ustadz_id',
+        'periode_id',
         'surah',
         'ayat_awal',
         'ayat_akhir',
@@ -77,6 +78,14 @@ class SetoranHafalan extends Model
     public function ustadz(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ustadz_id');
+    }
+
+    /**
+     * Periode aktif saat setoran ini dibuat.
+     */
+    public function periode(): BelongsTo
+    {
+        return $this->belongsTo(Periode::class, 'periode_id');
     }
 
     /**

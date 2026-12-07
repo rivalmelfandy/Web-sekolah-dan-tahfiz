@@ -7,9 +7,9 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Halaqah;
 use App\Models\Murajaah;
+use App\Models\Periode;
 use App\Models\SetoranHafalan;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -21,15 +21,33 @@ class LaporanTahfizController extends Controller
      */
     public function index(Request $request): View
     {
-        $halaqahIdFilter  = $request->integer('halaqah_id') ?: null;
-        $daftarPeriode    = $this->buildDaftarPeriode();
-        $periodeTerpilih  = $this->resolvePeriode($request->get('periode'), $daftarPeriode);
-        $labelPeriode     = $this->periodeInfo($periodeTerpilih)['label'];
+        $halaqahIdFilter = $request->integer('halaqah_id') ?: null;
+        $semuaPeriode    = Periode::orderByDesc('id')->get();
+        $periodeAktif    = Periode::aktif();
+
+        $periodeIdFilter = $request->integer('periode_id') ?: null;
+        /** @var \App\Models\Periode|null $periodeFilter */
+        $periodeFilter   = $periodeIdFilter
+            ? $semuaPeriode->firstWhere('id', $periodeIdFilter)
+            : ($request->has('periode_id') ? null : $periodeAktif);
+
+        $labelPeriode = $periodeFilter?->label ?? 'Semua Periode';
 
         $halaqahOptions = Halaqah::orderBy('kode_halaqah')
             ->get(['id', 'kode_halaqah', 'nama_halaqah']);
 
         $siswaList = User::where('role', UserRole::Siswa)
+            ->when($periodeFilter && $periodeFilter->is_active, function ($query): void {
+                $query->whereNotNull('halaqah_id')->whereHas('halaqah');
+            })
+            ->when($periodeFilter && ! $periodeFilter->is_active, function ($query) use ($periodeFilter): void {
+                $pid = $periodeFilter->id;
+                $query->where(function ($q) use ($pid): void {
+                    $q->whereHas('setoranHafalan', fn ($s) => $s->where('periode_id', $pid))
+                        ->orWhereHas('setoranHafalan.murajaah', fn ($m) => $m->where('murajaah.periode_id', $pid))
+                        ->orWhereHas('targetHafalan', fn ($t) => $t->where('periode_id', $pid));
+                });
+            })
             ->with(['halaqah:id,nama_halaqah,kode_halaqah,ustadz_id', 'halaqah.ustadz:id,nama_lengkap'])
             ->when($halaqahIdFilter, fn ($q) => $q->where('halaqah_id', $halaqahIdFilter))
             ->orderBy('nama_lengkap')
@@ -39,8 +57,9 @@ class LaporanTahfizController extends Controller
             'halaqahOptions',
             'halaqahIdFilter',
             'siswaList',
-            'daftarPeriode',
-            'periodeTerpilih',
+            'semuaPeriode',
+            'periodeFilter',
+            'periodeAktif',
             'labelPeriode',
         ));
     }
@@ -54,24 +73,32 @@ class LaporanTahfizController extends Controller
 
         $siswa->load(['halaqah:id,nama_halaqah,kode_halaqah,ustadz_id', 'halaqah.ustadz:id,nama_lengkap']);
 
-        $daftarPeriode   = $this->buildDaftarPeriode();
-        $periodeTerpilih = $this->resolvePeriode($request->get('periode'), $daftarPeriode);
-        $periodeData     = $this->periodeInfo($periodeTerpilih);
-        $labelPeriode    = $periodeData['label'];
-        $tanggalMulai    = $periodeData['mulai'];
-        $tanggalSelesai  = $periodeData['selesai'];
+        $semuaPeriode  = Periode::orderByDesc('id')->get();
+        $periodeAktif  = Periode::aktif();
+
+        $periodeIdFilter = $request->integer('periode_id') ?: null;
+        /** @var \App\Models\Periode|null $periodeFilter */
+        $periodeFilter   = $periodeIdFilter
+            ? $semuaPeriode->firstWhere('id', $periodeIdFilter)
+            : $periodeAktif;
+
+        $labelPeriode = $periodeFilter?->label ?? 'Semua Periode';
 
         // ── Setoran hafalan siswa dalam periode ──────────────────────────
-        $setoran = $siswa->setoranHafalan()
-            ->whereBetween('tanggal_setor', [$tanggalMulai, $tanggalSelesai])
+        $setoranQuery = $siswa->setoranHafalan()
+            ->when($periodeFilter, fn ($q) => $q->where('periode_id', $periodeFilter->id))
             ->orderByDesc('tanggal_setor')
-            ->orderByDesc('id')
-            ->get(['id', 'siswa_id', 'ustadz_id', 'surah', 'ayat_awal', 'ayat_akhir', 'nilai_hafalan', 'catatan', 'tanggal_setor']);
+            ->orderByDesc('id');
+
+        $setoran = $setoranQuery->get([
+            'id', 'siswa_id', 'ustadz_id', 'surah', 'ayat_awal', 'ayat_akhir',
+            'nilai_hafalan', 'catatan', 'tanggal_setor',
+        ]);
 
         // ── Murajaah siswa dalam periode (via relasi setoran) ────────────
         $murajaah = Murajaah::with('setoran:id,surah,ayat_awal,ayat_akhir')
             ->whereHas('setoran', fn ($q) => $q->where('siswa_id', $siswa->id))
-            ->whereBetween('tanggal_murajaah', [$tanggalMulai, $tanggalSelesai])
+            ->when($periodeFilter, fn ($q) => $q->where('murajaah.periode_id', $periodeFilter->id))
             ->orderByDesc('tanggal_murajaah')
             ->orderByDesc('id')
             ->get(['id', 'setoran_id', 'ustadz_id', 'ayat_range', 'nilai_murajaah', 'catatan', 'tanggal_murajaah']);
@@ -83,117 +110,11 @@ class LaporanTahfizController extends Controller
             'siswa',
             'aktivitas',
             'stat',
-            'daftarPeriode',
-            'periodeTerpilih',
+            'semuaPeriode',
+            'periodeFilter',
+            'periodeAktif',
             'labelPeriode',
         ));
-    }
-
-    // ── Helper: periode semester ──────────────────────────────────────────
-
-    /**
-     * Pastikan kunci periode valid; jika tidak, gunakan semester aktif saat ini.
-     *
-     * @param  array<int, array{key: string, label: string}>  $daftarPeriode
-     */
-    private function resolvePeriode(?string $periode, array $daftarPeriode): string
-    {
-        if ($periode && collect($daftarPeriode)->contains('key', $periode)) {
-            return $periode;
-        }
-
-        return $this->currentPeriodeKey();
-    }
-
-    /**
-     * Kunci periode aktif hari ini (format "YYYY-1" atau "YYYY-2").
-     */
-    private function currentPeriodeKey(): string
-    {
-        $now = Carbon::now();
-
-        return $now->month >= 7
-            ? $now->year . '-1'
-            : ($now->year - 1) . '-2';
-    }
-
-    /**
-     * Bangun daftar periode dari setoran paling awal hingga semester aktif.
-     * Diurutkan dari terbaru ke terlama.
-     *
-     * @return array<int, array{key: string, label: string}>
-     */
-    private function buildDaftarPeriode(): array
-    {
-        $earliest = SetoranHafalan::min('tanggal_setor');
-
-        if ($earliest === null) {
-            $earliest = Carbon::now();
-        } else {
-            $earliest = Carbon::parse($earliest);
-        }
-
-        $current = Carbon::now();
-
-        // Tentukan periode paling awal
-        $periodeAwal = $earliest->month >= 7
-            ? [$earliest->year, 1]
-            : [$earliest->year - 1, 2];
-
-        // Periode aktif saat ini
-        $periodeAkhir = $current->month >= 7
-            ? [$current->year, 1]
-            : [$current->year - 1, 2];
-
-        $daftar = [];
-        $p      = $periodeAkhir;
-
-        while (true) {
-            $key   = $p[0] . '-' . $p[1];
-            $label = $p[1] === 1
-                ? 'TA ' . $p[0] . '/' . ($p[0] + 1) . ' – Semester Ganjil'
-                : 'TA ' . ($p[0]) . '/' . ($p[0] + 1) . ' – Semester Genap';
-
-            $daftar[] = compact('key', 'label');
-
-            // Sudah sampai periode paling awal?
-            if ($p[0] < $periodeAwal[0] || ($p[0] === $periodeAwal[0] && $p[1] <= $periodeAwal[1])) {
-                break;
-            }
-
-            // Mundur satu semester
-            $p = $p[1] === 1 ? [$p[0] - 1, 2] : [$p[0], 1];
-        }
-
-        return $daftar;
-    }
-
-    /**
-     * Kembalikan info rentang tanggal & label untuk periode key tertentu.
-     *
-     * @return array{key: string, label: string, mulai: string, selesai: string}
-     */
-    private function periodeInfo(string $periodeKey): array
-    {
-        [$tahun, $semester] = array_map('intval', explode('-', $periodeKey, 2));
-
-        if ($semester === 1) {
-            // Semester Ganjil: Juli–Desember tahun $tahun
-            return [
-                'key'     => $periodeKey,
-                'label'   => 'TA ' . $tahun . '/' . ($tahun + 1) . ' – Semester Ganjil',
-                'mulai'   => $tahun . '-07-01',
-                'selesai' => $tahun . '-12-31',
-            ];
-        }
-
-        // Semester Genap: Januari–Juni tahun ($tahun + 1)
-        return [
-            'key'     => $periodeKey,
-            'label'   => 'TA ' . $tahun . '/' . ($tahun + 1) . ' – Semester Genap',
-            'mulai'   => ($tahun + 1) . '-01-01',
-            'selesai' => ($tahun + 1) . '-06-30',
-        ];
     }
 
     // ── Helper: tampilan ──────────────────────────────────────────────────

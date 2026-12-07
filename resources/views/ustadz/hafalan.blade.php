@@ -156,10 +156,17 @@
         /* Dialog: lebar penuh di mobile, hapus min-width statis */
         @media (max-width: 767.98px) {
             .hafalan-modal-mushaf {
-                width: calc(100vw - 16px) !important;
-                max-width: 100% !important;
-                margin: 8px auto !important;
+                width: calc(100% - 1.5rem) !important;
+                max-width: 920px !important;
+                margin: 0.75rem auto !important;
                 min-width: unset !important;
+            }
+
+            #modalBacaSurah .modal-content {
+                max-height: 90vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
             }
 
             /* Cegah horizontal scroll di halaman belakang modal */
@@ -199,7 +206,8 @@
 
             /* Area body scroll: tinggi proporsional viewport */
             .mushaf-body-mewah {
-                max-height: calc(70vh - 110px) !important;
+                flex: 1 1 auto;
+                max-height: none !important;
                 padding: 14px !important;
             }
 
@@ -378,8 +386,8 @@
                 </div>
 
                 {{-- Tabel Daftar Surah Target (SCROLL CONTAINER + STICKY HEADER) --}}
-                <div class="table-responsive"
-                    style="max-height: 480px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 24px;">
+                <div class="table-responsive w-100"
+                    style="max-height: 480px; overflow-x: auto; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 24px;">
                     <table class="hafalan-table mb-0" id="tabelSurahHafalan">
                         <thead style="position: sticky; top: 0; background: #FFFFFF; z-index: 2;">
                             <tr>
@@ -403,7 +411,7 @@
                             <i class="bi bi-clock-history me-1" style="color:#117A74;"></i>Riwayat Setoran
                         </h6>
                     </div>
-                    <div class="table-responsive" style="border:1px solid #E2E8F0; border-radius:10px; overflow:hidden;">
+                    <div class="table-responsive w-100" style="border:1px solid #E2E8F0; border-radius:10px; overflow-x:auto;">
                         <table class="table table-hover align-middle mb-0" style="font-size:12.5px;">
                             <thead style="background:#F8FAFC;">
                                 <tr style="font-size:11.5px; color:#64748B; text-transform:uppercase; letter-spacing:0.03em;">
@@ -436,44 +444,44 @@
     <div class="modal fade" id="modalEditSetoran" tabindex="-1" aria-labelledby="modalEditSetoranLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header border-0 text-white py-3 px-4"
-                     style="background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-3 d-flex align-items-center justify-content-center"
-                             style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
-                            <i class="bi bi-pencil-square fs-4 text-warning"></i>
-                        </div>
-                        <div>
-                            <span class="badge bg-warning text-dark fw-bold px-2 mb-1 d-inline-block"
-                                  style="font-size: 0.65rem; letter-spacing: 0.5px;">
-                                EDIT SETORAN
-                            </span>
-                            <h5 class="modal-title fw-bold mb-0 text-white" id="editModalJudulSurah">Edit Setoran</h5>
-                            <div class="small text-white-50" id="editModalSubInfo">–</div>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"
-                            aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-3"
-                         style="background-color: #EFF6FF; border: 1px solid #BFDBFE;">
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                                 style="width: 36px; height: 36px; background: #2563EB; font-size: 0.82rem;"
-                                 id="editModalAvatarSantri">–</div>
+                <form id="formEditSetoran" method="POST" action="">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header border-0 text-white py-3 px-4"
+                         style="background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                 style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                                <i class="bi bi-pencil-square fs-4 text-warning"></i>
+                            </div>
                             <div>
-                                <small class="text-muted d-block" style="font-size: 0.7rem;">Santri:</small>
-                                <span class="fw-bold text-dark" style="font-size: 13.5px;" id="editModalNamaSantri">–</span>
+                                <span class="badge bg-warning text-dark fw-bold px-2 mb-1 d-inline-block"
+                                      style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                                    EDIT SETORAN
+                                </span>
+                                <h5 class="modal-title fw-bold mb-0 text-white" id="editModalJudulSurah">Edit Setoran</h5>
+                                <div class="small text-white-50" id="editModalSubInfo">–</div>
                             </div>
                         </div>
-                        <span class="badge bg-white text-muted border px-2 py-1" style="font-size:11px;"
-                              id="editModalNisSantri">NIS: –</span>
+                        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"
+                                aria-label="Tutup"></button>
                     </div>
+                    <div class="modal-body p-4">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-3 mb-3"
+                             style="background-color: #EFF6FF; border: 1px solid #BFDBFE;">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                     style="width: 36px; height: 36px; background: #2563EB; font-size: 0.82rem;"
+                                     id="editModalAvatarSantri">–</div>
+                                <div>
+                                    <small class="text-muted d-block" style="font-size: 0.7rem;">Santri:</small>
+                                    <span class="fw-bold text-dark" style="font-size: 13.5px;" id="editModalNamaSantri">–</span>
+                                </div>
+                            </div>
+                            <span class="badge bg-white text-muted border px-2 py-1" style="font-size:11px;"
+                                  id="editModalNisSantri">NIS: –</span>
+                        </div>
 
-                    <form id="formEditSetoran" method="POST" action="">
-                        @csrf
-                        @method('PUT')
                         <div class="row g-3 mb-3">
                             <div class="col-6">
                                 <label class="form-label small fw-bold text-dark mb-1">
@@ -510,24 +518,24 @@
                                        style="border-radius:10px; height:42px; font-size:14px;">
                             </div>
                         </div>
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label class="form-label small fw-bold text-dark mb-1">Catatan Ustadz (Opsional)</label>
                             <textarea name="catatan" id="editModalCatatan" class="form-control" rows="3"
                                       placeholder="Catatan makhraj, tajwid, atau kelancaran hafalan..."
                                       style="border-radius:10px; font-size:13.5px;"></textarea>
                         </div>
-                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                            <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary"
-                                    data-bs-dismiss="modal">
-                                Batal
-                            </button>
-                            <button type="submit" class="btn text-white rounded-pill px-4 fw-bold shadow-sm"
-                                    style="background:#2563EB;">
-                                <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                    </div>
+                    <div class="modal-footer px-4 py-3 bg-light border-0 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary"
+                                data-bs-dismiss="modal">
+                            Batal
+                        </button>
+                        <button type="submit" class="btn text-white rounded-pill px-4 fw-bold shadow-sm"
+                                style="background:#2563EB;">
+                            <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -602,57 +610,56 @@
     <div class="modal fade" id="modalInputSetoran" tabindex="-1" aria-labelledby="modalSetoranLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <!-- Modal Header -->
-                <div class="modal-header border-0 text-white py-3 px-4"
-                    style="background: linear-gradient(135deg, #0A2E2B 0%, #11756D 100%);">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-3 d-flex align-items-center justify-content-center"
-                            style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
-                            <i class="bi bi-journal-bookmark fs-4 text-warning"></i>
-                        </div>
-                        <div>
-                            <span class="badge bg-warning text-dark fw-bold px-2 py-0.5 mb-1"
-                                style="font-size: 0.65rem; letter-spacing: 0.5px;">
-                                SETORAN HAFALAN
-                            </span>
-                            <h5 class="modal-title fw-bold mb-0 text-white" id="modalJudulSurah">Surah Adh-Dhuha</h5>
-                            <div class="small text-white-50 mt-0.5" id="modalSubInfo">Target: Ayat 1 s/d 11</div>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"
-                        aria-label="Tutup"></button>
-                </div>
+                <form action="{{ route('ustadz.hafalan.store') }}" method="POST" id="formSetoranModal">
+                    @csrf
+                    <input type="hidden" name="siswa_id" id="modalInputSiswaId" value="">
+                    <input type="hidden" name="surah" id="modalInputSurahNama" value="">
 
-                <!-- Modal Body -->
-                <div class="modal-body p-4">
-                    <!-- Card Ringkasan Santri -->
-                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-3"
-                        style="background-color: #F0FDF9; border: 1px solid #CCFBF1;">
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                                style="width: 36px; height: 36px; background: #11756D; font-size: 0.82rem;"
-                                id="modalAvatarSantri">
-                                MF
+                    <!-- Modal Header -->
+                    <div class="modal-header border-0 text-white py-3 px-4"
+                        style="background: linear-gradient(135deg, #0A2E2B 0%, #11756D 100%);">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                style="background: rgba(255,255,255,0.15); width: 42px; height: 42px;">
+                                <i class="bi bi-journal-bookmark fs-4 text-warning"></i>
                             </div>
                             <div>
-                                <small class="text-muted d-block" style="font-size: 0.7rem;">Santri yang Menyetor:</small>
-                                <span class="fw-bold text-dark" style="font-size: 13.5px;" id="modalNamaSantri">Nama
-                                    Santri</span>
+                                <span class="badge bg-warning text-dark fw-bold px-2 py-0.5 mb-1"
+                                    style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                                    SETORAN HAFALAN
+                                </span>
+                                <h5 class="modal-title fw-bold mb-0 text-white" id="modalJudulSurah">Surah Adh-Dhuha</h5>
+                                <div class="small text-white-50 mt-0.5" id="modalSubInfo">Target: Ayat 1 s/d 11</div>
                             </div>
                         </div>
-                        <div class="d-flex align-items-center gap-1.5">
-                            <span class="badge bg-white text-muted border px-2 py-1" style="font-size:11px;"
-                                id="modalNisSantri">NIS: -</span>
-                            <span class="badge rounded-pill text-white px-2.5 py-1"
-                                style="background-color: #11756D; font-size:11px;" id="modalBadgeTotalAyat">11 Ayat</span>
-                        </div>
+                        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"
+                            aria-label="Tutup"></button>
                     </div>
 
-                    <!-- Formulir Lembar Setoran -->
-                    <form action="{{ route('ustadz.hafalan.store') }}" method="POST" id="formSetoranModal">
-                        @csrf
-                        <input type="hidden" name="siswa_id" id="modalInputSiswaId" value="">
-                        <input type="hidden" name="surah" id="modalInputSurahNama" value="">
+                    <!-- Modal Body -->
+                    <div class="modal-body p-4">
+                        <!-- Card Ringkasan Santri -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-3 mb-3"
+                            style="background-color: #F0FDF9; border: 1px solid #CCFBF1;">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                                    style="width: 36px; height: 36px; background: #11756D; font-size: 0.82rem;"
+                                    id="modalAvatarSantri">
+                                    MF
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block" style="font-size: 0.7rem;">Santri yang Menyetor:</small>
+                                    <span class="fw-bold text-dark" style="font-size: 13.5px;" id="modalNamaSantri">Nama
+                                        Santri</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap gap-1">
+                                <span class="badge bg-white text-muted border px-2 py-1" style="font-size:11px;"
+                                    id="modalNisSantri">NIS: -</span>
+                                <span class="badge rounded-pill text-white px-2.5 py-1"
+                                    style="background-color: #11756D; font-size:11px;" id="modalBadgeTotalAyat">11 Ayat</span>
+                            </div>
+                        </div>
 
                         {{-- Opsi Pilih Surah Jika Mode Bebas --}}
                         <div class="mb-3" id="wrapPilihSurahBebas" style="display:none;">
@@ -706,34 +713,34 @@
                             </div>
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label class="form-label small fw-bold text-dark mb-1">Catatan Ustadz (Opsional)</label>
                             <textarea name="catatan" id="modalTextareaCatatan" class="form-control" rows="3"
                                 placeholder="Catatan makhraj, tajwid, atau kelancaran hafalan..."
                                 style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:13.5px;"></textarea>
                         </div>
 
-                        <div id="modalAyatError" class="alert alert-danger small py-2 mb-3" style="display:none;"></div>
+                        <div id="modalAyatError" class="alert alert-danger small py-2 mt-3 mb-0" style="display:none;"></div>
+                    </div>
 
-                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                            <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary"
-                                data-bs-dismiss="modal">
-                                Batal
-                            </button>
-                            <button type="submit" class="btn text-white rounded-pill px-4 fw-bold shadow-sm"
-                                style="background:#11756D;" id="modalBtnSubmit">
-                                <i class="bi bi-check2-circle me-1"></i>Simpan Setoran
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                    <div class="modal-footer px-4 py-3 bg-light border-0 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary"
+                            data-bs-dismiss="modal">
+                            Batal
+                        </button>
+                        <button type="submit" class="btn text-white rounded-pill px-4 fw-bold shadow-sm"
+                            style="background:#11756D;" id="modalBtnSubmit">
+                            <i class="bi bi-check2-circle me-1"></i>Simpan Setoran
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     {{-- ══ MODAL BACA SURAH (MUSHAF INTERAKTIF) ═════════════════════════════ --}}
     <div class="modal fade" id="modalBacaSurah" tabindex="-1" aria-labelledby="mushafJudul" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-sm-down hafalan-modal-mushaf">
+        <div class="modal-dialog modal-dialog-centered modal-xl hafalan-modal-mushaf">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <div class="mushaf-header mushaf-header-mewah d-flex align-items-start gap-2 flex-wrap">
 
@@ -767,7 +774,7 @@
                 <div class="mushaf-body mushaf-body-mewah" id="mushafBody">
                     {{-- Diisi secara dinamis oleh JavaScript / API --}}
                 </div>
-                <div class="modal-footer bg-white border-top py-2.5 px-4 d-flex justify-content-between align-items-center">
+                <div class="modal-footer bg-white border-top py-2.5 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <span class="text-muted small">
                         <i class="bi bi-info-circle me-1 text-success"></i>Teks Arab Utsmani &amp; Terjemahan resmi
                         Kementerian Agama RI

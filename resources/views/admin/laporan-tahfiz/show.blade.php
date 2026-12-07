@@ -435,7 +435,7 @@
                         <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Dashboard</a>
                     </li>
                     <li class="breadcrumb-item">
-                        <a href="{{ route('admin.laporan-tahfiz.index', ['periode' => $periodeTerpilih]) }}" class="text-decoration-none">Laporan Tahfiz</a>
+                        <a href="{{ route('admin.laporan-tahfiz.index', array_filter(['periode_id' => $periodeFilter?->id])) }}" class="text-decoration-none">Laporan Tahfiz</a>
                     </li>
                     <li class="breadcrumb-item active">Detail Siswa</li>
                 </ol>
@@ -447,18 +447,20 @@
                     <i class="bi bi-calendar3 me-1"></i>Periode:
                 </label>
                 <select id="filterPeriodeShow"
-                        name="periode"
+                        name="periode_id"
                         class="form-select form-select-sm"
                         style="min-width:240px;"
                         onchange="this.form.submit()">
-                    @foreach($daftarPeriode as $p)
-                        <option value="{{ $p['key'] }}" {{ $periodeTerpilih === $p['key'] ? 'selected' : '' }}>
-                            {{ $p['label'] }}
+                    <option value="">— Semua Periode —</option>
+                    @foreach($semuaPeriode as $p)
+                        <option value="{{ $p->id }}" {{ ($periodeFilter && $periodeFilter->id === $p->id) ? 'selected' : '' }}>
+                            {{ $p->label }}
+                            @if($p->is_active) ✓ Aktif @endif
                         </option>
                     @endforeach
                 </select>
             </form>
-            <a href="{{ route('admin.laporan-tahfiz.index', ['periode' => $periodeTerpilih]) }}" class="btn btn-sm btn-outline-secondary fw-semibold">
+            <a href="{{ route('admin.laporan-tahfiz.index', array_filter(['periode_id' => $periodeFilter?->id])) }}" class="btn btn-sm btn-outline-secondary fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i>Kembali
             </a>
             <button type="button" class="btn-cetak" onclick="window.print()">

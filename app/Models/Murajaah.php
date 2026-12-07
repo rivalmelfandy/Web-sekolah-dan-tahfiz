@@ -30,6 +30,7 @@ class Murajaah extends Model
     protected $fillable = [
         'setoran_id',
         'ustadz_id',
+        'periode_id',
         'ayat_range',
         'nilai_murajaah',
         'catatan',
@@ -72,6 +73,14 @@ class Murajaah extends Model
     public function ustadz(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ustadz_id');
+    }
+
+    /**
+     * Periode aktif saat murajaah ini dibuat.
+     */
+    public function periode(): BelongsTo
+    {
+        return $this->belongsTo(Periode::class, 'periode_id');
     }
 
     // ── Accessor ────────────────────────────────────────────────────────

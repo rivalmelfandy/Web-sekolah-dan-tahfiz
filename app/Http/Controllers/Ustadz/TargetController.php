@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ustadz\StoreTargetRequest;
 use App\Models\Halaqah;
+use App\Models\Periode;
 use App\Models\SetoranHafalan;
 use App\Models\TargetHafalan;
 use App\Models\User;
@@ -122,6 +123,7 @@ class TargetController extends Controller
         $data = $request->validated();
         $data['ustadz_id'] = $request->user()->id;
         $data['status'] = TargetStatus::Aktif->value;
+        $data['periode_id'] = Periode::aktif()?->id;
 
         // ── Guard: siswa harus benar-benar binaan ustadz ini ─────────────
         $halaqahIds = Halaqah::where('ustadz_id', $request->user()->id)->pluck('id');

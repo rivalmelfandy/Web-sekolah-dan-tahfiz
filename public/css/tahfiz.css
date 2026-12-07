@@ -1251,12 +1251,55 @@ body.tahfiz-body,
         grid-template-columns: 1fr;
     }
 
+    .hafalan-panel {
+        min-width: 0;
+        max-width: 100%;
+    }
+
     .hafalan-form-grid {
         grid-template-columns: 1fr;
     }
 
     .hafalan-surah-head {
         flex-direction: column;
+    }
+}
+
+@media (max-width: 767.98px) {
+    #modalInputSetoran .modal-content,
+    #modalEvaluasiMurajaah .modal-content {
+        padding: 0 !important;
+        max-height: 85dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    #modalInputSetoran .modal-header,
+    #modalEvaluasiMurajaah .modal-header {
+        margin-bottom: 0 !important;
+        padding: 1rem 1.25rem !important;
+        flex-shrink: 0 !important;
+    }
+
+    #modalInputSetoran .modal-body,
+    #modalEvaluasiMurajaah .modal-body {
+        margin-bottom: 0 !important;
+        padding: 1rem 1.25rem 1.5rem !important;
+        overflow-y: auto !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #modalInputSetoran .modal-footer,
+    #modalEvaluasiMurajaah .modal-footer {
+        padding: 0.75rem 1.25rem !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 0.5rem !important;
+        flex-wrap: nowrap !important;
     }
 }
 

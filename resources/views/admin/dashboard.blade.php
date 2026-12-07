@@ -12,9 +12,29 @@
             <h1 class="fw-bold mb-1 h3">Assalamu'alaikum, {{ $user->nama_lengkap }}!</h1>
             <p class="mb-0 opacity-75 small">Pantau perkembangan hafalan dan aktivitas halaqah binaan SMA IT Al-Fadhilah.</p>
         </div>
-        <span class="badge bg-white bg-opacity-20 text-white px-3 py-2 rounded-pill small">
-            <i class="bi bi-calendar3 me-1"></i>Periode: {{ $periodeLabel }}
-        </span>
+        <div class="d-flex flex-column gap-2 align-items-end">
+            @if(isset($periodeList) && $periodeList->isNotEmpty())
+                <form method="GET" action="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2">
+                    <label for="periode_id_filter" class="text-white small mb-0 fw-semibold opacity-90">Periode:</label>
+                    <select name="periode_id" id="periode_id_filter" class="form-select form-select-sm"
+                            style="min-width:200px; max-width:280px; border-radius:8px; font-size:.85rem;"
+                            onchange="this.form.submit()">
+                        <option value="">— Semua Periode —</option>
+                        @foreach($periodeList as $p)
+                            <option value="{{ $p->id }}"
+                                {{ (isset($periodeSelected) && $periodeSelected && $periodeSelected->id === $p->id) ? 'selected' : '' }}>
+                                {{ $p->label }}
+                                @if($p->is_active) ✓ Aktif @endif
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            @else
+                <span class="badge bg-white bg-opacity-20 text-white px-3 py-2 rounded-pill small">
+                    <i class="bi bi-calendar3 me-1"></i>Periode: {{ $periodeLabel }}
+                </span>
+            @endif
+        </div>
     </div>
 </div>
 
@@ -189,7 +209,11 @@
         @if($grafikMingguan->isEmpty())
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-bar-chart display-5 d-block mb-2 opacity-25"></i>
-                <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambah halaqah</a> untuk melihat grafik.</p>
+                @if(isset($periodeSelected) && $periodeSelected && !$periodeSelected->is_active)
+                    <p class="mb-0 small">Belum ada data tahfiz pada periode ini.</p>
+                @else
+                    <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambah halaqah</a> untuk melihat grafik.</p>
+                @endif
             </div>
         @else
             <div id="grafik-kosong" class="text-center py-5 text-muted" style="display:none;">
@@ -219,7 +243,11 @@
         @if($ringkasanHalaqah->isEmpty())
             <div class="text-center py-5 text-muted px-4">
                 <i class="bi bi-collection display-5 d-block mb-2 opacity-25"></i>
-                <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambahkan halaqah</a> untuk melihat ringkasan.</p>
+                @if(isset($periodeSelected) && $periodeSelected && !$periodeSelected->is_active)
+                    <p class="mb-0 small">Belum ada data tahfiz pada periode ini.</p>
+                @else
+                    <p class="mb-0 small">Belum ada halaqah. <a href="{{ route('admin.halaqah.create') }}" style="color:#117A74;">Tambahkan halaqah</a> untuk melihat ringkasan.</p>
+                @endif
             </div>
         @else
         <div class="table-responsive">

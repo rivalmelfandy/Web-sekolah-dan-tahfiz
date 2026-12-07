@@ -30,7 +30,11 @@
             --topbar-h:     0px;
         }
 
-        /* ── Reset body ke flex baris ───────────────────────────────── */
+        /* ── Reset html & body agar tidak overflow horizontal ───────── */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
         body { display:flex; flex-direction:row; min-height:100vh; margin:0; }
 
         /* ── Sidebar ────────────────────────────────────────────────── */
@@ -176,6 +180,8 @@
             margin-left: var(--sb-width);
             flex: 1;
             min-width: 0;
+            max-width: 100%;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             background: #F8FAFC;
@@ -183,6 +189,8 @@
 
         .ustadz-main {
             flex: 1;
+            min-width: 0;
+            max-width: 100%;
             padding: 24px 28px 48px;
         }
 
@@ -241,9 +249,88 @@
 
             #ustadzSidebar.open { transform: translateX(0); }
             #sbOverlayUstadz.open { display: block; }
-            #ustadzContent { margin-left: 0; padding-top: var(--topbar-h); }
+            #ustadzContent { margin-left: 0; width: 100%; max-width: 100%; padding-top: var(--topbar-h); }
             .ustadz-topbar { display: none; }
             .ustadz-main { padding: 1.25rem 1rem 1.5rem; }
+        }
+
+        /* ── Perbaikan Modal & Backdrop agar selalu penuh dan simetris di mobile ── */
+        .modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 9998 !important;
+        }
+
+        .modal {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 9999 !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+        }
+
+        @media (max-width: 767.98px) {
+            .modal:not(#modalBacaSurah) .modal-dialog {
+                align-items: flex-start !important;
+                min-height: auto !important;
+                width: calc(100% - 1.5rem) !important;
+                max-width: calc(100% - 1.5rem) !important;
+                margin: 0.75rem auto !important;
+            }
+
+            .modal:not(#modalBacaSurah) .modal-content {
+                max-height: 85dvh !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+            }
+
+            .modal:not(#modalBacaSurah) .modal-content > form {
+                display: flex !important;
+                flex-direction: column !important;
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                max-height: 100% !important;
+                overflow: hidden !important;
+            }
+
+            .modal:not(#modalBacaSurah) .modal-header,
+            .modal:not(#modalBacaSurah) .modal-footer {
+                flex-shrink: 0 !important;
+            }
+
+            .modal:not(#modalBacaSurah) .modal-body {
+                overflow-y: auto !important;
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 1.5rem !important;
+            }
+
+            .modal:not(#modalBacaSurah) .modal-footer {
+                display: flex !important;
+                justify-content: flex-end !important;
+                gap: 0.5rem !important;
+                flex-wrap: nowrap !important;
+            }
+
+            .modal:not(#modalBacaSurah) .modal-footer .btn {
+                flex: 1 1 0;
+                white-space: nowrap;
+                font-size: 0.82rem;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
         }
     </style>
 

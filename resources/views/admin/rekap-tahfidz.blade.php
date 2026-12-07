@@ -181,22 +181,33 @@
 
     {{-- ── FILTER DROPDOWN PERIODE & HALAQAH ───────────────────────────── --}}
     <div class="filter-bar mb-4">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <i class="bi bi-funnel-fill" style="color:#0f766e;"></i>
-            <span class="fw-semibold small" style="color:#1e293b; white-space:nowrap;">Filter:</span>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-funnel-fill" style="color:#0f766e;"></i>
+                <span class="fw-semibold small" style="color:#1e293b; white-space:nowrap;">Filter:</span>
+            </div>
+            {{-- Tombol Kelola Periode --}}
+            <button type="button" class="btn btn-sm fw-semibold"
+                    style="background:#117A74; color:#fff; border-radius:8px; font-size:.78rem;"
+                    onclick="bukaModalPeriode()">
+                <i class="bi bi-calendar2-plus me-1"></i>Kelola Periode
+            </button>
         </div>
 
         <form method="GET" action="{{ route('admin.rekap-tahfidz') }}"
               class="d-flex align-items-center gap-3 flex-wrap mb-0" id="formFilter">
 
-            {{-- Dropdown Periode Semester --}}
+            {{-- Dropdown Periode dari DB --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="periode" class="small fw-semibold mb-0" style="color:#334155; white-space:nowrap;">Periode:</label>
-                <select name="periode" id="periode" class="form-select form-select-sm"
+                <label for="periode_id" class="small fw-semibold mb-0" style="color:#334155; white-space:nowrap;">Periode:</label>
+                <select name="periode_id" id="periode_id" class="form-select form-select-sm"
                         style="min-width:230px; max-width:300px;" onchange="this.form.submit()">
-                    @foreach($daftarPeriode as $key => $info)
-                        <option value="{{ $key }}" {{ $periodeKey === $key ? 'selected' : '' }}>
-                            {{ $info['label'] }}
+                    <option value="">— Semua Periode —</option>
+                    @foreach($semuaPeriode as $p)
+                        <option value="{{ $p->id }}"
+                            {{ ($periodeFilter && $periodeFilter->id === $p->id) ? 'selected' : '' }}>
+                            {{ $p->label }}
+                            @if($p->is_active) ✓ Aktif @endif
                         </option>
                     @endforeach
                 </select>
@@ -234,7 +245,7 @@
             @endif
 
             @if($halaqahIdFilter)
-                <a href="{{ route('admin.rekap-tahfidz', ['periode' => $periodeKey]) }}"
+                <a href="{{ route('admin.rekap-tahfidz', array_filter(['periode_id' => $periodeFilter?->id])) }}"
                    class="btn btn-sm fw-semibold"
                    style="background:transparent; border:1px solid #DC2626; color:#DC2626; border-radius:8px; font-size:.78rem;">
                     <i class="bi bi-x-circle me-1"></i>Reset Halaqah
@@ -257,9 +268,13 @@
                 <div class="text-center py-5 text-muted px-4">
                     <i class="bi bi-people display-5 d-block mb-2 opacity-25"></i>
                     <p class="mb-0 small">
-                        {{ $halaqahIdFilter
-                            ? 'Belum ada siswa yang dimasukkan dalam halaqah ini.'
-                            : 'Belum ada siswa yang dimasukkan dalam halaqah.' }}
+                        @if($periodeFilter && !$periodeFilter->is_active)
+                            Belum ada data tahfiz pada periode ini.
+                        @elseif($halaqahIdFilter)
+                            Belum ada siswa yang dimasukkan dalam halaqah ini.
+                        @else
+                            Belum ada siswa yang dimasukkan dalam halaqah.
+                        @endif
                     </p>
                 </div>
             @else
@@ -348,4 +363,231 @@
         </div>
     </div>
 
+    {{-- ══ MODAL KELOLA PERIODE (Vanilla JS) ══════════════════════════════ --}}
+    <div id="modalKelolaPeriode" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 p-4"
+         style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.5); padding: 1rem;"
+         onclick="if(event.target === this) tutupModalPeriode()">
+        <div class="bg-white rounded-4 shadow-lg" 
+             style="width: 100%; max-width: 900px; max-height: 90vh; overflow-y: auto; border-radius: 16px; background: #fff;"
+             onclick="event.stopPropagation()">
+            {{-- Header --}}
+            <div class="border-0 px-4 pt-4 pb-3 d-flex align-items-center justify-content-between"
+                 style="background: linear-gradient(135deg, #064E3B, #0F766E); border-radius: 16px 16px 0 0;">
+                <h5 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar2-plus"></i>
+                    <span>Kelola Periode Tahun Ajaran</span>
+                </h5>
+                <button type="button" 
+                        class="btn-close btn-close-white" 
+                        onclick="tutupModalPeriode()"
+                        style="filter: brightness(0) invert(1);"></button>
+            </div>
+
+            {{-- Body --}}
+            <div class="px-4 py-4">
+                {{-- Info periode aktif saat ini --}}
+                @if($periodeAktif)
+                    <div class="alert border-0 rounded-3 mb-4 d-flex align-items-center gap-2"
+                         style="background:#D1FAE5; color:#065F46;">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <div>
+                            <span class="fw-semibold">Periode Aktif Saat Ini:</span>
+                            {{ $periodeAktif->label }}
+                        </div>
+                    </div>
+                @else
+                    <div class="alert border-0 rounded-3 mb-4 d-flex align-items-center gap-2"
+                         style="background:#FEF9C3; color:#92400E;">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div>Belum ada periode aktif. Tambahkan dan aktifkan periode baru.</div>
+                    </div>
+                @endif
+
+                {{-- Form tambah periode baru --}}
+                <div class="card border rounded-3 mb-4" style="border-color:#E2E8F0 !important;">
+                    <div class="card-body p-3">
+                        <h6 class="fw-bold mb-3" style="color:#1E293B;">
+                            <i class="bi bi-plus-circle me-1" style="color:#117A74;"></i>Tambah Periode Baru
+                        </h6>
+                        <form method="POST" action="{{ route('admin.periodes.store') }}">
+                            @csrf
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold">Tahun Ajaran</label>
+                                    <input type="text" name="tahun_ajaran"
+                                           class="form-control form-control-sm @error('tahun_ajaran') is-invalid @enderror"
+                                           placeholder="contoh: 2026/2027"
+                                           value="{{ old('tahun_ajaran') }}" maxlength="9"
+                                           pattern="\d{4}/\d{4}">
+                                    <small class="text-muted">Format: YYYY/YYYY</small>
+                                    @error('tahun_ajaran')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Semester</label>
+                                    <select name="semester" class="form-select form-select-sm @error('semester') is-invalid @enderror">
+                                        <option value="">— Pilih —</option>
+                                        <option value="Ganjil" {{ old('semester') === 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
+                                        <option value="Genap"  {{ old('semester') === 'Genap'  ? 'selected' : '' }}>Genap</option>
+                                    </select>
+                                    @error('semester')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-sm w-100 fw-semibold"
+                                            style="background:#117A74; color:#fff; border-radius:8px;">
+                                        <i class="bi bi-plus-lg me-1"></i>Tambah
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- Daftar semua periode --}}
+                @if($semuaPeriode->isEmpty())
+                    <p class="text-muted small text-center py-3">Belum ada periode terdaftar.</p>
+                @else
+                    <h6 class="fw-bold mb-3" style="color:#1E293B;">
+                        <i class="bi bi-list-ul me-1" style="color:#117A74;"></i>Daftar Periode
+                    </h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 rounded-3 overflow-hidden">
+                            <thead style="background:#F1F5F9;">
+                                <tr>
+                                    <th class="px-3 py-2 small fw-bold text-uppercase" style="color:#475569;">Tahun Ajaran</th>
+                                    <th class="px-3 py-2 small fw-bold text-uppercase" style="color:#475569;">Semester</th>
+                                    <th class="px-3 py-2 small fw-bold text-uppercase" style="color:#475569;">Status</th>
+                                    <th class="px-3 py-2 small fw-bold text-uppercase text-center" style="color:#475569;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($semuaPeriode as $p)
+                                    <tr>
+                                        <td class="px-3 py-2 fw-semibold small">{{ $p->tahun_ajaran }}</td>
+                                        <td class="px-3 py-2 small">{{ $p->semester }}</td>
+                                        <td class="px-3 py-2">
+                                            @if($p->is_active)
+                                                <span class="badge fw-semibold rounded-pill px-3 py-1"
+                                                      style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7; font-size:.72rem;">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Aktif
+                                                </span>
+                                            @else
+                                                <span class="badge fw-semibold rounded-pill px-3 py-1"
+                                                      style="background:#F1F5F9; color:#64748B; border:1px solid #CBD5E1; font-size:.72rem;">
+                                                    Nonaktif
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2 text-center">
+                                            @if($p->is_active)
+                                                <form method="POST"
+                                                      action="{{ route('admin.periodes.nonaktifkan', $p) }}"
+                                                      class="d-inline">
+                                                    @csrf
+                                                    <button type="submit"
+                                                            class="btn btn-sm fw-semibold"
+                                                            style="background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; border-radius:7px; font-size:.75rem;"
+                                                            onclick="return confirm('Nonaktifkan periode {{ $p->label }}?')">
+                                                        <i class="bi bi-pause-circle me-1"></i>Nonaktifkan
+                                                    </button>
+                                                </form>
+                                            @else
+                                                @php
+                                                    $punyaData = ($p->setoran_hafalan_count + $p->murajaah_count + $p->target_hafalan_count) > 0;
+                                                @endphp
+                                                <div class="d-inline-flex align-items-center gap-1">
+                                                    <form method="POST"
+                                                          action="{{ route('admin.periodes.aktifkan', $p) }}"
+                                                          class="d-inline">
+                                                        @csrf
+                                                        <button type="submit"
+                                                                class="btn btn-sm fw-semibold"
+                                                                style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7; border-radius:7px; font-size:.75rem;"
+                                                                onclick="return confirm('Aktifkan {{ $p->label }}?\n\nPeriode aktif sebelumnya akan dinonaktifkan, dan data baru akan dicatat pada periode ini.')">
+                                                            <i class="bi bi-play-circle me-1"></i>Aktifkan
+                                                        </button>
+                                                    </form>
+                                                    @if(!$punyaData)
+                                                        <form method="POST"
+                                                              action="{{ route('admin.periodes.destroy', $p) }}"
+                                                              class="d-inline">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit"
+                                                                    class="btn btn-sm fw-semibold"
+                                                                    style="background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; border-radius:7px; font-size:.75rem;"
+                                                                    onclick="return confirm('Hapus periode {{ $p->label }}? Tindakan ini tidak dapat dibatalkan.')">
+                                                                <i class="bi bi-trash me-1"></i>Hapus
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                </div>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Footer --}}
+            <div class="border-0 px-4 pb-4 pt-0">
+                <button type="button" 
+                        class="btn btn-sm btn-secondary rounded-pill px-4 fw-semibold"
+                        onclick="tutupModalPeriode()">
+                    <i class="bi bi-x-lg me-2"></i>Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+    {{-- /MODAL KELOLA PERIODE --}}
+
+@endsection
+
+@section('scripts')
+<script>
+// ══════════════════════════════════════════════════════════════════════
+// FUNGSI MODAL KELOLA PERIODE (Vanilla JavaScript - Tanpa Bootstrap JS)
+// ══════════════════════════════════════════════════════════════════════
+
+function bukaModalPeriode() {
+    var modal = document.getElementById('modalKelolaPeriode');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent scroll
+        
+        // Tambahkan listener untuk ESC key
+        document.addEventListener('keydown', handleEscapeKey);
+    }
+}
+
+function tutupModalPeriode() {
+    var modal = document.getElementById('modalKelolaPeriode');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = ''; // Restore scroll
+        
+        // Hapus listener ESC key
+        document.removeEventListener('keydown', handleEscapeKey);
+    }
+}
+
+function handleEscapeKey(e) {
+    if (e.key === 'Escape' || e.keyCode === 27) {
+        tutupModalPeriode();
+    }
+}
+
+// Auto-buka modal jika ada error validasi form periode
+@if($errors->any() && (old('tahun_ajaran') || old('semester')))
+document.addEventListener('DOMContentLoaded', function() {
+    bukaModalPeriode();
+});
+@endif
+</script>
 @endsection

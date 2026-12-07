@@ -131,7 +131,7 @@
                     </span>
                     <span class="text-muted" style="font-size:12px;" id="infoJumlahSetoran">Menampilkan 0 setoran</span>
                 </div>
-                <div class="table-responsive" style="max-height: 320px; overflow-y: auto; border: 1px solid #F1F5F9; border-radius: 10px;">
+                <div class="table-responsive w-100" style="max-height: 320px; overflow-x: auto; overflow-y: auto; border: 1px solid #F1F5F9; border-radius: 10px;">
                     <table class="hafalan-table mb-0">
                         <thead style="position: sticky; top: 0; background: #FFFFFF; z-index: 2;">
                             <tr>
@@ -160,7 +160,7 @@
                     </span>
                     <span class="text-muted" style="font-size:12px;" id="labelJmlMurajaah">(0 evaluasi)</span>
                 </div>
-                <div class="table-responsive" style="max-height: 260px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px; overflow:hidden;">
+                <div class="table-responsive w-100" style="max-height: 260px; overflow-x: auto; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px;">
                     <table class="hafalan-table mb-0">
                         <thead style="position: sticky; top: 0; background: #FFFFFF; z-index: 2;">
                             <tr>
@@ -258,7 +258,7 @@
                     </div>
                 </div>
 
-                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex gap-2">
+                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary" data-bs-dismiss="modal">
                         Batal
                     </button>
@@ -404,7 +404,7 @@
                     </div>
                 </div>
 
-                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex gap-2">
+                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary" data-bs-dismiss="modal">
                         Batal
                     </button>
@@ -521,7 +521,7 @@
                     </div>
                 </div>
 
-                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex gap-2">
+                <div class="modal-footer px-4 py-3 bg-light border-0 d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold text-secondary" data-bs-dismiss="modal">
                         Batal
                     </button>

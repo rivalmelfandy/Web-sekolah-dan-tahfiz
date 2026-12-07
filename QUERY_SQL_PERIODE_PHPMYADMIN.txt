@@ -1,0 +1,178 @@
+==============================================================================
+QUERY SQL UNTUK PHPMYADMIN - IMPLEMENTASI FILTER PERIODE
+==============================================================================
+Aplikasi: Sistem Informasi Sekolah & Monitoring Tahfiz
+Database: MySQL 5.7+
+Tanggal: 7 Desember 2026
+==============================================================================
+
+PENTING:
+- Jalankan query ini SATU PER SATU di phpMyAdmin
+- Backup database Anda sebelum menjalankan query ini
+- Jika terjadi error, jangan lanjutkan ke query berikutnya
+
+==============================================================================
+STEP 1: BUAT TABEL PERIODES
+==============================================================================
+
+CREATE TABLE IF NOT EXISTS `periodes` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `tahun_ajaran` VARCHAR(9) NOT NULL COMMENT 'Format: 2026/2027',
+  `semester` ENUM('Ganjil', 'Genap') NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = aktif, 0 = nonaktif. Hanya 1 periode boleh aktif dalam satu waktu',
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  INDEX `periodes_is_active_index` (`is_active`),
+  UNIQUE KEY `periodes_tahun_ajaran_semester_unique` (`tahun_ajaran`, `semester`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Tabel untuk manajemen periode/semester aktif';
+
+==============================================================================
+STEP 2: TAMBAH KOLOM PERIODE_ID KE TABEL SETORAN_HAFALAN
+==============================================================================
+
+-- PENTING: Jika kolom periode_id sudah ada, LEWATI query ini.
+-- Cek terlebih dahulu dengan: DESCRIBE setoran_hafalan;
+
+ALTER TABLE `setoran_hafalan`
+ADD COLUMN `periode_id` BIGINT UNSIGNED NULL DEFAULT NULL AFTER `ustadz_id`,
+ADD INDEX `setoran_hafalan_periode_id_index` (`periode_id`),
+ADD CONSTRAINT `setoran_hafalan_periode_id_foreign` 
+  FOREIGN KEY (`periode_id`) 
+  REFERENCES `periodes` (`id`) 
+  ON DELETE SET NULL;
+
+==============================================================================
+STEP 3: TAMBAH KOLOM PERIODE_ID KE TABEL MURAJAAH
+==============================================================================
+
+-- PENTING: Jika kolom periode_id sudah ada, LEWATI query ini.
+-- Cek terlebih dahulu dengan: DESCRIBE murajaah;
+
+ALTER TABLE `murajaah`
+ADD COLUMN `periode_id` BIGINT UNSIGNED NULL DEFAULT NULL AFTER `ustadz_id`,
+ADD INDEX `murajaah_periode_id_index` (`periode_id`),
+ADD CONSTRAINT `murajaah_periode_id_foreign` 
+  FOREIGN KEY (`periode_id`) 
+  REFERENCES `periodes` (`id`) 
+  ON DELETE SET NULL;
+
+==============================================================================
+STEP 4: TAMBAH KOLOM PERIODE_ID KE TABEL TARGET_HAFALAN
+==============================================================================
+
+-- PENTING: Jika kolom periode_id sudah ada, LEWATI query ini.
+-- Cek terlebih dahulu dengan: DESCRIBE target_hafalan;
+
+ALTER TABLE `target_hafalan`
+ADD COLUMN `periode_id` BIGINT UNSIGNED NULL DEFAULT NULL AFTER `ustadz_id`,
+ADD INDEX `target_hafalan_periode_id_index` (`periode_id`),
+ADD CONSTRAINT `target_hafalan_periode_id_foreign` 
+  FOREIGN KEY (`periode_id`) 
+  REFERENCES `periodes` (`id`) 
+  ON DELETE SET NULL;
+
+==============================================================================
+STEP 5: INSERT DATA PERIODE AWAL (OPSIONAL - SESUAIKAN TAHUN AJARAN)
+==============================================================================
+
+-- Contoh: Tambahkan periode "TA 2026/2027 - Semester Ganjil" sebagai periode aktif
+-- dan nonaktifkan periode lain agar hanya 1 periode yang aktif.
+
+UPDATE `periodes`
+SET `is_active` = 0, `updated_at` = NOW()
+WHERE NOT (`tahun_ajaran` = '2026/2027' AND `semester` = 'Ganjil');
+
+INSERT INTO `periodes` (`tahun_ajaran`, `semester`, `is_active`, `created_at`, `updated_at`)
+VALUES ('2026/2027', 'Ganjil', 1, NOW(), NOW())
+ON DUPLICATE KEY UPDATE `is_active` = 1, `updated_at` = NOW();
+
+==============================================================================
+STEP 6: KAITKAN DATA LAMA KE PERIODE TA 2026/2027 - SEMESTER GANJIL
+==============================================================================
+
+-- Otomatis mengisi periode_id pada semua data lama (periode_id IS NULL)
+-- dengan ID periode "2026/2027" semester "Ganjil".
+
+UPDATE `setoran_hafalan`
+SET `periode_id` = (
+    SELECT `id` FROM `periodes`
+    WHERE `tahun_ajaran` = '2026/2027' AND `semester` = 'Ganjil'
+    LIMIT 1
+)
+WHERE `periode_id` IS NULL;
+
+UPDATE `murajaah`
+SET `periode_id` = (
+    SELECT `id` FROM `periodes`
+    WHERE `tahun_ajaran` = '2026/2027' AND `semester` = 'Ganjil'
+    LIMIT 1
+)
+WHERE `periode_id` IS NULL;
+
+UPDATE `target_hafalan`
+SET `periode_id` = (
+    SELECT `id` FROM `periodes`
+    WHERE `tahun_ajaran` = '2026/2027' AND `semester` = 'Ganjil'
+    LIMIT 1
+)
+WHERE `periode_id` IS NULL;
+
+==============================================================================
+VERIFIKASI HASIL
+==============================================================================
+
+-- Cek tabel periodes berhasil dibuat dan ada data periode aktif:
+SELECT * FROM periodes;
+
+-- Cek kolom periode_id sudah ada di tabel setoran_hafalan:
+DESCRIBE setoran_hafalan;
+
+-- Cek kolom periode_id sudah ada di tabel murajaah:
+DESCRIBE murajaah;
+
+-- Cek kolom periode_id sudah ada di tabel target_hafalan:
+DESCRIBE target_hafalan;
+
+-- Cek jumlah data yang sudah dikaitkan ke periode:
+SELECT COUNT(*) AS total_setoran_dengan_periode FROM setoran_hafalan WHERE periode_id IS NOT NULL;
+SELECT COUNT(*) AS total_murajaah_dengan_periode FROM murajaah WHERE periode_id IS NOT NULL;
+SELECT COUNT(*) AS total_target_dengan_periode FROM target_hafalan WHERE periode_id IS NOT NULL;
+
+==============================================================================
+CATATAN PENTING
+==============================================================================
+
+1. Kolom periode_id bersifat NULLABLE, jadi data lama yang belum dikaitkan
+   ke periode tidak akan error.
+
+2. Data baru (setelah update aplikasi) akan OTOMATIS dikaitkan ke periode aktif
+   saat Ustadz menginput setoran/murajaah/target.
+
+3. Jika periode dihapus, periode_id pada data transaksi akan di-set menjadi NULL
+   (ON DELETE SET NULL). Data transaksi TIDAK AKAN TERHAPUS.
+   Namun sebaiknya JANGAN HAPUS periode yang sudah memiliki data. Gunakan fitur
+   "Nonaktifkan" di aplikasi.
+
+4. Hanya boleh ada 1 periode aktif (is_active = 1) dalam satu waktu.
+   Constraint ini dijaga oleh aplikasi Laravel (PeriodeController).
+
+5. Jika terjadi error saat ALTER TABLE, kemungkinan:
+   - Tabel periodes belum dibuat (jalankan STEP 1 terlebih dahulu)
+   - Kolom periode_id sudah ada (cek dengan DESCRIBE nama_tabel)
+   - Foreign key constraint sudah ada (cek dengan SHOW CREATE TABLE nama_tabel)
+
+==============================================================================
+SELESAI
+==============================================================================
+
+Setelah semua query berhasil dijalankan, login ke aplikasi dan:
+1. Masuk ke halaman "Rekap Tahfidz" (Admin)
+2. Klik tombol "Kelola Periode"
+3. Pastikan periode "TA 2026/2027 - Semester Ganjil" sudah muncul dengan status AKTIF
+4. Coba tambahkan periode baru dan aktifkan/nonaktifkan periode
+
+Jika ada kendala, hubungi developer atau buka file:
+IMPLEMENTASI_FILTER_PERIODE.md untuk dokumentasi lengkap.
+
+Barakallahu fiikum! 🌟
+==============================================================================

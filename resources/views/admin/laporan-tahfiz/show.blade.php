@@ -292,7 +292,6 @@
                 <div style="font-size:15pt; font-weight:700; color:#000000;">KARTU HAFALAN &amp; MUROJA'AH AL-QUR'AN</div>
                 <div style="font-size:13pt; color:#000000;">PROGRAM TAHFIDZ AL-QUR'AN</div>
                 <div style="font-size:13pt; color:#000000;">SMA IT AL-FADHILAH PEKANBARU</div>
-                <div style="font-size:10pt; font-weight:600; color:#000000; margin-top:2px;">{{ $labelPeriode }}</div>
                 <div style="font-size:9pt; color:#334155;">Jl. Muhajirin No. RT/RW. 04/09 Kel. Sidomulyo Barat, Pekanbaru -
                     Riau 28294</div>
             </div>
@@ -435,32 +434,14 @@
                         <a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Dashboard</a>
                     </li>
                     <li class="breadcrumb-item">
-                        <a href="{{ route('admin.laporan-tahfiz.index', array_filter(['periode_id' => $periodeFilter?->id])) }}" class="text-decoration-none">Laporan Tahfiz</a>
+                        <a href="{{ route('admin.laporan-tahfiz.index') }}" class="text-decoration-none">Laporan Tahfiz</a>
                     </li>
                     <li class="breadcrumb-item active">Detail Siswa</li>
                 </ol>
             </nav>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <form method="GET" action="{{ route('admin.laporan-tahfiz.show', $siswa->id) }}" class="d-flex align-items-center gap-2 mb-0">
-                <label for="filterPeriodeShow" class="fw-semibold small mb-0 text-muted text-nowrap">
-                    <i class="bi bi-calendar3 me-1"></i>Periode:
-                </label>
-                <select id="filterPeriodeShow"
-                        name="periode_id"
-                        class="form-select form-select-sm"
-                        style="min-width:240px;"
-                        onchange="this.form.submit()">
-                    <option value="">— Semua Periode —</option>
-                    @foreach($semuaPeriode as $p)
-                        <option value="{{ $p->id }}" {{ ($periodeFilter && $periodeFilter->id === $p->id) ? 'selected' : '' }}>
-                            {{ $p->label }}
-                            @if($p->is_active) ✓ Aktif @endif
-                        </option>
-                    @endforeach
-                </select>
-            </form>
-            <a href="{{ route('admin.laporan-tahfiz.index', array_filter(['periode_id' => $periodeFilter?->id])) }}" class="btn btn-sm btn-outline-secondary fw-semibold">
+            <a href="{{ route('admin.laporan-tahfiz.index') }}" class="btn btn-sm btn-outline-secondary fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i>Kembali
             </a>
             <button type="button" class="btn-cetak" onclick="window.print()">

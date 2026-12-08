@@ -92,7 +92,7 @@
                 </div>
 
                 {{-- Ustadz Pembimbing --}}
-                <div class="mb-3">
+                <div class="mb-0">
                     <label for="ustadz_id" class="form-label">Ustadz Pembimbing</label>
                     <select id="ustadz_id" name="ustadz_id"
                             class="form-select @error('ustadz_id') is-invalid @enderror">
@@ -105,15 +105,6 @@
                         @endforeach
                     </select>
                     @error('ustadz_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-
-                {{-- Target Juz --}}
-                <div class="mb-0">
-                    <label for="target_juz" class="form-label">Target Juz</label>
-                    <input type="text" id="target_juz" name="target_juz"
-                           class="form-control @error('target_juz') is-invalid @enderror"
-                           value="{{ old('target_juz', $halaqah->target_juz) }}" maxlength="50">
-                    @error('target_juz')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
             </div>

@@ -52,15 +52,36 @@
     <div class="card border-0 shadow-sm rounded-4 mb-3">
         <div class="card-body p-3 p-md-4">
             <form method="GET" action="{{ route('siswa.riwayat') }}" class="row g-3 align-items-end">
-                <div class="col-12 col-md-4 col-xl-4">
-                    <label for="filterPeriode" class="form-label small fw-semibold text-dark mb-1">
-                        <i class="bi bi-calendar3 me-1" style="color:#117A74;"></i>Periode
+                <div class="col-12 col-sm-6 col-md-3 col-xl-3">
+                    <label for="filterBulan" class="form-label small fw-semibold text-dark mb-1">
+                        <i class="bi bi-calendar-month me-1" style="color:#117A74;"></i>Bulan
                     </label>
-                    <select id="filterPeriode" name="periode" class="form-select form-select-sm"
+                    <select id="filterBulan" name="bulan" class="form-select form-select-sm"
                         style="border-color:#E2E8F0; border-radius:8px;" onchange="this.form.submit()">
-                        @foreach($daftarPeriode as $p)
-                            <option value="{{ $p['key'] }}" {{ $periodeTerpilih === $p['key'] ? 'selected' : '' }}>
-                                {{ $p['label'] }}
+                        <option value="all" {{ $bulanTerpilih === 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                        <option value="1" {{ $bulanTerpilih === '1' ? 'selected' : '' }}>Januari</option>
+                        <option value="2" {{ $bulanTerpilih === '2' ? 'selected' : '' }}>Februari</option>
+                        <option value="3" {{ $bulanTerpilih === '3' ? 'selected' : '' }}>Maret</option>
+                        <option value="4" {{ $bulanTerpilih === '4' ? 'selected' : '' }}>April</option>
+                        <option value="5" {{ $bulanTerpilih === '5' ? 'selected' : '' }}>Mei</option>
+                        <option value="6" {{ $bulanTerpilih === '6' ? 'selected' : '' }}>Juni</option>
+                        <option value="7" {{ $bulanTerpilih === '7' ? 'selected' : '' }}>Juli</option>
+                        <option value="8" {{ $bulanTerpilih === '8' ? 'selected' : '' }}>Agustus</option>
+                        <option value="9" {{ $bulanTerpilih === '9' ? 'selected' : '' }}>September</option>
+                        <option value="10" {{ $bulanTerpilih === '10' ? 'selected' : '' }}>Oktober</option>
+                        <option value="11" {{ $bulanTerpilih === '11' ? 'selected' : '' }}>November</option>
+                        <option value="12" {{ $bulanTerpilih === '12' ? 'selected' : '' }}>Desember</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-2 col-xl-2">
+                    <label for="filterTahun" class="form-label small fw-semibold text-dark mb-1">
+                        <i class="bi bi-calendar3 me-1" style="color:#117A74;"></i>Tahun
+                    </label>
+                    <select id="filterTahun" name="tahun" class="form-select form-select-sm"
+                        style="border-color:#E2E8F0; border-radius:8px;" onchange="this.form.submit()">
+                        @foreach($daftarTahun as $tahun)
+                            <option value="{{ $tahun }}" {{ $tahunTerpilih == $tahun ? 'selected' : '' }}>
+                                {{ $tahun }}
                             </option>
                         @endforeach
                     </select>
@@ -76,12 +97,12 @@
                         <option value="Murajaah" {{ $filterKategori === 'Murajaah' ? 'selected' : '' }}>Murajaah</option>
                     </select>
                 </div>
-                <div class="col-12 col-sm-6 col-md-3 col-xl-3">
+                <div class="col-12 col-sm-6 col-md-2 col-xl-2">
                     <label for="filterSurah" class="form-label small fw-semibold text-dark mb-1">
                         <i class="bi bi-search me-1" style="color:#117A74;"></i>Cari Surah
                     </label>
                     <input id="filterSurah" type="text" name="surah" class="form-control form-control-sm"
-                        placeholder="Contoh: Al-Baqarah" value="{{ $filterSurah }}"
+                        placeholder="Al-Baqarah" value="{{ $filterSurah }}"
                         style="border-color:#E2E8F0; border-radius:8px;">
                 </div>
                 <div class="col-12 col-md-2 col-xl-2 d-flex gap-2">
@@ -90,7 +111,7 @@
                         <i class="bi bi-search me-1"></i>Filter
                     </button>
                     @if($filterKategori !== 'semua' || $filterSurah !== '')
-                        <a href="{{ route('siswa.riwayat', ['periode' => $periodeTerpilih]) }}"
+                        <a href="{{ route('siswa.riwayat', ['bulan' => $bulanTerpilih, 'tahun' => $tahunTerpilih]) }}"
                             class="btn btn-sm fw-semibold px-3"
                             style="background:#F1F5F9; color:#374151; border:none; border-radius:8px;">
                             <i class="bi bi-x me-1"></i>Reset
@@ -109,13 +130,14 @@
                         <div>
                             <h3 class="fw-bold mb-0 h5 text-dark">Daftar Aktivitas Hafalan</h3>
                             <p class="text-muted small mb-0 mt-1">
+                                {{ $labelFilter }}
                                 @if($filterKategori !== 'semua' || $filterSurah !== '')
-                                    Menampilkan {{ $aktivitas->count() }} hasil
+                                    &middot; {{ $aktivitas->count() }} hasil
                                     @if($filterKategori !== 'semua') &middot; Kategori:
                                     <strong>{{ $filterKategori }}</strong>@endif
                                     @if($filterSurah !== '') &middot; Surah: <strong>"{{ $filterSurah }}"</strong>@endif
                                 @else
-                                    {{ $aktivitas->count() }} total catatan aktivitas
+                                    &middot; {{ $aktivitas->count() }} total catatan
                                 @endif
                             </p>
                         </div>
@@ -134,7 +156,7 @@
                                 <p class="fw-semibold text-dark mb-1">Tidak ada hasil yang cocok</p>
                                 <p class="text-muted small mb-3">
                                     Coba ubah filter atau
-                                    <a href="{{ route('siswa.riwayat', ['periode' => $periodeTerpilih]) }}" style="color:#117A74;">tampilkan semua</a>.
+                                    <a href="{{ route('siswa.riwayat', ['bulan' => $bulanTerpilih, 'tahun' => $tahunTerpilih]) }}" style="color:#117A74;">tampilkan semua</a>.
                                 </p>
                             @else
                                 <i class="bi bi-journal-x display-5 d-block mb-3 opacity-25"></i>

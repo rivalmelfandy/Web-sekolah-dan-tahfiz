@@ -6,9 +6,7 @@ use App\Enums\TargetStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Halaqah;
-use App\Models\Periode;
 use App\Models\SetoranHafalan;
-use App\Models\TargetHafalan;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,55 +16,18 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        // Filter periode
-        $periodeAktif = Periode::aktif();
-        $periodeId = $request->has('periode_id')
-            ? ($request->integer('periode_id') ?: null)
-            : $periodeAktif?->id;
-
-        // Ambil semua periode untuk dropdown filter
-        $periodeList = Periode::orderByDesc('tahun_ajaran')
-            ->orderByDesc('semester')
-            ->get();
-
-        $periodeSelected = $periodeId
-            ? $periodeList->firstWhere('id', $periodeId)
-            : null;
-
-        $filterSiswaPeriode = function ($query) use ($periodeSelected): void {
-            if ($periodeSelected && ! $periodeSelected->is_active) {
-                $pid = $periodeSelected->id;
-                $query->where(function ($q) use ($pid): void {
-                    $q->whereHas('setoranHafalan', fn ($s) => $s->where('periode_id', $pid))
-                        ->orWhereHas('setoranHafalan.murajaah', fn ($m) => $m->where('murajaah.periode_id', $pid))
-                        ->orWhereHas('targetHafalan', fn ($t) => $t->where('periode_id', $pid));
-                });
-            }
-        };
-
         // Kartu ringkasan
         $totalSiswaDalamHalaqah = User::where('role', UserRole::Siswa)
             ->whereNotNull('halaqah_id')
-            ->tap($filterSiswaPeriode)
             ->count();
 
-        // Rekap jumlah setoran dan setoran berkualitas Lancar (filtered by periode)
+        // Rekap jumlah setoran dan setoran berkualitas Lancar
         $halaqahList = Halaqah::with(['ustadz:id,nama_lengkap'])
-            ->when($periodeSelected && ! $periodeSelected->is_active, function ($query) use ($filterSiswaPeriode): void {
-                $query->whereHas('siswa', $filterSiswaPeriode);
-            })
             ->withCount([
-                'siswa' => $filterSiswaPeriode,
-                'setoranHafalan as total_setoran_count' => function ($query) use ($periodeId): void {
-                    if ($periodeId) {
-                        $query->where('periode_id', $periodeId);
-                    }
-                },
-                'setoranHafalan as setoran_lancar_count' => function ($query) use ($periodeId): void {
+                'siswa',
+                'setoranHafalan as total_setoran_count',
+                'setoranHafalan as setoran_lancar_count' => function ($query): void {
                     $query->where('nilai_hafalan', '>=', 80);
-                    if ($periodeId) {
-                        $query->where('periode_id', $periodeId);
-                    }
                 },
             ])
             ->orderBy('kode_halaqah')
@@ -78,30 +39,22 @@ class DashboardController extends Controller
                 'target_juz',
             ]);
 
-        if ($periodeSelected && ! $periodeSelected->is_active) {
-            $totalUstadz = $halaqahList->pluck('ustadz_id')->filter()->unique()->count();
-            $totalHalaqah = $halaqahList->count();
-        } else {
-            $totalUstadz = User::where('role', UserRole::Ustadz)->count();
-            $totalHalaqah = Halaqah::count();
-        }
+        $totalUstadz = User::where('role', UserRole::Ustadz)->count();
+        $totalHalaqah = Halaqah::count();
 
         // Ringkasan per halaqah – progress berbasis total ayat disetor vs target
-        $ringkasanHalaqah = $halaqahList->map(function (Halaqah $h) use ($periodeId, $filterSiswaPeriode) {
+        $ringkasanHalaqah = $halaqahList->map(function (Halaqah $h) {
             // Muat siswa + seluruh setoran + target aktif untuk halaqah ini
             $siswaList = User::where('role', UserRole::Siswa)
                 ->where('halaqah_id', $h->id)
-                ->tap($filterSiswaPeriode)
                 ->with([
                     'setoranHafalan' => fn ($q) => $q
-                        ->when($periodeId, fn ($query) => $query->where('periode_id', $periodeId))
-                        ->select(['id', 'siswa_id', 'ayat_awal', 'ayat_akhir', 'periode_id']),
+                        ->select(['id', 'siswa_id', 'ayat_awal', 'ayat_akhir']),
                     'targetHafalan' => fn ($q) => $q
                         ->where('status', TargetStatus::Aktif)
-                        ->when($periodeId, fn ($query) => $query->where('periode_id', $periodeId))
                         ->orderByDesc('tanggal_mulai')
                         ->limit(1)
-                        ->select(['id', 'siswa_id', 'surah_awal', 'surah_akhir', 'status', 'periode_id']),
+                        ->select(['id', 'siswa_id', 'surah_awal', 'surah_akhir', 'status']),
                 ])
                 ->get(['id', 'nama_lengkap']);
 
@@ -135,11 +88,11 @@ class DashboardController extends Controller
             return [
                 'nama_halaqah' => $h->nama_halaqah,
                 'kode_halaqah' => $h->kode_halaqah,
-                'ustadz'       => $h->ustadz?->nama_lengkap ?? '—',
-                'target_juz'   => $h->target_juz,
-                'capaian'      => $capaian,
+                'ustadz' => $h->ustadz?->nama_lengkap ?? '—',
+                'target_juz' => $h->target_juz,
+                'capaian' => $capaian,
                 'jumlah_siswa' => $h->siswa_count,
-                'status'       => $h->siswa_count > 0 ? 'Aktif' : 'Kosong',
+                'status' => $h->siswa_count > 0 ? 'Aktif' : 'Kosong',
             ];
         });
 
@@ -153,11 +106,10 @@ class DashboardController extends Controller
         $mulaiMinggu = Carbon::now()->startOfWeek();
         $akhirMinggu = Carbon::now()->endOfWeek();
 
-        $grafikMingguan = $halaqahList->map(function (Halaqah $h) use ($mulaiMinggu, $akhirMinggu, $periodeId, $filterSiswaPeriode) {
+        $grafikMingguan = $halaqahList->map(function (Halaqah $h) use ($mulaiMinggu, $akhirMinggu) {
             // Siswa di halaqah ini, urut nama
             $siswaList = User::where('role', UserRole::Siswa)
                 ->where('halaqah_id', $h->id)
-                ->tap($filterSiswaPeriode)
                 ->orderBy('nama_lengkap')
                 ->get(['id', 'nama_lengkap']);
 
@@ -176,7 +128,6 @@ class DashboardController extends Controller
             // lalu kelompokkan per siswa → hitung tanggal unik
             $setoranMingguIni = SetoranHafalan::whereIn('siswa_id', $siswaIds)
                 ->whereBetween('tanggal_setor', [$mulaiMinggu, $akhirMinggu])
-                ->when($periodeId, fn ($query) => $query->where('periode_id', $periodeId))
                 ->get(['siswa_id', 'tanggal_setor'])
                 ->groupBy('siswa_id');
 
@@ -210,11 +161,8 @@ class DashboardController extends Controller
             'totalHalaqah' => $totalHalaqah,
             'rataCapaianKeseluruhan' => $rataCapaianKeseluruhan,
             'ringkasanHalaqah' => $ringkasanHalaqah,
-            'periodeLabel' => $periodeSelected?->label ?? now()->translatedFormat('F Y'),
             'grafikMingguan' => $grafikMingguan,
             'labelMinggu' => $mulaiMinggu->translatedFormat('d M').' – '.$akhirMinggu->translatedFormat('d M Y'),
-            'periodeList' => $periodeList,
-            'periodeSelected' => $periodeSelected,
         ]);
     }
 
@@ -228,15 +176,15 @@ class DashboardController extends Controller
         }
 
         $surahAyat = $this->daftarAyatSurah();
-        $idxAwal   = $this->resolveSurahIndex($surahAwal ?? $surahAkhir ?? '', $surahAyat);
-        $idxAkhir  = $this->resolveSurahIndex($surahAkhir ?? $surahAwal ?? '', $surahAyat);
+        $idxAwal = $this->resolveSurahIndex($surahAwal ?? $surahAkhir ?? '', $surahAyat);
+        $idxAkhir = $this->resolveSurahIndex($surahAkhir ?? $surahAwal ?? '', $surahAyat);
 
         if ($idxAwal === null || $idxAkhir === null) {
             return 0;
         }
 
         $start = min($idxAwal, $idxAkhir);
-        $end   = max($idxAwal, $idxAkhir);
+        $end = max($idxAwal, $idxAkhir);
         $total = 0;
 
         for ($i = $start; $i <= $end; $i++) {
@@ -266,7 +214,7 @@ class DashboardController extends Controller
         }
 
         $normalize = static fn (string $s): string => (string) preg_replace('/[^a-z0-9]/', '', strtolower($s));
-        $needle    = $normalize($trimmed);
+        $needle = $normalize($trimmed);
 
         foreach ($surahAyat as $index => $item) {
             if ($normalize($item['nama']) === $needle) {

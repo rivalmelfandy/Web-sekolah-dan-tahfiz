@@ -7,7 +7,6 @@ use App\Enums\TargetStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Halaqah;
-use App\Models\Periode;
 use App\Models\SetoranHafalan;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -16,11 +15,10 @@ use Illuminate\View\View;
 class RekapTahfidzController extends Controller
 {
     /**
-     * Halaman Rekap Tahfidz – ringkasan siswa per periode.
+     * Halaman Rekap Tahfidz – ringkasan siswa keseluruhan.
      *
      * Query params:
      *   ?halaqah_id=  – filter ke satu halaqah (opsional)
-     *   ?periode_id=  – id periode dari tabel periodes (opsional, default = aktif)
      */
     public function index(Request $request): View
     {
@@ -30,37 +28,14 @@ class RekapTahfidzController extends Controller
         $halaqahOptions = Halaqah::orderBy('kode_halaqah')
             ->get(['id', 'kode_halaqah', 'nama_halaqah']);
 
-        // ── Semua periode dari DB (terbaru dulu) beserta jumlah transaksi ─
-        $semuaPeriode = Periode::withCount(['setoranHafalan', 'murajaah', 'targetHafalan'])
-            ->orderByDesc('id')
-            ->get();
-
-        // ── Tentukan periode yang difilter ───────────────────────────────
-        $periodeIdFilter = $request->integer('periode_id') ?: null;
-        $periodeAktif    = Periode::aktif();
-
-        /** @var Periode|null $periodeFilter */
-        $periodeFilter = $periodeIdFilter
-            ? $semuaPeriode->firstWhere('id', $periodeIdFilter)
-            : ($request->has('periode_id') ? null : $periodeAktif);
-
         // ── Bangun query siswa ───────────────────────────────────────────
         $siswaQuery = User::where('role', UserRole::Siswa)
             ->whereNotNull('halaqah_id')
             ->whereHas('halaqah')
-            ->when($periodeFilter && ! $periodeFilter->is_active, function ($query) use ($periodeFilter): void {
-                $pid = $periodeFilter->id;
-                $query->where(function ($q) use ($pid): void {
-                    $q->whereHas('setoranHafalan', fn ($s) => $s->where('periode_id', $pid))
-                        ->orWhereHas('setoranHafalan.murajaah', fn ($m) => $m->where('murajaah.periode_id', $pid))
-                        ->orWhereHas('targetHafalan', fn ($t) => $t->where('periode_id', $pid));
-                });
-            })
             ->with([
                 'halaqah:id,nama_halaqah,kode_halaqah',
                 'targetHafalan' => fn ($q) => $q
                     ->where('status', TargetStatus::Aktif)
-                    ->when($periodeFilter, fn ($query) => $query->where('periode_id', $periodeFilter->id))
                     ->orderByDesc('tanggal_mulai')
                     ->limit(1)
                     ->select(['id', 'siswa_id', 'surah_awal', 'surah_akhir', 'tanggal_mulai', 'tanggal_akhir', 'status']),
@@ -70,10 +45,8 @@ class RekapTahfidzController extends Controller
 
         $siswaList = $siswaQuery->get();
 
-        // ── Ambil setoran sesuai filter periode ──────────────────────────
-        // Jika ada periode filter: pakai periode_id. Jika tidak: semua data.
+        // ── Ambil seluruh setoran ────────────────────────────────────────
         $setoranQuery = SetoranHafalan::query()
-            ->when($periodeFilter, fn ($q) => $q->where('periode_id', $periodeFilter->id))
             ->when($halaqahIdFilter, fn ($q) => $q->whereHas(
                 'siswa', fn ($s) => $s->where('halaqah_id', $halaqahIdFilter)
             ));
@@ -89,11 +62,11 @@ class RekapTahfidzController extends Controller
 
         // ── Map data rekap per siswa ─────────────────────────────────────
         $siswaRekap = $siswaList->map(function (User $siswa) use ($semuaSetoran, $rataMap) {
-            $setoranSiswa    = $semuaSetoran->get($siswa->id, collect());
+            $setoranSiswa = $semuaSetoran->get($siswa->id, collect());
             $setoranTerakhir = $setoranSiswa->sortByDesc('tanggal_setor')->first();
-            $targetAktif     = $siswa->targetHafalan->first();
-            $rataRata        = (float) ($rataMap->get($siswa->id) ?? 0.0);
-            $indeks          = NilaiIndeks::dariNilai($rataRata);
+            $targetAktif = $siswa->targetHafalan->first();
+            $rataRata = (float) ($rataMap->get($siswa->id) ?? 0.0);
+            $indeks = NilaiIndeks::dariNilai($rataRata);
 
             $totalAyatDisetor = $setoranSiswa->sum(
                 fn (SetoranHafalan $s): int => max(0, (int) $s->ayat_akhir - (int) $s->ayat_awal + 1)
@@ -109,65 +82,55 @@ class RekapTahfidzController extends Controller
                 : 0;
 
             return [
-                'id'           => $siswa->id,
+                'id' => $siswa->id,
                 'nama_lengkap' => $siswa->nama_lengkap,
-                'nip_nis'      => $siswa->nip_nis,
+                'nip_nis' => $siswa->nip_nis,
                 'nama_halaqah' => $siswa->halaqah?->nama_halaqah ?? '–',
                 'kode_halaqah' => $siswa->halaqah?->kode_halaqah ?? '–',
                 'target_aktif' => $targetAktif ? [
-                    'surah_awal'    => $targetAktif->surah_awal,
-                    'surah_akhir'   => $targetAktif->surah_akhir,
+                    'surah_awal' => $targetAktif->surah_awal,
+                    'surah_akhir' => $targetAktif->surah_akhir,
                     'tanggal_mulai' => $targetAktif->tanggal_mulai?->format('d/m/Y'),
                     'tanggal_akhir' => $targetAktif->tanggal_akhir?->format('d/m/Y'),
                 ] : null,
                 'hafalan_terakhir' => $setoranTerakhir ? [
-                    'surah'      => $setoranTerakhir->surah,
-                    'ayat_awal'  => $setoranTerakhir->ayat_awal,
+                    'surah' => $setoranTerakhir->surah,
+                    'ayat_awal' => $setoranTerakhir->ayat_awal,
                     'ayat_akhir' => $setoranTerakhir->ayat_akhir,
-                    'nilai'      => $setoranTerakhir->nilai_hafalan,
-                    'indeks'     => NilaiIndeks::dariNilai($setoranTerakhir->nilai_hafalan)->value,
-                    'tanggal'    => $setoranTerakhir->tanggal_setor?->format('d/m/Y'),
+                    'nilai' => $setoranTerakhir->nilai_hafalan,
+                    'indeks' => NilaiIndeks::dariNilai($setoranTerakhir->nilai_hafalan)->value,
+                    'tanggal' => $setoranTerakhir->tanggal_setor?->format('d/m/Y'),
                 ] : null,
-                'rata_nilai'         => $rataRata,
-                'indeks'             => $indeks->value,
-                'persen_capaian'     => $rataRata,
+                'rata_nilai' => $rataRata,
+                'indeks' => $indeks->value,
+                'persen_capaian' => $rataRata,
                 'total_ayat_disetor' => $totalAyatDisetor,
-                'total_ayat_target'  => $totalAyatTarget,
-                'persen_progress'    => $persenProgress,
+                'total_ayat_target' => $totalAyatTarget,
+                'persen_progress' => $persenProgress,
             ];
         });
 
         // ── Statistik kartu atas ────────────────────────────────────────
-        $totalSetoranPeriode = $semuaSetoran->flatten(1)->count();
+        $totalSetoran = $semuaSetoran->flatten(1)->count();
 
         $avgNilai = $siswaRekap->isNotEmpty()
             ? round($siswaRekap->avg('rata_nilai'), 1)
             : 0.0;
 
-        $jumlahHalaqahStat = ($periodeFilter && ! $periodeFilter->is_active)
-            ? $siswaList->pluck('halaqah_id')->filter()->unique()->count()
-            : ($siswaList->isEmpty() ? 0 : $halaqahOptions->count());
+        $jumlahHalaqahStat = $siswaList->isEmpty() ? 0 : $halaqahOptions->count();
 
         $statTotal = [
-            'siswa'      => $siswaRekap->count(),
-            'halaqah'    => $jumlahHalaqahStat,
-            'setoran'    => $totalSetoranPeriode,
+            'siswa' => $siswaRekap->count(),
+            'halaqah' => $jumlahHalaqahStat,
+            'setoran' => $totalSetoran,
             'rata_nilai' => $avgNilai,
         ];
 
         return view('admin.rekap-tahfidz', [
-            'halaqahOptions'  => $halaqahOptions,
+            'halaqahOptions' => $halaqahOptions,
             'halaqahIdFilter' => $halaqahIdFilter,
-            'siswaList'       => $siswaRekap,
-            'statTotal'       => $statTotal,
-            // Variabel periode baru berbasis DB
-            'semuaPeriode'    => $semuaPeriode,
-            'periodeFilter'   => $periodeFilter,
-            'periodeAktif'    => $periodeAktif,
-            'labelPeriode'    => $periodeFilter?->label ?? 'Semua Periode',
-            // Variabel lama dikirim agar view lama tidak error (deprecated)
-            'daftarPeriode'   => [],
-            'periodeKey'      => null,
+            'siswaList' => $siswaRekap,
+            'statTotal' => $statTotal,
         ]);
     }
 
@@ -180,15 +143,15 @@ class RekapTahfidzController extends Controller
         }
 
         $surahAyat = $this->daftarAyatSurah();
-        $idxAwal   = $this->resolveSurahIndex($surahAwal ?? $surahAkhir ?? '', $surahAyat);
-        $idxAkhir  = $this->resolveSurahIndex($surahAkhir ?? $surahAwal ?? '', $surahAyat);
+        $idxAwal = $this->resolveSurahIndex($surahAwal ?? $surahAkhir ?? '', $surahAyat);
+        $idxAkhir = $this->resolveSurahIndex($surahAkhir ?? $surahAwal ?? '', $surahAyat);
 
         if ($idxAwal === null || $idxAkhir === null) {
             return 0;
         }
 
         $start = min($idxAwal, $idxAkhir);
-        $end   = max($idxAwal, $idxAkhir);
+        $end = max($idxAwal, $idxAkhir);
         $total = 0;
 
         for ($i = $start; $i <= $end; $i++) {
@@ -216,7 +179,7 @@ class RekapTahfidzController extends Controller
         }
 
         $normalize = static fn (string $s): string => (string) preg_replace('/[^a-z0-9]/', '', strtolower($s));
-        $needle    = $normalize($trimmed);
+        $needle = $normalize($trimmed);
 
         foreach ($surahAyat as $index => $item) {
             if ($normalize($item['nama']) === $needle) {
@@ -297,7 +260,7 @@ class RekapTahfidzController extends Controller
             ['nama' => 'Al-Hadid',     'alias' => [],                                   'ayat' => 29],
             ['nama' => 'Al-Mujadilah', 'alias' => ['Al-Mujadalah'],                     'ayat' => 22],
             ['nama' => 'Al-Hasyr',     'alias' => [],                                   'ayat' => 24],
-            ['nama' => 'Al-Mumtahanah','alias' => [],                                   'ayat' => 13],
+            ['nama' => 'Al-Mumtahanah', 'alias' => [],                                   'ayat' => 13],
             ['nama' => 'As-Saff',      'alias' => ['Ash-Shaff'],                        'ayat' => 14],
             ['nama' => 'Al-Jumuah',    'alias' => ["Al-Jumu'ah"],                       'ayat' => 11],
             ['nama' => 'Al-Munafiqun', 'alias' => [],                                   'ayat' => 11],
@@ -320,7 +283,7 @@ class RekapTahfidzController extends Controller
             ['nama' => 'Abasa',        'alias' => ["'Abasa"],                           'ayat' => 42],
             ['nama' => 'At-Takwir',    'alias' => [],                                   'ayat' => 29],
             ['nama' => 'Al-Infitar',   'alias' => ['Al-Infithar'],                      'ayat' => 19],
-            ['nama' => 'Al-Mutaffifin','alias' => ['Al-Muthaffifin'],                   'ayat' => 36],
+            ['nama' => 'Al-Mutaffifin', 'alias' => ['Al-Muthaffifin'],                   'ayat' => 36],
             ['nama' => 'Al-Insyiqaq',  'alias' => [],                                   'ayat' => 25],
             ['nama' => 'Al-Buruj',     'alias' => [],                                   'ayat' => 22],
             ['nama' => 'At-Tariq',     'alias' => ['Ath-Thariq'],                       'ayat' => 17],

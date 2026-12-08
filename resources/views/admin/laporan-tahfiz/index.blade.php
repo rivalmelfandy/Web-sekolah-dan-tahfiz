@@ -53,32 +53,12 @@
 
 @include('admin._alert')
 
-{{-- ── FILTER PERIODE & HALAQAH ─────────────────────────────────────── --}}
+{{-- ── FILTER HALAQAH ───────────────────────────────────────────────── --}}
 @php $filterAktif = $halaqahIdFilter ?? request('halaqah_id'); @endphp
 
 <div class="filter-bar mb-4 d-flex flex-wrap align-items-center gap-3">
     <form method="GET" action="{{ route('admin.laporan-tahfiz.index') }}"
           class="d-flex align-items-center gap-3 flex-wrap mb-0 w-100">
-        
-        {{-- Dropdown Periode dari DB --}}
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-calendar3" style="color:#0f766e;"></i>
-            <label for="filterPeriode" class="fw-semibold small mb-0" style="color:#1e293b; white-space:nowrap;">Periode:</label>
-            <select id="filterPeriode"
-                    name="periode_id"
-                    class="form-select form-select-sm"
-                    style="min-width:240px; max-width:300px;"
-                    onchange="this.form.submit()">
-                <option value="">— Semua Periode —</option>
-                @foreach($semuaPeriode as $p)
-                    <option value="{{ $p->id }}" 
-                        {{ ($periodeFilter && $periodeFilter->id === $p->id) ? 'selected' : '' }}>
-                        {{ $p->label }}
-                        @if($p->is_active) ✓ Aktif @endif
-                    </option>
-                @endforeach
-            </select>
-        </div>
 
         {{-- Dropdown Halaqah --}}
         <div class="d-flex align-items-center gap-2">
@@ -99,26 +79,21 @@
         </div>
 
         {{-- Badge filter aktif --}}
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge rounded-pill fw-semibold px-3 py-1 small"
-                  style="background:#DBEAFE; color:#1E40AF; border:1px solid #93C5FD;">
-                <i class="bi bi-calendar3 me-1"></i>{{ $labelPeriode }}
-            </span>
-
-            @if($filterAktif)
-                @php $aktif = $halaqahOptions->firstWhere('id', $filterAktif); @endphp
+        @if($filterAktif)
+            @php $aktif = $halaqahOptions->firstWhere('id', $filterAktif); @endphp
+            <div class="d-flex align-items-center gap-2">
                 <span class="badge rounded-pill fw-semibold px-3 py-1 small"
                       style="background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7;">
                     <i class="bi bi-check-circle me-1"></i>{{ $aktif?->nama_halaqah ?? 'Halaqah #'.$filterAktif }}
                 </span>
-                
-                <a href="{{ route('admin.laporan-tahfiz.index', array_filter(['periode_id' => $periodeFilter?->id])) }}"
+
+                <a href="{{ route('admin.laporan-tahfiz.index') }}"
                    class="btn btn-sm fw-semibold"
                    style="background:transparent; border:1px solid #DC2626; color:#DC2626; border-radius:8px; font-size:.78rem;">
                     <i class="bi bi-x-circle me-1"></i>Reset Filter
                 </a>
-            @endif
-        </div>
+            </div>
+        @endif
     </form>
 </div>
 
@@ -160,7 +135,7 @@
                     </td>
 
                     <td class="px-4 py-3 text-center">
-                        <a href="{{ route('admin.laporan-tahfiz.show', array_filter(['siswa' => $siswa->id, 'periode_id' => $periodeFilter?->id])) }}"
+                        <a href="{{ route('admin.laporan-tahfiz.show', $siswa->id) }}"
                            class="btn-detail">
                             <i class="bi bi-eye"></i>Lihat Detail
                         </a>
@@ -170,13 +145,9 @@
                 <tr>
                     <td colspan="6" class="px-4 py-5 text-center text-muted small">
                         <i class="bi bi-people display-6 d-block mb-2 opacity-25"></i>
-                        @if($periodeFilter && !$periodeFilter->is_active)
-                            Belum ada data tahfiz pada periode ini.
-                        @else
-                            Belum ada siswa terdaftar{{ $filterAktif ? ' di halaqah ini' : '' }}.
-                        @endif
+                        Belum ada siswa terdaftar{{ $filterAktif ? ' di halaqah ini' : '' }}.
                         @if($filterAktif)
-                            <a href="{{ route('admin.laporan-tahfiz.index', array_filter(['periode_id' => $periodeFilter?->id])) }}"
+                            <a href="{{ route('admin.laporan-tahfiz.index') }}"
                                class="d-block mt-1" style="color:#047857;">
                                 Lihat semua siswa
                             </a>

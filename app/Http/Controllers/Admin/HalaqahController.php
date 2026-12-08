@@ -135,10 +135,6 @@ class HalaqahController extends Controller
     {
         $data = $request->validated();
 
-        if (empty($data['target_juz'])) {
-            $data['target_juz'] = 'Juz 29 - 30';
-        }
-
         $siswaIds = array_map('intval', $data['siswa_ids'] ?? []);
 
         // Validasi ketat: pastikan semua siswa_ids berasal dari halaqah ini atau belum punya halaqah.
@@ -160,7 +156,6 @@ class HalaqahController extends Controller
             'kode_halaqah' => $data['kode_halaqah'],
             'nama_halaqah' => $data['nama_halaqah'],
             'ustadz_id' => $data['ustadz_id'] ?? null,
-            'target_juz' => $data['target_juz'],
         ]);
 
         // Lepaskan dulu semua anggota lama halaqah ini yang tidak ada di daftar terpilih.

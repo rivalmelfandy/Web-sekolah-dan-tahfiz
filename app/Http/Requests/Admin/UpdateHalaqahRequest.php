@@ -23,7 +23,6 @@ class UpdateHalaqahRequest extends FormRequest
             'kode_halaqah' => ['required', 'string', 'max:20', Rule::unique('halaqah', 'kode_halaqah')->ignore($halaqahId)],
             'nama_halaqah' => ['required', 'string', 'max:50', Rule::unique('halaqah', 'nama_halaqah')->ignore($halaqahId)],
             'ustadz_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'ustadz')],
-            'target_juz' => ['nullable', 'string', 'max:50'],
             'siswa_ids' => ['nullable', 'array'],
             'siswa_ids.*' => ['integer', Rule::exists('users', 'id')->where('role', 'siswa')],
         ];

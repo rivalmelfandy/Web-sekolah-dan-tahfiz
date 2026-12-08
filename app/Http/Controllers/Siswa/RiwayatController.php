@@ -17,35 +17,53 @@ class RiwayatController extends Controller
     /**
      * Halaman riwayat hafalan & murajaah siswa yang sedang login.
      *
-     * Skema DBML terkini:
-     *   setoran_hafalan : nilai_hafalan (tinyint default 80)
-     *   murajaah        : setoran_id FK, nilai_murajaah (tinyint default 80)
-     *                     (tidak ada siswa_id langsung di murajaah)
+     * Filter: Bulan & Tahun (default: bulan ini di tahun ini)
      */
     public function index(Request $request): View
     {
         $user = $request->user();
 
-        $daftarPeriode   = $this->buildDaftarPeriode($user->id);
-        $periodeTerpilih = $this->resolvePeriode($request->input('periode'), $daftarPeriode);
-        $periodeData     = $this->periodeInfo($periodeTerpilih);
-        $labelPeriode    = $periodeData['label'];
-        $tanggalMulai    = $periodeData['mulai'];
-        $tanggalSelesai  = $periodeData['selesai'];
+        // ── Ambil parameter filter bulan & tahun ────────────────────────
+        $bulanTerpilih = $request->input('bulan', (string) now()->month);
+        $tahunTerpilih = $request->integer('tahun', now()->year);
 
-        $semuaSetoran = SetoranHafalan::where('siswa_id', $user->id)
-            ->whereBetween('tanggal_setor', [$tanggalMulai, $tanggalSelesai])
+        // ── Daftar tahun tersedia (dari data paling awal hingga sekarang) ─
+        $daftarTahun = $this->buildDaftarTahun($user->id);
+
+        // ── Query setoran dengan filter bulan & tahun ───────────────────
+        $querySetoran = SetoranHafalan::where('siswa_id', $user->id);
+
+        if ($bulanTerpilih === 'all') {
+            $querySetoran->whereYear('tanggal_setor', $tahunTerpilih);
+        } else {
+            $querySetoran
+                ->whereYear('tanggal_setor', $tahunTerpilih)
+                ->whereMonth('tanggal_setor', (int) $bulanTerpilih);
+        }
+
+        $semuaSetoran = $querySetoran
             ->orderByDesc('tanggal_setor')
             ->orderByDesc('id')
             ->get(['id', 'surah', 'ayat_awal', 'ayat_akhir', 'nilai_hafalan', 'catatan', 'tanggal_setor', 'ustadz_id']);
 
-        $semuaMurajaah = Murajaah::with('setoran:id,surah,ayat_awal,ayat_akhir')
-            ->whereHas('setoran', fn ($q) => $q->where('siswa_id', $user->id))
-            ->whereBetween('tanggal_murajaah', [$tanggalMulai, $tanggalSelesai])
+        // ── Query murajaah dengan filter bulan & tahun ──────────────────
+        $queryMurajaah = Murajaah::with('setoran:id,surah,ayat_awal,ayat_akhir')
+            ->whereHas('setoran', fn ($q) => $q->where('siswa_id', $user->id));
+
+        if ($bulanTerpilih === 'all') {
+            $queryMurajaah->whereYear('tanggal_murajaah', $tahunTerpilih);
+        } else {
+            $queryMurajaah
+                ->whereYear('tanggal_murajaah', $tahunTerpilih)
+                ->whereMonth('tanggal_murajaah', (int) $bulanTerpilih);
+        }
+
+        $semuaMurajaah = $queryMurajaah
             ->orderByDesc('tanggal_murajaah')
             ->orderByDesc('id')
             ->get(['id', 'setoran_id', 'ustadz_id', 'ayat_range', 'nilai_murajaah', 'catatan', 'tanggal_murajaah']);
 
+        // ── Map ustadz ───────────────────────────────────────────────────
         $ustadzIds = $semuaSetoran->pluck('ustadz_id')
             ->concat($semuaMurajaah->pluck('ustadz_id'))
             ->filter()->unique()->values();
@@ -54,10 +72,11 @@ class RiwayatController extends Controller
             ->whereIn('id', $ustadzIds)
             ->pluck('nama_lengkap', 'id');
 
-        $totalSetoran  = $semuaSetoran->count();
+        // ── Statistik ────────────────────────────────────────────────────
+        $totalSetoran = $semuaSetoran->count();
         $totalMurajaah = $semuaMurajaah->count();
 
-        // Distribusi indeks berdasarkan nilai_hafalan pada periode terpilih
+        // Distribusi indeks berdasarkan nilai_hafalan
         $distribusiKualitas = $semuaSetoran
             ->groupBy(fn ($s) => NilaiIndeks::dariNilai($s->nilai_hafalan)->value)
             ->map->count();
@@ -65,11 +84,13 @@ class RiwayatController extends Controller
         $semuaNilai = $semuaSetoran->pluck('nilai_hafalan')
             ->concat($semuaMurajaah->pluck('nilai_murajaah'))
             ->filter()->map(fn ($v) => (int) $v);
-        $rataNilai    = $semuaNilai->isNotEmpty() ? round($semuaNilai->average(), 1) : null;
+        $rataNilai = $semuaNilai->isNotEmpty() ? round($semuaNilai->average(), 1) : null;
         $predikatRata = $rataNilai !== null ? NilaiIndeks::dariNilai($rataNilai) : null;
 
+        // ── Gabungkan aktivitas ─────────────────────────────────────────
         $aktivitas = $this->gabungkanAktivitas($semuaSetoran, $semuaMurajaah, $ustadzMap);
 
+        // ── Filter kategori & surah ─────────────────────────────────────
         $filterKategori = $request->input('kategori', 'semua');
         if ($filterKategori !== 'semua') {
             $aktivitas = $aktivitas->filter(
@@ -87,6 +108,9 @@ class RiwayatController extends Controller
             )->values();
         }
 
+        // ── Label filter untuk tampilan ─────────────────────────────────
+        $labelFilter = $this->buildLabelFilter($bulanTerpilih, $tahunTerpilih);
+
         return view('siswa.riwayat', compact(
             'aktivitas',
             'totalSetoran',
@@ -96,29 +120,21 @@ class RiwayatController extends Controller
             'predikatRata',
             'filterKategori',
             'filterSurah',
-            'daftarPeriode',
-            'periodeTerpilih',
-            'labelPeriode',
+            'bulanTerpilih',
+            'tahunTerpilih',
+            'daftarTahun',
+            'labelFilter',
         ));
     }
 
-    // ── Helper: periode semester ──────────────────────────────────────────
-
-    private function currentPeriodeKey(): string
-    {
-        $now = Carbon::now();
-
-        return $now->month >= 7
-            ? $now->year . '-1'
-            : ($now->year - 1) . '-2';
-    }
+    // ── Helper: daftar tahun ─────────────────────────────────────────────
 
     /**
-     * Bangun daftar periode dari catatan paling awal siswa hingga semester aktif.
+     * Bangun daftar tahun dari catatan paling awal siswa hingga tahun sekarang.
      *
-     * @return array<int, array{key: string, label: string}>
+     * @return array<int, int>
      */
-    private function buildDaftarPeriode(int $siswaId): array
+    private function buildDaftarTahun(int $siswaId): array
     {
         $minSetoran = SetoranHafalan::where('siswa_id', $siswaId)->min('tanggal_setor');
         $minMurajaah = Murajaah::whereHas('setoran', fn ($q) => $q->where('siswa_id', $siswaId))
@@ -126,76 +142,39 @@ class RiwayatController extends Controller
 
         $kandidat = collect([$minSetoran, $minMurajaah])
             ->filter()
-            ->map(fn ($tgl) => Carbon::parse($tgl))
+            ->map(fn ($tgl) => Carbon::parse($tgl)->year)
             ->sort();
 
-        $earliest = $kandidat->isNotEmpty() ? $kandidat->first() : Carbon::now();
-        $current  = Carbon::now();
-
-        $periodeAwal = $earliest->month >= 7
-            ? [$earliest->year, 1]
-            : [$earliest->year - 1, 2];
-
-        $periodeAkhir = $current->month >= 7
-            ? [$current->year, 1]
-            : [$current->year - 1, 2];
+        $tahunAwal = $kandidat->isNotEmpty() ? $kandidat->first() : now()->year;
+        $tahunSekarang = now()->year;
 
         $daftar = [];
-        $p      = $periodeAkhir;
-
-        while (true) {
-            $key   = $p[0] . '-' . $p[1];
-            $label = $p[1] === 1
-                ? 'TA ' . $p[0] . '/' . ($p[0] + 1) . ' – Semester Ganjil'
-                : 'TA ' . $p[0] . '/' . ($p[0] + 1) . ' – Semester Genap';
-
-            $daftar[] = compact('key', 'label');
-
-            if ($p[0] < $periodeAwal[0] || ($p[0] === $periodeAwal[0] && $p[1] <= $periodeAwal[1])) {
-                break;
-            }
-
-            $p = $p[1] === 1 ? [$p[0] - 1, 2] : [$p[0], 1];
+        for ($tahun = $tahunSekarang; $tahun >= $tahunAwal; $tahun--) {
+            $daftar[] = $tahun;
         }
 
         return $daftar;
     }
 
     /**
-     * @param  array<int, array{key: string, label: string}>  $daftarPeriode
+     * Build label filter untuk tampilan
      */
-    private function resolvePeriode(?string $periode, array $daftarPeriode): string
+    private function buildLabelFilter(string $bulan, int $tahun): string
     {
-        if ($periode && collect($daftarPeriode)->contains('key', $periode)) {
-            return $periode;
+        if ($bulan === 'all') {
+            return 'Semua Bulan di Tahun '.$tahun;
         }
 
-        return $this->currentPeriodeKey();
-    }
-
-    /**
-     * @return array{key: string, label: string, mulai: string, selesai: string}
-     */
-    private function periodeInfo(string $periodeKey): array
-    {
-        [$tahun, $semester] = array_map('intval', explode('-', $periodeKey, 2));
-
-        if ($semester === 1) {
-            return [
-                'key'     => $periodeKey,
-                'label'   => 'TA ' . $tahun . '/' . ($tahun + 1) . ' – Semester Ganjil',
-                'mulai'   => $tahun . '-07-01',
-                'selesai' => $tahun . '-12-31',
-            ];
-        }
-
-        return [
-            'key'     => $periodeKey,
-            'label'   => 'TA ' . $tahun . '/' . ($tahun + 1) . ' – Semester Genap',
-            'mulai'   => ($tahun + 1) . '-01-01',
-            'selesai' => ($tahun + 1) . '-06-30',
+        $namaBulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
         ];
+
+        return ($namaBulan[(int) $bulan] ?? 'Bulan '.$bulan).' '.$tahun;
     }
+
+    // ── Helper: gabungkan aktivitas ──────────────────────────────────────
 
     private function gabungkanAktivitas(
         Collection $setoran,
@@ -203,33 +182,33 @@ class RiwayatController extends Controller
         Collection $ustadzMap
     ): Collection {
         $barisSetoran = $setoran->map(fn ($s) => [
-            'id'               => $s->id,
-            'kategori'         => 'Hafalan',
-            'nama_surah'       => $s->surah . ' (' . $s->ayat_awal . '–' . $s->ayat_akhir . ')',
-            'ayat_awal'        => $s->ayat_awal,
-            'ayat_akhir'       => $s->ayat_akhir,
-            'ayat_range'       => null,
-            'nilai'            => $s->nilai_hafalan,
+            'id' => $s->id,
+            'kategori' => 'Hafalan',
+            'nama_surah' => $s->surah.' ('.$s->ayat_awal.'–'.$s->ayat_akhir.')',
+            'ayat_awal' => $s->ayat_awal,
+            'ayat_akhir' => $s->ayat_akhir,
+            'ayat_range' => null,
+            'nilai' => $s->nilai_hafalan,
             'kualitas_terkini' => NilaiIndeks::dariNilai($s->nilai_hafalan),
-            'tanggal'          => $s->tanggal_setor,
-            'ustadz'           => $ustadzMap[$s->ustadz_id] ?? '–',
-            'catatan'          => $s->catatan,
+            'tanggal' => $s->tanggal_setor,
+            'ustadz' => $ustadzMap[$s->ustadz_id] ?? '–',
+            'catatan' => $s->catatan,
         ]);
 
         $barisMurajaah = $murajaah->map(fn ($m) => [
-            'id'               => $m->id,
-            'kategori'         => 'Murajaah',
-            'nama_surah'       => $m->setoran
-                ? $m->setoran->surah . ' (' . $m->setoran->ayat_awal . '–' . $m->setoran->ayat_akhir . ')'
+            'id' => $m->id,
+            'kategori' => 'Murajaah',
+            'nama_surah' => $m->setoran
+                ? $m->setoran->surah.' ('.$m->setoran->ayat_awal.'–'.$m->setoran->ayat_akhir.')'
                 : ($m->ayat_range ?? '–'),
-            'ayat_awal'        => $m->setoran?->ayat_awal,
-            'ayat_akhir'       => $m->setoran?->ayat_akhir,
-            'ayat_range'       => $m->ayat_range,
-            'nilai'            => $m->nilai_murajaah,
+            'ayat_awal' => $m->setoran?->ayat_awal,
+            'ayat_akhir' => $m->setoran?->ayat_akhir,
+            'ayat_range' => $m->ayat_range,
+            'nilai' => $m->nilai_murajaah,
             'kualitas_terkini' => NilaiIndeks::dariNilai($m->nilai_murajaah),
-            'tanggal'          => $m->tanggal_murajaah,
-            'ustadz'           => $ustadzMap[$m->ustadz_id] ?? '–',
-            'catatan'          => $m->catatan,
+            'tanggal' => $m->tanggal_murajaah,
+            'ustadz' => $ustadzMap[$m->ustadz_id] ?? '–',
+            'catatan' => $m->catatan,
         ]);
 
         return $barisSetoran->concat($barisMurajaah)->sortByDesc('tanggal')->values();

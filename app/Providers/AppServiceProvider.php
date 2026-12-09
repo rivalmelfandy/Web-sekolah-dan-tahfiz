@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Set Bootstrap 5 untuk pagination
+        \Illuminate\Pagination\Paginator::useBootstrapFive();
+
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by(
                 Str::lower($request->string('nip_nis')->toString()).'|'.$request->ip()

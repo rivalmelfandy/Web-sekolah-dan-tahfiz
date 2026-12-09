@@ -431,3 +431,132 @@ a.sb-profile.sb-profile-active {
 .progress-bar {
     transition: width .8s ease-in-out;
 }
+
+/* ══════════════════════════════════════════════════════
+   PERBAIKAN PAGINATION BOOTSTRAP 5
+══════════════════════════════════════════════════════ */
+
+/* Container pagination */
+nav[role="navigation"] {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+/* Wrapper untuk ul.pagination */
+.pagination {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Item pagination (li) */
+.pagination .page-item {
+    display: inline-flex;
+    margin: 0 !important;
+}
+
+/* Link pagination */
+.pagination .page-link {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    gap: 6px;
+}
+
+.pagination .page-link:hover {
+    background: #ECFDF5;
+    border-color: #059669;
+    color: #065F46;
+    box-shadow: 0 2px 6px rgba(6, 78, 59, 0.1);
+}
+
+/* Active page */
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #047857 0%, #065F46 100%);
+    border-color: #065F46;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(6, 78, 59, 0.25);
+}
+
+/* Disabled state */
+.pagination .page-item.disabled .page-link {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+    color: #64748B;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* SVG icon di dalam pagination - PERBAIKAN UTAMA */
+.pagination .page-link svg {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+/* Previous & Next button dengan teks */
+.pagination .page-item:first-child .page-link,
+.pagination .page-item:last-child .page-link {
+    padding: 6px 14px;
+    font-weight: 600;
+}
+
+/* Dots separator */
+.pagination .page-item .page-link[aria-label="..."] {
+    border: none;
+    background: transparent;
+    color: #64748B;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Mobile responsive */
+@media (max-width: 575.98px) {
+    .pagination .page-link {
+        min-width: 32px;
+        height: 32px;
+        padding: 4px 8px;
+        font-size: 12.5px;
+    }
+    
+    .pagination .page-link svg {
+        width: 14px !important;
+        height: 14px !important;
+        max-width: 14px !important;
+        max-height: 14px !important;
+        min-width: 14px !important;
+        min-height: 14px !important;
+    }
+    
+    /* Sembunyikan teks Previous/Next di mobile, tampilkan icon saja */
+    .pagination .page-item:first-child .page-link,
+    .pagination .page-item:last-child .page-link {
+        padding: 4px 8px;
+    }
+}

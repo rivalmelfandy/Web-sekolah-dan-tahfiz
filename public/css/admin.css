@@ -41,332 +41,31 @@ body {
 }
 
 /* ══════════════════════════════════════════════════════
-   SIDEBAR
+   SIDEBAR (Sudah didefinisikan di admin.blade.php)
 ══════════════════════════════════════════════════════ */
-.admin-sidebar {
-    width: 256px;
-    min-width: 256px;
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    background: linear-gradient(170deg, var(--em-800) 0%, var(--em-900) 100%);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    z-index: 1040;
-    transition: transform 0.3s ease;
-}
+/* Semua styling sidebar sudah ada di inline <style> admin.blade.php */
 
-.admin-sidebar::-webkit-scrollbar { display: none; }
-
-/* Brand */
-.sb-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 20px 18px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    flex-shrink: 0;
-}
-
-.sb-brand-logo {
-    width: 42px;
-    height: 42px;
-    background: #fff;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    flex-shrink: 0;
-}
-
-.sb-brand-logo img {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-}
-
-.sb-brand-name {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--gold-hi);
-    line-height: 1.2;
-}
-
-.sb-brand-sub {
-    font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.78);
-    font-weight: 500;
-    margin-top: 2px;
-}
-
-/* User card */
-.sb-user {
-    margin: 14px 12px 8px;
-    padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.sb-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--em-700);
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 13px;
-    color: #fff;
-    flex-shrink: 0;
-}
-
-.sb-user-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.3;
-}
-
-.sb-user-badge {
-    font-size: 11px;
-    color: #6EE7B7;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-/* Nav label */
-.sb-label {
-    padding: 12px 20px 4px;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.5);
-    text-transform: uppercase;
-    font-weight: 700;
-}
-
-/* Nav links */
-.sb-link {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 10px 14px;
-    margin: 2px 10px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.82);
-    text-decoration: none;
-    transition: all 0.18s ease;
-    border: 1px solid transparent;
-    position: relative;
-}
-
-.sb-link i {
-    font-size: 16px;
-    width: 20px;
-    text-align: center;
-    flex-shrink: 0;
-}
-
-.sb-link:hover {
-    background: rgba(255, 255, 255, 0.10);
-    color: #fff;
-}
-
-.sb-link.active {
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-    font-weight: 600;
-    border-color: rgba(255, 255, 255, 0.22);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-}
-
-.sb-link.active::before {
-    content: '';
-    position: absolute;
-    left: -10px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 24px;
-    background: var(--gold-hi);
-    border-radius: 0 3px 3px 0;
-}
-
-.sb-link-danger { color: rgba(252, 165, 165, 0.90); }
-
-.sb-link-danger:hover {
-    background: rgba(239, 68, 68, 0.15);
-    color: #FCA5A5;
-}
-
-/* Sidebar footer */
-.sb-footer {
-    margin-top: auto;
-    padding: 14px 10px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.sb-logout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 42px;
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 10px;
-    color: #FCA5A5;
-    font-size: 13.5px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.2s;
-}
-
-.sb-logout:hover {
-    background: #DC2626;
-    border-color: #DC2626;
-    color: #fff;
-}
-
-/* Hamburger overlay (mobile) */
-.sb-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 1039;
-}
 
 /* ══════════════════════════════════════════════════════
-   CONTENT WRAPPER
+   CONTENT WRAPPER (Sudah didefinisikan di admin.blade.php)
 ══════════════════════════════════════════════════════ */
+/* Layout utama sudah didefinisikan di inline <style> admin.blade.php */
+
+/* Pastikan tidak ada overflow horizontal */
+#adminContent {
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
 .admin-main {
-    margin-left: 256px;
-    width: calc(100% - 256px);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    box-sizing: border-box;
+    max-width: 100%;
 }
-
-/* ══════════════════════════════════════════════════════
-   TOPBAR
-══════════════════════════════════════════════════════ */
-.topbar {
-    background: #fff;
-    border-bottom: 1px solid var(--slate-2);
-    padding: 0 24px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 1px 3px rgba(6, 78, 59, 0.05);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    flex-shrink: 0;
-}
-
-.topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.topbar-logo {
-    height: 28px;
-    width: auto;
-    object-fit: contain;
-}
-
-.topbar-sep {
-    color: var(--slate-2);
-    font-size: 18px;
-}
-
-.topbar-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13.5px;
-    color: var(--slate-5);
-}
-
-.topbar-breadcrumb .crumb-active {
-    color: var(--slate-9);
-    font-weight: 600;
-}
-
-.topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.topbar-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12.5px;
-    font-weight: 600;
-}
-
-.topbar-date {
-    background: var(--em-50);
-    color: var(--em-800);
-    border: 1px solid var(--em-100);
-}
-
-.topbar-role {
-    background: var(--em-800);
-    color: #fff;
-}
-
-/* Hamburger button */
-.btn-ham {
-    display: none;
-    background: none;
-    border: none;
-    padding: 6px;
-    cursor: pointer;
-    color: var(--slate-7);
-    font-size: 22px;
-    border-radius: 8px;
-}
-
-.btn-ham:hover { background: var(--slate-1); }
 
 /* ══════════════════════════════════════════════════════
    MAIN CONTENT AREA
 ══════════════════════════════════════════════════════ */
-.content-area {
-    padding: 28px;
-    flex: 1;
-}
+/* Area konten sudah didefinisikan dengan class .admin-main di admin.blade.php */
 
 /* Page heading */
 .page-heading { margin-bottom: 24px; }
@@ -492,6 +191,14 @@ body {
 /* ══════════════════════════════════════════════════════
    TABLES
 ══════════════════════════════════════════════════════ */
+
+/* Wrapper responsif untuk tabel */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .tbl { width: 100%; border-collapse: collapse; }
 
 .tbl thead th {
@@ -515,6 +222,26 @@ body {
 
 .tbl tbody tr:last-child td { border-bottom: none; }
 .tbl tbody tr:hover { background: var(--em-50); }
+
+/* Kolom AKSI - pastikan tidak terpotong */
+.tbl .col-aksi,
+.tbl th:last-child,
+.tbl td:last-child {
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Badge dan tombol di dalam tabel */
+.tbl .badge-pill {
+    white-space: nowrap;
+}
+
+/* Tombol aksi dalam tabel */
+.tbl .btn-group {
+    display: inline-flex;
+    gap: 4px;
+    white-space: nowrap;
+}
 
 /* ══════════════════════════════════════════════════════
    BADGES
@@ -795,22 +522,12 @@ body {
    RESPONSIVITAS MOBILE & TABLET
 ══════════════════════════════════════════════════════ */
 @media (max-width: 991.98px) {
-    .admin-sidebar {
-        transform: translateX(-100%);
-        z-index: 1050;
-    }
-    .admin-sidebar.open { transform: translateX(0); }
-    .sb-overlay.open    { display: block; }
-    .admin-main         { margin-left: 0; width: 100%; }
-    .btn-ham            { display: flex; }
-    .topbar             { padding: 0 16px; }
-    .content-area       { padding: 16px; }
-    .profil-wrap        { grid-template-columns: 1fr; }
+    /* Responsivitas sudah diatur di admin.blade.php inline style */
+    .profil-wrap { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 575.98px) {
-    .topbar-date { display: none; }
-    .kpi-num     { font-size: 26px; }
+    .kpi-num { font-size: 26px; }
 }
 
 /* ══════════════════════════════════════════════════════

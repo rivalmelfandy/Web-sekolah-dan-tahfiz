@@ -169,9 +169,9 @@
                     </div>
                     <div>
                         <div class="fw-bold fs-4 lh-1" style="color:#065F46;">
-                            {{ $statTotal['rata_nilai'] }}<span class="fs-6 fw-normal text-muted">% Rata Nilai</span>
+                            {{ $statTotal['rata_nilai'] }}<span class="fs-6 fw-normal text-muted">%</span>
                         </div>
-                        <div class="text-muted small mt-1">Rata-Rata Nilai Hafalan</div>
+                        <div class="text-muted small mt-1">Rata-Rata Nilai</div>
                     </div>
                 </div>
             </div>

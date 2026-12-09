@@ -316,9 +316,16 @@
                         if (isset($kata[1]))
                             $inisial .= strtoupper(substr($kata[1], 0, 1));
                         $hasTgt = isset($targetAktifMap[$s->id]);
+                        $targetData = $hasTgt ? $targetAktifMap[$s->id] : null;
                     @endphp
                     <button type="button" class="hafalan-siswa-card" data-id="{{ $s->id }}" data-nama="{{ $s->nama_lengkap }}"
-                        data-nis="{{ $s->nip_nis }}" data-inisial="{{ $inisial }}">
+                        data-nis="{{ $s->nip_nis }}" data-inisial="{{ $inisial }}"
+                        @if($hasTgt && $targetData)
+                        data-target-aktif="1"
+                        data-surah-awal="{{ $targetData->surah_awal }}"
+                        data-surah-akhir="{{ $targetData->surah_akhir }}"
+                        @endif
+                    >
                         <span class="hafalan-avatar" aria-hidden="true">{{ $inisial }}</span>
                         <span class="hafalan-siswa-meta">
                             <span class="hafalan-siswa-nama">{{ $s->nama_lengkap }}</span>
@@ -925,6 +932,187 @@
                     .replace(/[^a-z0-9]/g, '');
             }
 
+            // ── Daftar lengkap 114 surah Al-Qur'an (untuk rentang target) ────────
+            const MASTER_SURAH = [
+                { no: 1, nama: 'Al-Fatihah', arab: 'الفاتحة', ayat: 7, key: 'al-fatihah' },
+                { no: 2, nama: 'Al-Baqarah', arab: 'البقرة', ayat: 286, key: 'al-baqarah' },
+                { no: 3, nama: "Ali 'Imran", arab: 'آل عمران', ayat: 200, key: 'ali-imran' },
+                { no: 4, nama: 'An-Nisa', arab: 'النساء', ayat: 176, key: 'an-nisa' },
+                { no: 5, nama: "Al-Ma'idah", arab: 'المائدة', ayat: 120, key: 'al-maidah' },
+                { no: 6, nama: "Al-An'am", arab: 'الأنعام', ayat: 165, key: 'al-anam' },
+                { no: 7, nama: "Al-A'raf", arab: 'الأعراف', ayat: 206, key: 'al-araf' },
+                { no: 8, nama: 'Al-Anfal', arab: 'الأنفال', ayat: 75, key: 'al-anfal' },
+                { no: 9, nama: 'At-Taubah', arab: 'التوبة', ayat: 129, key: 'at-taubah' },
+                { no: 10, nama: 'Yunus', arab: 'يونس', ayat: 109, key: 'yunus' },
+                { no: 11, nama: 'Hud', arab: 'هود', ayat: 123, key: 'hud' },
+                { no: 12, nama: 'Yusuf', arab: 'يوسف', ayat: 111, key: 'yusuf' },
+                { no: 13, nama: "Ar-Ra'd", arab: 'الرعد', ayat: 43, key: 'ar-rad' },
+                { no: 14, nama: 'Ibrahim', arab: 'إبراهيم', ayat: 52, key: 'ibrahim' },
+                { no: 15, nama: 'Al-Hijr', arab: 'الحجر', ayat: 99, key: 'al-hijr' },
+                { no: 16, nama: 'An-Nahl', arab: 'النحل', ayat: 128, key: 'an-nahl' },
+                { no: 17, nama: "Al-Isra'", arab: 'الإسراء', ayat: 111, key: 'al-isra' },
+                { no: 18, nama: 'Al-Kahf', arab: 'الكهف', ayat: 110, key: 'al-kahf' },
+                { no: 19, nama: 'Maryam', arab: 'مريم', ayat: 98, key: 'maryam' },
+                { no: 20, nama: 'Thaha', arab: 'طه', ayat: 135, key: 'thaha' },
+                { no: 21, nama: "Al-Anbiya'", arab: 'الأنبياء', ayat: 112, key: 'al-anbiya' },
+                { no: 22, nama: 'Al-Hajj', arab: 'الحج', ayat: 78, key: 'al-hajj' },
+                { no: 23, nama: "Al-Mu'minun", arab: 'المؤمنون', ayat: 118, key: 'al-muminun' },
+                { no: 24, nama: 'An-Nur', arab: 'النور', ayat: 64, key: 'an-nur' },
+                { no: 25, nama: 'Al-Furqan', arab: 'الفرقان', ayat: 77, key: 'al-furqan' },
+                { no: 26, nama: "Asy-Syu'ara'", arab: 'الشعراء', ayat: 227, key: 'asy-syuara' },
+                { no: 27, nama: 'An-Naml', arab: 'النمل', ayat: 93, key: 'an-naml' },
+                { no: 28, nama: 'Al-Qasas', arab: 'القصص', ayat: 88, key: 'al-qasas' },
+                { no: 29, nama: "Al-'Ankabut", arab: 'العنكبوت', ayat: 69, key: 'al-ankabut' },
+                { no: 30, nama: 'Ar-Rum', arab: 'الروم', ayat: 60, key: 'ar-rum' },
+                { no: 31, nama: 'Luqman', arab: 'لقمان', ayat: 34, key: 'luqman' },
+                { no: 32, nama: 'As-Sajdah', arab: 'السجدة', ayat: 30, key: 'as-sajdah' },
+                { no: 33, nama: 'Al-Ahzab', arab: 'الأحزاب', ayat: 73, key: 'al-ahzab' },
+                { no: 34, nama: "Saba'", arab: 'سبأ', ayat: 54, key: 'saba' },
+                { no: 35, nama: 'Fatir', arab: 'فاطر', ayat: 45, key: 'fatir' },
+                { no: 36, nama: 'Yasin', arab: 'يس', ayat: 83, key: 'yasin' },
+                { no: 37, nama: 'As-Saffat', arab: 'الصافات', ayat: 182, key: 'as-saffat' },
+                { no: 38, nama: 'Sad', arab: 'ص', ayat: 88, key: 'sad' },
+                { no: 39, nama: 'Az-Zumar', arab: 'الزمر', ayat: 75, key: 'az-zumar' },
+                { no: 40, nama: 'Ghafir', arab: 'غافر', ayat: 85, key: 'ghafir' },
+                { no: 41, nama: 'Fussilat', arab: 'فصلت', ayat: 54, key: 'fussilat' },
+                { no: 42, nama: 'Asy-Syura', arab: 'الشورى', ayat: 53, key: 'asy-syura' },
+                { no: 43, nama: 'Az-Zukhruf', arab: 'الزخرف', ayat: 89, key: 'az-zukhruf' },
+                { no: 44, nama: 'Ad-Dukhan', arab: 'الدخان', ayat: 59, key: 'ad-dukhan' },
+                { no: 45, nama: 'Al-Jatsiyah', arab: 'الجاثية', ayat: 37, key: 'al-jatsiyah' },
+                { no: 46, nama: 'Al-Ahqaf', arab: 'الأحقاف', ayat: 35, key: 'al-ahqaf' },
+                { no: 47, nama: 'Muhammad', arab: 'محمد', ayat: 38, key: 'muhammad' },
+                { no: 48, nama: 'Al-Fath', arab: 'الفتح', ayat: 29, key: 'al-fath' },
+                { no: 49, nama: 'Al-Hujurat', arab: 'الحجرات', ayat: 18, key: 'al-hujurat' },
+                { no: 50, nama: 'Qaf', arab: 'ق', ayat: 45, key: 'qaf' },
+                { no: 51, nama: 'Az-Zariyat', arab: 'الذاريات', ayat: 60, key: 'az-zariyat' },
+                { no: 52, nama: 'At-Tur', arab: 'الطور', ayat: 49, key: 'at-tur' },
+                { no: 53, nama: 'An-Najm', arab: 'النجم', ayat: 62, key: 'an-najm' },
+                { no: 54, nama: 'Al-Qamar', arab: 'القمر', ayat: 55, key: 'al-qamar' },
+                { no: 55, nama: 'Ar-Rahman', arab: 'الرحمن', ayat: 78, key: 'ar-rahman' },
+                { no: 56, nama: "Al-Waqi'ah", arab: 'الواقعة', ayat: 96, key: 'al-waqiah' },
+                { no: 57, nama: 'Al-Hadid', arab: 'الحديد', ayat: 29, key: 'al-hadid' },
+                { no: 58, nama: 'Al-Mujadilah', arab: 'المجادلة', ayat: 22, key: 'al-mujadilah' },
+                { no: 59, nama: 'Al-Hasyr', arab: 'الحشر', ayat: 24, key: 'al-hasyr' },
+                { no: 60, nama: 'Al-Mumtahanah', arab: 'الممتحنة', ayat: 13, key: 'al-mumtahanah' },
+                { no: 61, nama: 'As-Saff', arab: 'الصف', ayat: 14, key: 'as-saff' },
+                { no: 62, nama: "Al-Jumu'ah", arab: 'الجمعة', ayat: 11, key: 'al-jumuah' },
+                { no: 63, nama: 'Al-Munafiqun', arab: 'المنافقون', ayat: 11, key: 'al-munafiqun' },
+                { no: 64, nama: 'At-Taghabun', arab: 'التغابن', ayat: 18, key: 'at-taghabun' },
+                { no: 65, nama: 'At-Talaq', arab: 'الطلاق', ayat: 12, key: 'at-talaq' },
+                { no: 66, nama: 'At-Tahrim', arab: 'التحريم', ayat: 12, key: 'at-tahrim' },
+                { no: 67, nama: 'Al-Mulk', arab: 'الملك', ayat: 30, key: 'al-mulk' },
+                { no: 68, nama: 'Al-Qalam', arab: 'القلم', ayat: 52, key: 'al-qalam' },
+                { no: 69, nama: 'Al-Haqqah', arab: 'الحاقة', ayat: 52, key: 'al-haqqah' },
+                { no: 70, nama: "Al-Ma'arij", arab: 'المعارج', ayat: 44, key: 'al-maarij' },
+                { no: 71, nama: 'Nuh', arab: 'نوح', ayat: 28, key: 'nuh' },
+                { no: 72, nama: 'Al-Jinn', arab: 'الجن', ayat: 28, key: 'al-jinn' },
+                { no: 73, nama: 'Al-Muzzammil', arab: 'المزمل', ayat: 20, key: 'al-muzzammil' },
+                { no: 74, nama: 'Al-Muddatstsir', arab: 'المدثر', ayat: 56, key: 'al-muddatstsir' },
+                { no: 75, nama: 'Al-Qiyamah', arab: 'القيامة', ayat: 40, key: 'al-qiyamah' },
+                { no: 76, nama: 'Al-Insan', arab: 'الإنسان', ayat: 31, key: 'al-insan' },
+                { no: 77, nama: 'Al-Mursalat', arab: 'المرسلات', ayat: 50, key: 'al-mursalat' },
+                { no: 78, nama: "An-Naba'", arab: 'النبأ', ayat: 40, key: 'an-naba' },
+                { no: 79, nama: "An-Nazi'at", arab: 'النازعات', ayat: 46, key: 'an-naziat' },
+                { no: 80, nama: "'Abasa", arab: 'عبس', ayat: 42, key: 'abasa' },
+                { no: 81, nama: 'At-Takwir', arab: 'التكوير', ayat: 29, key: 'at-takwir' },
+                { no: 82, nama: 'Al-Infitar', arab: 'الانفطار', ayat: 19, key: 'al-infitar' },
+                { no: 83, nama: 'Al-Muthaffifin', arab: 'المطففين', ayat: 36, key: 'al-muthaffifin' },
+                { no: 84, nama: 'Al-Insyiqaq', arab: 'الانشقاق', ayat: 25, key: 'al-insyiqaq' },
+                { no: 85, nama: 'Al-Buruj', arab: 'البروج', ayat: 22, key: 'al-buruj' },
+                { no: 86, nama: 'At-Tariq', arab: 'الطارق', ayat: 17, key: 'at-tariq' },
+                { no: 87, nama: "Al-A'la", arab: 'الأعلى', ayat: 19, key: 'al-ala' },
+                { no: 88, nama: 'Al-Ghasyiyah', arab: 'الغاشية', ayat: 26, key: 'al-ghasyiyah' },
+                { no: 89, nama: 'Al-Fajr', arab: 'الفجر', ayat: 30, key: 'al-fajr' },
+                { no: 90, nama: 'Al-Balad', arab: 'البلد', ayat: 20, key: 'al-balad' },
+                { no: 91, nama: 'Asy-Syams', arab: 'الشمس', ayat: 15, key: 'asy-syams' },
+                { no: 92, nama: 'Al-Lail', arab: 'الليل', ayat: 21, key: 'al-lail' },
+                { no: 93, nama: 'Adh-Dhuha', arab: 'الضحى', ayat: 11, key: 'adh-dhuha' },
+                { no: 94, nama: 'Al-Insyirah', arab: 'الشرح', ayat: 8, key: 'al-insyirah' },
+                { no: 95, nama: 'At-Tin', arab: 'التين', ayat: 8, key: 'at-tin' },
+                { no: 96, nama: "Al-'Alaq", arab: 'العلق', ayat: 19, key: 'al-alaq' },
+                { no: 97, nama: 'Al-Qadr', arab: 'القدر', ayat: 5, key: 'al-qadr' },
+                { no: 98, nama: 'Al-Bayyinah', arab: 'البينة', ayat: 8, key: 'al-bayyinah' },
+                { no: 99, nama: 'Az-Zalzalah', arab: 'الزلزلة', ayat: 8, key: 'az-zalzalah' },
+                { no: 100, nama: "Al-'Adiyat", arab: 'العاديات', ayat: 11, key: 'al-adiyat' },
+                { no: 101, nama: "Al-Qari'ah", arab: 'القارعة', ayat: 11, key: 'al-qariah' },
+                { no: 102, nama: 'At-Takatsur', arab: 'التكاثر', ayat: 8, key: 'at-takatsur' },
+                { no: 103, nama: "Al-'Asr", arab: 'العصر', ayat: 3, key: 'al-asr' },
+                { no: 104, nama: 'Al-Humazah', arab: 'الهمزة', ayat: 9, key: 'al-humazah' },
+                { no: 105, nama: 'Al-Fil', arab: 'الفيل', ayat: 5, key: 'al-fil' },
+                { no: 106, nama: 'Quraisy', arab: 'قريش', ayat: 4, key: 'quraisy' },
+                { no: 107, nama: "Al-Ma'un", arab: 'الماعون', ayat: 7, key: 'al-maun' },
+                { no: 108, nama: 'Al-Kautsar', arab: 'الكوثر', ayat: 3, key: 'al-kautsar' },
+                { no: 109, nama: 'Al-Kafirun', arab: 'الكافرون', ayat: 6, key: 'al-kafirun' },
+                { no: 110, nama: 'An-Nasr', arab: 'النصر', ayat: 3, key: 'an-nasr' },
+                { no: 111, nama: 'Al-Lahab', arab: 'المسد', ayat: 5, key: 'al-lahab' },
+                { no: 112, nama: 'Al-Ikhlas', arab: 'الإخلاص', ayat: 4, key: 'al-ikhlas' },
+                { no: 113, nama: 'Al-Falaq', arab: 'الفلق', ayat: 5, key: 'al-falaq' },
+                { no: 114, nama: 'An-Nas', arab: 'الناس', ayat: 6, key: 'an-nas' }
+            ];
+
+            // ── Fungsi untuk membuat rentang surah dari target aktif ────────────
+            function buatRentangSurahTarget(surahAwal, surahAkhir) {
+                // Normalisasi nama surah untuk pencocokan
+                const normAwal = normNama(surahAwal);
+                const normAkhir = normNama(surahAkhir);
+
+                // Cari indeks awal dan akhir
+                const idxAwal = MASTER_SURAH.findIndex(s => normNama(s.nama) === normAwal);
+                const idxAkhir = MASTER_SURAH.findIndex(s => normNama(s.nama) === normAkhir);
+
+                if (idxAwal === -1 || idxAkhir === -1) {
+                    console.warn('Surah tidak ditemukan:', surahAwal, surahAkhir);
+                    return [];
+                }
+
+                // Ambil slice dari master surah
+                return MASTER_SURAH.slice(idxAwal, idxAkhir + 1);
+            }
+
+            // ── Perbarui dropdown dengan opsi Target Aktif ──────────────────────
+            function updateDropdownTargetAktif(siswa) {
+                const dropdown = document.getElementById('selectJuzHafalan');
+                if (!dropdown) return;
+
+                // Hapus opsi target_aktif lama jika ada
+                const oldTargetOption = dropdown.querySelector('option[value="target_aktif"]');
+                if (oldTargetOption) oldTargetOption.remove();
+
+                if (!siswa || !siswa.targetAktif) {
+                    // Tidak ada target → default ke Juz 30
+                    dropdown.value = '30';
+                    return;
+                }
+
+                // Buat rentang surah dari target
+                const rentangSurah = buatRentangSurahTarget(
+                    siswa.targetAktif.surahAwal,
+                    siswa.targetAktif.surahAkhir
+                );
+
+                if (rentangSurah.length === 0) {
+                    dropdown.value = '30';
+                    return;
+                }
+
+                // Simpan ke QURAN_JUZ
+                QURAN_JUZ['target_aktif'] = rentangSurah;
+
+                // Buat label untuk opsi
+                const jumlahSurah = rentangSurah.length;
+                const labelOpsi = `Target Aktif (${jumlahSurah} Surah: ${rentangSurah[0].nama} – ${rentangSurah[rentangSurah.length - 1].nama})`;
+
+                // Tambahkan opsi baru di posisi paling atas
+                const newOption = document.createElement('option');
+                newOption.value = 'target_aktif';
+                newOption.textContent = labelOpsi;
+                newOption.selected = true;
+                dropdown.insertBefore(newOption, dropdown.firstChild);
+
+                // Set value dropdown
+                dropdown.value = 'target_aktif';
+            }
+
             // ── Render Tabel Surah dengan Status Real dari Database ─────────────
             function renderSurahPerJuz(juzKey) {
                 const tbody = document.getElementById('tbodySurahHafalan');
@@ -1450,12 +1638,24 @@
                     inisial: card.getAttribute('data-inisial') || 'S'
                 };
 
+                // Ambil data target aktif jika ada
+                const hasTarget = card.getAttribute('data-target-aktif') === '1';
+                if (hasTarget) {
+                    siswaAktif.targetAktif = {
+                        surahAwal: card.getAttribute('data-surah-awal'),
+                        surahAkhir: card.getAttribute('data-surah-akhir')
+                    };
+                }
+
                 document.querySelectorAll('.hafalan-siswa-card').forEach(el => el.classList.remove('aktif'));
                 card.classList.add('aktif');
 
                 document.getElementById('hafalanEmpty').style.display = 'none';
                 document.getElementById('hafalanSurahArea').style.display = 'block';
                 document.getElementById('displayNamaSantriHafalan').textContent = siswaAktif.nama;
+
+                // Update dropdown dengan target aktif (jika ada)
+                updateDropdownTargetAktif(siswaAktif);
 
                 const juzDipilih = document.getElementById('selectJuzHafalan')?.value || '30';
                 renderSurahPerJuz(juzDipilih);

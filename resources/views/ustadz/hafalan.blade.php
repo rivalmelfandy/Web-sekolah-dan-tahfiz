@@ -366,8 +366,7 @@
                                 <option value="3">Juz 3 (2 Surah)</option>
                                 <option value="4">Juz 4 (2 Surah)</option>
                                 <option value="5">Juz 5 (1 Surah)</option>
-                                <option value="30">Juz 30 (37 Surah)</option>
-                                <option value="30_dhuha" selected>Juz 30 — Target Aktif (22 Surah)</option>
+                                <option value="30" selected>Juz 30 (37 Surah)</option>
                             </select>
                         </div>
                     </div>
@@ -799,30 +798,6 @@
 
             // ── Database Kamus Surah per Juz ────────────────────────────────────
             const QURAN_JUZ = {
-                '30_dhuha': [
-                    { no: 93, nama: 'Adh-Dhuha', arab: 'الضحى', ayat: 11, key: 'adh-dhuha' },
-                    { no: 94, nama: 'Al-Insyirah', arab: 'الشرح', ayat: 8, key: 'al-insyirah' },
-                    { no: 95, nama: 'At-Tin', arab: 'التين', ayat: 8, key: 'at-tin' },
-                    { no: 96, nama: "Al-'Alaq", arab: 'العلق', ayat: 19, key: 'al-alaq' },
-                    { no: 97, nama: 'Al-Qadr', arab: 'القدر', ayat: 5, key: 'al-qadr' },
-                    { no: 98, nama: 'Al-Bayyinah', arab: 'البينة', ayat: 8, key: 'al-bayyinah' },
-                    { no: 99, nama: 'Az-Zalzalah', arab: 'الزلزلة', ayat: 8, key: 'az-zalzalah' },
-                    { no: 100, nama: "Al-'Adiyat", arab: 'العاديات', ayat: 11, key: 'al-adiyat' },
-                    { no: 101, nama: "Al-Qari'ah", arab: 'القارعة', ayat: 11, key: 'al-qariah' },
-                    { no: 102, nama: 'At-Takatsur', arab: 'التكاثر', ayat: 8, key: 'at-takatsur' },
-                    { no: 103, nama: "Al-'Asr", arab: 'العصر', ayat: 3, key: 'al-asr' },
-                    { no: 104, nama: 'Al-Humazah', arab: 'الهمزة', ayat: 9, key: 'al-humazah' },
-                    { no: 105, nama: 'Al-Fil', arab: 'الفيل', ayat: 5, key: 'al-fil' },
-                    { no: 106, nama: 'Quraisy', arab: 'قريش', ayat: 4, key: 'quraisy' },
-                    { no: 107, nama: "Al-Ma'un", arab: 'الماعون', ayat: 7, key: 'al-maun' },
-                    { no: 108, nama: 'Al-Kautsar', arab: 'الكوثر', ayat: 3, key: 'al-kautsar' },
-                    { no: 109, nama: 'Al-Kafirun', arab: 'الكافرون', ayat: 6, key: 'al-kafirun' },
-                    { no: 110, nama: 'An-Nasr', arab: 'النصر', ayat: 3, key: 'an-nasr' },
-                    { no: 111, nama: 'Al-Lahab', arab: 'المسد', ayat: 5, key: 'al-lahab' },
-                    { no: 112, nama: 'Al-Ikhlas', arab: 'الإخلاص', ayat: 4, key: 'al-ikhlas' },
-                    { no: 113, nama: 'Al-Falaq', arab: 'الفلق', ayat: 5, key: 'al-falaq' },
-                    { no: 114, nama: 'An-Nas', arab: 'الناس', ayat: 6, key: 'an-nas' }
-                ],
                 '30': [
                     { no: 78, nama: "An-Naba'", arab: 'النبأ', ayat: 40, key: 'an-naba' },
                     { no: 79, nama: "An-Nazi'at", arab: 'النازعات', ayat: 46, key: 'an-naziat' },
@@ -955,7 +930,7 @@
                 const tbody = document.getElementById('tbodySurahHafalan');
                 if (!tbody) return;
 
-                const surahArray = QURAN_JUZ[juzKey] || QURAN_JUZ['30_dhuha'];
+                const surahArray = QURAN_JUZ[juzKey] || QURAN_JUZ['30'];
 
                 // Ambil setoran siswa aktif dari DB
                 const setoranList = siswaAktif ? (SETORAN_PER_SISWA[siswaAktif.id] || []) : [];
@@ -1482,7 +1457,7 @@
                 document.getElementById('hafalanSurahArea').style.display = 'block';
                 document.getElementById('displayNamaSantriHafalan').textContent = siswaAktif.nama;
 
-                const juzDipilih = document.getElementById('selectJuzHafalan')?.value || '30_dhuha';
+                const juzDipilih = document.getElementById('selectJuzHafalan')?.value || '30';
                 renderSurahPerJuz(juzDipilih);
                 renderRiwayatSetoran(siswaAktif.id);
             });

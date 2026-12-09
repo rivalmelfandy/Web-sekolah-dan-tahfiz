@@ -29,8 +29,9 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->session()->forget('url.intended');
 
-            return redirect()->intended($this->redirectFor(Auth::user()));
+            return redirect()->route($this->redirectRouteFor(Auth::user()));
         }
 
         return back()
@@ -52,14 +53,14 @@ class AuthController extends Controller
     }
 
     /**
-     * Tentukan rute tujuan setelah login berdasarkan peran pengguna.
+     * Tentukan nama rute tujuan setelah login berdasarkan peran pengguna.
      */
-    private function redirectFor(User $user): string
+    private function redirectRouteFor(User $user): string
     {
         return match ($user->role) {
-            UserRole::Admin => route('admin.dashboard'),
-            UserRole::Ustadz => route('ustadz.dashboard'),
-            UserRole::Siswa => route('siswa.dashboard'),
+            UserRole::Admin => 'admin.dashboard',
+            UserRole::Ustadz => 'ustadz.dashboard',
+            UserRole::Siswa => 'siswa.dashboard',
         };
     }
 }

@@ -89,6 +89,14 @@
                     <p class="text-muted small mb-4" style="text-align:center;">Masuk menggunakan NIP/NIS dan password
                         Anda.</p>
 
+                    {{-- Pesan peringatan (mis. token CSRF kadaluarsa / sesi berakhir) --}}
+                    @if (session('warning'))
+                        <div class="alert alert-warning d-flex align-items-center gap-2 py-2" role="alert">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span class="small">{{ session('warning') }}</span>
+                        </div>
+                    @endif
+
                     {{-- Pesan error global --}}
                     @if ($errors->any())
                         <div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert">

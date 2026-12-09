@@ -317,11 +317,6 @@
                             $inisial .= strtoupper(substr($kata[1], 0, 1));
                         $hasTgt = isset($targetAktifMap[$s->id]);
                         $targetData = $hasTgt ? $targetAktifMap[$s->id] : null;
-                        
-                        // Debug: tampilkan info target di console browser
-                        if ($hasTgt && $targetData) {
-                            \Log::info("Target untuk {$s->nama_lengkap}: {$targetData->surah_awal} → {$targetData->surah_akhir}");
-                        }
                     @endphp
                     <button type="button" class="hafalan-siswa-card" data-id="{{ $s->id }}" data-nama="{{ $s->nama_lengkap }}"
                         data-nis="{{ $s->nip_nis }}" data-inisial="{{ $inisial }}"
@@ -1057,67 +1052,50 @@
                 { no: 114, nama: 'An-Nas', arab: 'الناس', ayat: 6, key: 'an-nas' }
             ];
 
+            // ── Ekstrak nama surah murni (hapus awalan "Juz X – " dan akhiran "(Ayat ...)") ──
+            function ekstrakNamaSurah(teks) {
+                return String(teks || '')
+                    .replace(/^Juz\s+.*?\s*[–—-]\s*/i, '')
+                    .replace(/\s*\(Ayat\s+[^)]*\)\s*$/i, '')
+                    .trim();
+            }
+
             // ── Fungsi untuk membuat rentang surah dari target aktif ────────────
             function buatRentangSurahTarget(surahAwal, surahAkhir) {
-                console.log('DEBUG - buatRentangSurahTarget called:', surahAwal, '→', surahAkhir);
-                
-                // Normalisasi nama surah untuk pencocokan
-                const normAwal = normNama(surahAwal);
-                const normAkhir = normNama(surahAkhir);
-                
-                console.log('DEBUG - Normalized:', normAwal, '→', normAkhir);
+                const namaAwalMurni = ekstrakNamaSurah(surahAwal);
+                const namaAkhirMurni = ekstrakNamaSurah(surahAkhir);
 
-                // Cari indeks awal dan akhir
+                const normAwal = normNama(namaAwalMurni);
+                const normAkhir = normNama(namaAkhirMurni);
+
                 const idxAwal = MASTER_SURAH.findIndex(s => normNama(s.nama) === normAwal);
                 const idxAkhir = MASTER_SURAH.findIndex(s => normNama(s.nama) === normAkhir);
 
-                console.log('DEBUG - Index found:', idxAwal, '→', idxAkhir);
-
                 if (idxAwal === -1 || idxAkhir === -1) {
-                    console.warn('DEBUG - Surah tidak ditemukan:', surahAwal, surahAkhir);
-                    console.warn('DEBUG - Trying to find partial matches...');
-                    
-                    // Coba cari dengan partial match
-                    const partialAwal = MASTER_SURAH.find(s => s.nama.toLowerCase().includes(surahAwal.toLowerCase()));
-                    const partialAkhir = MASTER_SURAH.find(s => s.nama.toLowerCase().includes(surahAkhir.toLowerCase()));
-                    
-                    if (partialAwal) console.log('DEBUG - Partial match awal:', partialAwal.nama);
-                    if (partialAkhir) console.log('DEBUG - Partial match akhir:', partialAkhir.nama);
-                    
                     return [];
                 }
 
-                // Ambil slice dari master surah
-                const result = MASTER_SURAH.slice(idxAwal, idxAkhir + 1);
-                console.log('DEBUG - Hasil slice:', result.length, 'surah');
-                return result;
+                return MASTER_SURAH.slice(idxAwal, idxAkhir + 1);
             }
 
             // ── Perbarui dropdown dengan opsi Target Aktif ──────────────────────
             function updateDropdownTargetAktif(siswa) {
                 const dropdown = document.getElementById('selectJuzHafalan');
                 if (!dropdown) {
-                    console.warn('DEBUG - Dropdown tidak ditemukan');
                     return;
                 }
-
-                console.log('DEBUG - updateDropdownTargetAktif called with:', siswa); // Debug log
 
                 // Hapus opsi target_aktif lama jika ada
                 const oldTargetOption = dropdown.querySelector('option[value="target_aktif"]');
                 if (oldTargetOption) {
-                    console.log('DEBUG - Menghapus opsi target lama');
                     oldTargetOption.remove();
                 }
 
                 if (!siswa || !siswa.targetAktif) {
-                    console.log('DEBUG - Tidak ada target, default ke Juz 30');
                     // Tidak ada target → default ke Juz 30
                     dropdown.value = '30';
                     return;
                 }
-
-                console.log('DEBUG - Membuat rentang surah dari:', siswa.targetAktif);
 
                 // Buat rentang surah dari target
                 const rentangSurah = buatRentangSurahTarget(
@@ -1125,10 +1103,7 @@
                     siswa.targetAktif.surahAkhir
                 );
 
-                console.log('DEBUG - Rentang surah:', rentangSurah.length, 'surah');
-
                 if (rentangSurah.length === 0) {
-                    console.warn('DEBUG - Rentang surah kosong, fallback ke Juz 30');
                     dropdown.value = '30';
                     return;
                 }
@@ -1136,11 +1111,11 @@
                 // Simpan ke QURAN_JUZ
                 QURAN_JUZ['target_aktif'] = rentangSurah;
 
-                // Buat label untuk opsi
+                // Buat label ringkas dengan nama surah murni
                 const jumlahSurah = rentangSurah.length;
-                const labelOpsi = `Target Aktif (${jumlahSurah} Surah: ${rentangSurah[0].nama} – ${rentangSurah[rentangSurah.length - 1].nama})`;
-
-                console.log('DEBUG - Label opsi:', labelOpsi);
+                const namaAwalMurni = ekstrakNamaSurah(siswa.targetAktif.surahAwal) || rentangSurah[0].nama;
+                const namaAkhirMurni = ekstrakNamaSurah(siswa.targetAktif.surahAkhir) || rentangSurah[rentangSurah.length - 1].nama;
+                const labelOpsi = `Target Aktif (${jumlahSurah} Surah: ${namaAwalMurni} – ${namaAkhirMurni})`;
 
                 // Tambahkan opsi baru di posisi paling atas
                 const newOption = document.createElement('option');
@@ -1151,8 +1126,6 @@
 
                 // Set value dropdown
                 dropdown.value = 'target_aktif';
-                
-                console.log('DEBUG - Opsi target aktif berhasil ditambahkan');
             }
 
             // ── Render Tabel Surah dengan Status Real dari Database ─────────────
@@ -1682,26 +1655,17 @@
 
                 // Ambil data target aktif jika ada
                 const hasTarget = card.getAttribute('data-has-target') === '1';
-                console.log('DEBUG - Has Target:', hasTarget); // Debug log
-                console.log('DEBUG - Card element:', card); // Debug element
-                
+
                 if (hasTarget) {
                     const surahAwal = card.getAttribute('data-surah-awal');
                     const surahAkhir = card.getAttribute('data-surah-akhir');
-                    console.log('DEBUG - Surah Awal:', surahAwal); // Debug log
-                    console.log('DEBUG - Surah Akhir:', surahAkhir); // Debug log
-                    
+
                     if (surahAwal && surahAkhir && surahAwal !== '' && surahAkhir !== '') {
                         siswaAktif.targetAktif = {
                             surahAwal: surahAwal.trim(),
                             surahAkhir: surahAkhir.trim()
                         };
-                        console.log('DEBUG - Target aktif di-set:', siswaAktif.targetAktif);
-                    } else {
-                        console.warn('DEBUG - Surah awal/akhir kosong!');
                     }
-                } else {
-                    console.log('DEBUG - Siswa tidak memiliki target aktif');
                 }
 
                 document.querySelectorAll('.hafalan-siswa-card').forEach(el => el.classList.remove('aktif'));
@@ -1712,11 +1676,9 @@
                 document.getElementById('displayNamaSantriHafalan').textContent = siswaAktif.nama;
 
                 // Update dropdown dengan target aktif (jika ada)
-                console.log('DEBUG - Memanggil updateDropdownTargetAktif...');
                 updateDropdownTargetAktif(siswaAktif);
 
                 const juzDipilih = document.getElementById('selectJuzHafalan')?.value || '30';
-                console.log('DEBUG - Juz dipilih:', juzDipilih);
                 renderSurahPerJuz(juzDipilih);
                 renderRiwayatSetoran(siswaAktif.id);
             });

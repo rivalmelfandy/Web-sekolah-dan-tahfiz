@@ -47,6 +47,80 @@ class QuranHelper
     }
 
     /**
+     * Normalisasi nama surah untuk pencocokan bebas tanda petik, spasi, dan huruf besar/kecil.
+     */
+    public static function normalizeSurahName(string $name): string
+    {
+        return preg_replace('/[^a-z0-9]/', '', mb_strtolower($name)) ?? '';
+    }
+
+    /**
+     * Dapatkan peta daftar surah untuk Juz yang tersedia di sistem (Juz 1, 2, 3, 4, 5, dan 30).
+     *
+     * @return array<string, list<array{
+     *     juz: string,
+     *     no: int,
+     *     nama: string,
+     *     arab: string,
+     *     ayat_mulai: int,
+     *     ayat_selesai: int,
+     *     total_ayat_surah: int,
+     *     target_ayat_label: string
+     * }>>
+     */
+    public static function getJuzSurahMap(): array
+    {
+        $byNomor = [];
+        foreach (self::getSurahList() as $surah) {
+            $byNomor[$surah['nomor']] = $surah;
+        }
+
+        $makeItem = static function (string $juz, int $nomor, ?int $mulai = null, ?int $selesai = null) use ($byNomor): array {
+            $surah = $byNomor[$nomor] ?? ['nomor' => $nomor, 'nama' => '', 'arab' => '', 'ayat' => 0];
+            $ayatMulai = $mulai ?? 1;
+            $ayatSelesai = $selesai ?? (int) $surah['ayat'];
+
+            return [
+                'juz' => $juz,
+                'no' => (int) $surah['nomor'],
+                'nama' => (string) $surah['nama'],
+                'arab' => (string) $surah['arab'],
+                'ayat_mulai' => $ayatMulai,
+                'ayat_selesai' => $ayatSelesai,
+                'total_ayat_surah' => (int) $surah['ayat'],
+                'target_ayat_label' => "Ayat {$ayatMulai}–{$ayatSelesai}",
+            ];
+        };
+
+        $juz30 = [];
+        foreach (self::getJuz30Surahs() as $surah) {
+            $juz30[] = $makeItem('30', (int) $surah['nomor']);
+        }
+
+        return [
+            '1' => [
+                $makeItem('1', 1, 1, 7),
+                $makeItem('1', 2, 1, 141),
+            ],
+            '2' => [
+                $makeItem('2', 2, 142, 252),
+            ],
+            '3' => [
+                $makeItem('3', 2, 253, 286),
+                $makeItem('3', 3, 1, 92),
+            ],
+            '4' => [
+                $makeItem('4', 3, 93, 200),
+                $makeItem('4', 4, 1, 23),
+            ],
+            '5' => [
+                $makeItem('5', 4, 24, 147),
+            ],
+            '30' => $juz30,
+        ];
+    }
+
+    /**
      * Dapatkan kurikulum target opsi per Juz.
      *
      * @return array<string, list<string>>

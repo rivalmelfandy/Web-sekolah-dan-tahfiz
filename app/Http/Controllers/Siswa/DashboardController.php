@@ -6,6 +6,7 @@ use App\Enums\NilaiIndeks;
 use App\Http\Controllers\Controller;
 use App\Models\Murajaah;
 use App\Models\SetoranHafalan;
+use App\Support\QuranHelper;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,31 +63,76 @@ class DashboardController extends Controller
             );
         }
 
-        // ── 5 Setoran terbaru ───────────────────────────────────────────
-        $setoranTerbaruRaw = SetoranHafalan::where('siswa_id', $user->id)
+        // ── Seluruh setoran siswa (untuk Hafalan Terakhir & Tracking Surah per Juz) ──
+        $semuaSetoran = SetoranHafalan::with('ustadz:id,nama_lengkap')
+            ->where('siswa_id', $user->id)
             ->orderByDesc('tanggal_setor')
             ->orderByDesc('id')
-            ->limit(5)
             ->get(['id', 'surah', 'ayat_awal', 'ayat_akhir', 'nilai_hafalan', 'tanggal_setor', 'ustadz_id']);
 
-        $ustadzIds = $setoranTerbaruRaw->pluck('ustadz_id')->filter()->unique()->values();
-        $ustadzMap = DB::table('users')
-            ->whereIn('id', $ustadzIds)
-            ->pluck('nama_lengkap', 'id');
+        $namaHalaqah = $user->halaqah?->nama_halaqah ?? null;
 
-        $setoranTerbaru = $setoranTerbaruRaw->map(fn ($s) => (object) [
-            'id'           => $s->id,
-            'surah'        => $s->surah,
-            'ayat_awal'    => $s->ayat_awal,
-            'ayat_akhir'   => $s->ayat_akhir,
-            'nilai'        => $s->nilai_hafalan,
-            'indeks'       => NilaiIndeks::dariNilai($s->nilai_hafalan),
-            'tanggal_setor' => $s->tanggal_setor,
-            'nama_ustadz'  => $ustadzMap[$s->ustadz_id] ?? '–',
-        ]);
+        $firstSetoran = $semuaSetoran->first();
+        $setoranTerakhir = $firstSetoran ? (object) [
+            'id'            => $firstSetoran->id,
+            'surah'         => $firstSetoran->surah,
+            'ayat_awal'     => $firstSetoran->ayat_awal,
+            'ayat_akhir'    => $firstSetoran->ayat_akhir,
+            'nilai'         => $firstSetoran->nilai_hafalan,
+            'indeks'        => NilaiIndeks::dariNilai($firstSetoran->nilai_hafalan),
+            'tanggal_setor' => $firstSetoran->tanggal_setor,
+            'nama_ustadz'   => $firstSetoran->ustadz?->nama_lengkap ?? '–',
+        ] : null;
 
-        $namaHalaqah     = $user->halaqah?->nama_halaqah ?? null;
-        $setoranTerakhir = $setoranTerbaru->first();
+        // ── Tracking Surah per Juz (1, 2, 3, 4, 5, 30) ──────────────────
+        $setoranBySurah = $semuaSetoran->groupBy(
+            fn (SetoranHafalan $s): string => QuranHelper::normalizeSurahName($s->surah)
+        );
+
+        $surahTrackingPerJuz = [];
+        foreach (QuranHelper::getJuzSurahMap() as $juzKey => $surahList) {
+            $items = [];
+            foreach ($surahList as $item) {
+                $normName = QuranHelper::normalizeSurahName($item['nama']);
+                $kandidat = $setoranBySurah->get($normName, collect());
+
+                $matching = $kandidat->filter(
+                    fn (SetoranHafalan $s): bool => $s->ayat_akhir >= $item['ayat_mulai']
+                        && $s->ayat_awal <= $item['ayat_selesai']
+                );
+
+                if ($matching->isEmpty()) {
+                    $status = 'belum';
+                    $keteranganAyat = '';
+                    $ustadzPengesah = '-';
+                } else {
+                    $minAyat = max($item['ayat_mulai'], (int) $matching->min('ayat_awal'));
+                    $maxAyat = min($item['ayat_selesai'], (int) $matching->max('ayat_akhir'));
+                    $isSelesai = $maxAyat >= $item['ayat_selesai'];
+
+                    $status = $isSelesai ? 'selesai' : 'berjalan';
+                    $keteranganAyat = $isSelesai
+                        ? "Disetor: Ayat {$minAyat}–{$maxAyat}"
+                        : "Disetor: Ayat {$minAyat}–{$maxAyat} (Target {$item['target_ayat_label']})";
+
+                    $latestSetoran = $matching->first();
+                    $ustadzPengesah = $latestSetoran?->ustadz?->nama_lengkap ?? '-';
+                }
+
+                $items[] = [
+                    'juz' => $item['juz'],
+                    'no' => $item['no'],
+                    'nama' => $item['nama'],
+                    'arab' => $item['arab'],
+                    'target_ayat_label' => $item['target_ayat_label'],
+                    'status' => $status,
+                    'keterangan_ayat' => $keteranganAyat,
+                    'ustadz' => $ustadzPengesah,
+                ];
+            }
+
+            $surahTrackingPerJuz[$juzKey] = $items;
+        }
 
         return view('siswa.dashboard', compact(
             'user',
@@ -96,9 +142,9 @@ class DashboardController extends Controller
             'targetAktifRaw',
             'namaUstadzTarget',
             'hariSisaTarget',
-            'setoranTerbaru',
             'setoranTerakhir',
             'namaHalaqah',
+            'surahTrackingPerJuz',
         ));
     }
 }

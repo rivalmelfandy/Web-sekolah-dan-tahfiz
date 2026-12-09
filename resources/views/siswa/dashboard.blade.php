@@ -312,143 +312,296 @@
         </div>
     </div>
 
-    {{-- ── TABEL SETORAN TERBARU + PANEL HALAQAH ───────────────────────── --}}
-    <div class="row g-3">
+    {{-- ── DAFTAR SURAH LENGKAP & FILTER JUZ ────────────────────────────── --}}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
 
-        {{-- Kiri: Tabel setoran terbaru --}}
-        <div class="col-12 col-xl-8">
-            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
-                <div class="card-body p-0 d-flex flex-column">
-                    <div class="p-4 pb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom">
-                        <div>
-                            <h2 class="fw-bold mb-0 h5 text-dark">
-                                <i class="bi bi-journal-bookmark-fill me-2" style="color:#0f172a;"></i>Setoran Hafalan Terbaru
-                            </h2>
-                            <p class="text-muted small mb-0 mt-1">5 catatan setoran hafalan terakhir Anda.</p>
-                        </div>
-                        @if($totalSetoran > 5)
-                            <a href="{{ route('siswa.riwayat') }}" class="btn btn-sm fw-semibold rounded-pill px-3"
-                                style="background:#E8F5F4; color:#117A74; border:none; font-size:.78rem;">
-                                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        @elseif($totalSetoran > 0)
-                            <span class="badge rounded-pill fw-semibold px-3 py-2"
-                                style="background:#E8F5F4; color:#117A74; font-size:.75rem;">
-                                {{ $totalSetoran }} Setoran
-                            </span>
-                        @endif
+            {{-- Header & Bar Kontrol Atas --}}
+            <div class="p-4 border-bottom" style="background: #FFFFFF;">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                    <div>
+                        <h2 class="fw-bold mb-0 h5 text-dark">
+                            <i class="bi bi-book-half me-2" style="color:#117A74;"></i>Daftar Surah &amp; Progres Hafalan
+                        </h2>
+                        <p class="text-muted small mb-0 mt-1">
+                            Pantau status setoran hafalan Anda per surah dan per Juz secara real-time.
+                        </p>
                     </div>
 
-                    @if($setoranTerbaru->isEmpty())
-                        <div class="text-center py-5 px-4 text-muted my-auto">
-                            <i class="bi bi-journal-x display-5 d-block mb-2 opacity-25"></i>
-                            <p class="fw-semibold text-dark small mb-1">Belum ada data setoran hafalan</p>
-                            <p class="mb-0 small">Catatan setoran Anda akan tampil di sini setelah diinput oleh Ustadz pembimbing.</p>
-                        </div>
-                    @else
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0 tbl-siswa">
-                                <thead>
-                                    <tr>
-                                        <th class="px-4 py-3">Tanggal</th>
-                                        <th class="px-3 py-3">Surah &amp; Ayat</th>
-                                        <th class="px-3 py-3 text-center">Nilai Hafalan</th>
-                                        <th class="px-4 py-3">Ustadz</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($setoranTerbaru as $setoran)
-                                        @php
-                                            $indBg = match($setoran->indeks->value) {
-                                                'A', 'AB' => ['bg' => '#D1FAE5', 'color' => '#065F46'],
-                                                'B', 'BC' => ['bg' => '#DBEAFE', 'color' => '#1D4ED8'],
-                                                'C'       => ['bg' => '#FEF9C3', 'color' => '#92400E'],
-                                                default   => ['bg' => '#FEE2E2', 'color' => '#991B1B'],
-                                            };
-                                        @endphp
-                                        <tr>
-                                            <td class="px-4 py-3 small text-muted text-nowrap">
-                                                {{ $setoran->tanggal_setor->translatedFormat('d M Y') }}
-                                            </td>
-                                            <td class="px-3 py-3">
-                                                <div class="fw-semibold small text-dark">{{ $setoran->surah }}</div>
-                                                <div class="text-muted" style="font-size:.75rem;">
-                                                    Ayat {{ $setoran->ayat_awal }}–{{ $setoran->ayat_akhir }}
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-3 text-center">
-                                                <span class="badge fw-semibold px-2 py-1 rounded-pill"
-                                                    style="background:{{ $indBg['bg'] }}; color:{{ $indBg['color'] }}; font-size:.7rem;">
-                                                    {{ $setoran->indeks->value }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-3 small text-muted">
-                                                {{ $setoran->nama_ustadz }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        @if($totalSetoran > 5)
-                            <div class="p-3 text-center border-top">
-                                <a href="{{ route('siswa.riwayat') }}" class="text-decoration-none small fw-semibold"
-                                    style="color:#117A74;">
-                                    <i class="bi bi-arrow-right me-1"></i>Lihat semua {{ $totalSetoran }} setoran
-                                </a>
-                            </div>
-                        @endif
-                    @endif
+                    {{-- Dropdown Filter Juz --}}
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="filterJuzSurah" class="small text-muted fw-semibold mb-0 text-nowrap">
+                            <i class="bi bi-funnel me-1"></i>Pilih Juz:
+                        </label>
+                        <select id="filterJuzSurah" class="form-select form-select-sm fw-semibold rounded-3"
+                            style="min-width: 175px; border-color: #CBD5E1; color: #0F172A; cursor: pointer;">
+                            <option value="all">Semua Juz (45 Entri)</option>
+                            <option value="1">Juz 1 (2 Surah)</option>
+                            <option value="2">Juz 2 (1 Surah)</option>
+                            <option value="3">Juz 3 (2 Surah)</option>
+                            <option value="4">Juz 4 (2 Surah)</option>
+                            <option value="5">Juz 5 (1 Surah)</option>
+                            <option value="30" selected>Juz 30 (37 Surah)</option>
+                        </select>
+                    </div>
+                </div>
+
+                {{-- Filter Status (Tab Pill dengan badge angka) + Pencarian --}}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2" id="statusFilterTabs" role="tablist">
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold surah-tab-btn active"
+                            data-status="all">
+                            Semua Surah
+                            <span class="badge rounded-pill ms-1 surah-tab-badge" id="badgeCountAll">0</span>
+                        </button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold surah-tab-btn"
+                            data-status="selesai">
+                            Selesai
+                            <span class="badge rounded-pill ms-1 surah-tab-badge" id="badgeCountSelesai">0</span>
+                        </button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold surah-tab-btn"
+                            data-status="berjalan">
+                            Sedang Berjalan
+                            <span class="badge rounded-pill ms-1 surah-tab-badge" id="badgeCountBerjalan">0</span>
+                        </button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold surah-tab-btn"
+                            data-status="belum">
+                            Belum Setoran
+                            <span class="badge rounded-pill ms-1 surah-tab-badge" id="badgeCountBelum">0</span>
+                        </button>
+                    </div>
+
+                    <div class="position-relative" style="min-width: 260px; flex: 1 1 260px; max-width: 360px;">
+                        <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted"
+                            style="left: 14px; font-size: .85rem;"></i>
+                        <input type="text" id="searchSurahInput"
+                            class="form-control form-control-sm rounded-pill ps-5 pe-3 py-2"
+                            placeholder="Cari surah berdasarkan nama surah..."
+                            style="border-color: #CBD5E1; background: #F8FAFC;">
+                    </div>
                 </div>
             </div>
-        </div>
 
-        {{-- Kanan: Info halaqah --}}
-        <div class="col-12 col-xl-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100"
-                style="background:linear-gradient(135deg,#FFFBEB,#FEF9C3); border-left:4px solid #F59E0B !important;">
-                <div class="card-body p-4">
-                    <span class="badge fw-bold px-3 py-1 rounded-pill mb-3 d-inline-block"
-                        style="background:#FEF9C3; color:#B45309; font-size:.7rem; letter-spacing:.05em;">
-                        <i class="bi bi-people-fill me-1"></i>INFORMASI HALAQAH
-                    </span>
-
-                    @if($namaHalaqah)
-                        <h3 class="fw-bold h6 mb-2 text-dark">{{ $namaHalaqah }}</h3>
-                        <p class="text-muted small mb-3" style="line-height:1.6;">
-                            Data perkembangan hafalan Anda diperbarui oleh Ustadz pembimbing
-                            setelah setiap sesi setoran dan murajaah.
-                        </p>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                                style="background:rgba(17,122,116,.07);">
-                                <span class="small text-muted">Ustadz Pembimbing</span>
-                                <span class="fw-bold small" style="color:#117A74;">
-                                    {{ $namaUstadzTarget ?? '–' }}
-                                </span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                                style="background:rgba(17,122,116,.07);">
-                                <span class="small text-muted">Total Setoran</span>
-                                <span class="fw-bold small" style="color:#117A74;">{{ $totalSetoran }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3"
-                                style="background:rgba(17,122,116,.07);">
-                                <span class="small text-muted">Total Murajaah</span>
-                                <span class="fw-bold small" style="color:#117A74;">{{ $totalMurajaah }}</span>
-                            </div>
-                        </div>
-                    @else
-                        <h3 class="fw-bold h6 mb-2 text-dark">Belum Tergabung Halaqah</h3>
-                        <p class="text-muted small mb-0" style="line-height:1.6;">
-                            Akun Anda belum ditempatkan pada kelompok halaqah. Silakan hubungi
-                            Admin atau Ustadz koordinator tahfiz.
-                        </p>
-                    @endif
-                </div>
+            {{-- Tabel Daftar Surah --}}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 tbl-siswa" id="tabelTrackingSurah">
+                    <thead style="background: #F8FAFC;">
+                        <tr>
+                            <th class="px-4 py-3 text-muted small fw-bold text-uppercase" style="width: 68px;">No</th>
+                            <th class="px-3 py-3 text-muted small fw-bold text-uppercase">Nama Surah</th>
+                            <th class="px-3 py-3 text-muted small fw-bold text-uppercase text-center" style="width: 190px;">Status</th>
+                            <th class="px-4 py-3 text-muted small fw-bold text-uppercase" style="width: 240px;">Ustadz yang Mengesahkan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyTrackingSurah">
+                        {{-- Diisi secara dinamis oleh JavaScript --}}
+                    </tbody>
+                </table>
             </div>
-        </div>
 
+            {{-- State Kosong saat pencarian/filter tidak menemukan hasil --}}
+            <div id="emptyTrackingSurah" class="text-center py-5 px-4 text-muted d-none">
+                <i class="bi bi-search display-6 d-block mb-2 opacity-25"></i>
+                <p class="fw-semibold text-dark small mb-1">Tidak ada surah yang sesuai</p>
+                <p class="mb-0 small">Coba ubah filter status, pilihan Juz, atau kata kunci pencarian Anda.</p>
+            </div>
+
+        </div>
     </div>
 
+@endsection
+
+@section('styles')
+<style>
+    .surah-tab-btn {
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+        font-size: .8rem;
+        transition: all .18s ease;
+    }
+    .surah-tab-btn:hover {
+        background: #E8F5F4;
+        color: #117A74;
+        border-color: #99F6E4;
+    }
+    .surah-tab-btn .surah-tab-badge {
+        background: #E2E8F0;
+        color: #334155;
+        font-size: .72rem;
+    }
+    .surah-tab-btn.active {
+        background: linear-gradient(135deg, #117A74 0%, #0D6B65 100%);
+        color: #FFFFFF;
+        border-color: #0D6B65;
+        box-shadow: 0 3px 10px rgba(17, 122, 116, .22);
+    }
+    .surah-tab-btn.active .surah-tab-badge {
+        background: rgba(255, 255, 255, .22);
+        color: #FFFFFF;
+    }
+    #tabelTrackingSurah tbody tr {
+        transition: background-color .15s ease;
+    }
+    #tabelTrackingSurah tbody tr:hover {
+        background-color: #F0FDF9;
+    }
+</style>
+@endsection
+
+@section('scripts')
+<script>
+(function () {
+    const SURAH_BY_JUZ = @json($surahTrackingPerJuz);
+    const JUZ_ORDER = ['1', '2', '3', '4', '5', '30'];
+
+    const selectJuz = document.getElementById('filterJuzSurah');
+    const searchInput = document.getElementById('searchSurahInput');
+    const tabButtons = document.querySelectorAll('#statusFilterTabs .surah-tab-btn');
+    const tbody = document.getElementById('tbodyTrackingSurah');
+    const emptyBox = document.getElementById('emptyTrackingSurah');
+
+    const badgeAll = document.getElementById('badgeCountAll');
+    const badgeSelesai = document.getElementById('badgeCountSelesai');
+    const badgeBerjalan = document.getElementById('badgeCountBerjalan');
+    const badgeBelum = document.getElementById('badgeCountBelum');
+
+    let activeStatus = 'all';
+
+    function escHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function normSearch(str) {
+        return String(str ?? '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g, '');
+    }
+
+    function getSurahListForJuz(juzVal) {
+        if (juzVal === 'all') {
+            return JUZ_ORDER.flatMap(k => SURAH_BY_JUZ[k] || []);
+        }
+        return SURAH_BY_JUZ[juzVal] || [];
+    }
+
+    function updateStatusBadges(items) {
+        let selesai = 0;
+        let berjalan = 0;
+        let belum = 0;
+
+        items.forEach(item => {
+            if (item.status === 'selesai') selesai++;
+            else if (item.status === 'berjalan') berjalan++;
+            else belum++;
+        });
+
+        if (badgeAll) badgeAll.textContent = items.length;
+        if (badgeSelesai) badgeSelesai.textContent = selesai;
+        if (badgeBerjalan) badgeBerjalan.textContent = berjalan;
+        if (badgeBelum) badgeBelum.textContent = belum;
+    }
+
+    function renderStatusBadge(status) {
+        if (status === 'selesai') {
+            return `<span class="badge rounded-pill fw-semibold px-3 py-2" style="background:#D1FAE5; color:#065F46; font-size:.75rem;">
+                        <i class="bi bi-check-circle-fill me-1"></i>Selesai
+                    </span>`;
+        }
+        if (status === 'berjalan') {
+            return `<span class="badge rounded-pill fw-semibold px-3 py-2" style="background:#FEF3C7; color:#B45309; font-size:.75rem;">
+                        <i class="bi bi-clock-history me-1"></i>Sedang Berjalan
+                    </span>`;
+        }
+        return `<span class="badge rounded-pill fw-semibold px-3 py-2" style="background:#F1F5F9; color:#64748B; font-size:.75rem;">
+                    <i class="bi bi-dash-circle me-1"></i>Belum Setoran
+                </span>`;
+    }
+
+    function renderTable() {
+        const juzVal = selectJuz ? selectJuz.value : '30';
+        const queryRaw = (searchInput ? searchInput.value : '').trim();
+        const queryLower = queryRaw.toLowerCase();
+        const queryNorm = normSearch(queryRaw);
+
+        const juzItems = getSurahListForJuz(juzVal);
+        updateStatusBadges(juzItems);
+
+        const filtered = juzItems.filter(item => {
+            if (activeStatus !== 'all' && item.status !== activeStatus) {
+                return false;
+            }
+            if (queryRaw !== '') {
+                const namaMatch = item.nama.toLowerCase().includes(queryLower)
+                    || normSearch(item.nama).includes(queryNorm);
+                const arabMatch = (item.arab || '').includes(queryRaw);
+                return namaMatch || arabMatch;
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '';
+            emptyBox.classList.remove('d-none');
+            return;
+        }
+
+        emptyBox.classList.add('d-none');
+
+        const showJuzBadge = juzVal === 'all';
+        tbody.innerHTML = filtered.map((item, idx) => {
+            const detailAyat = item.status === 'belum'
+                ? `<span class="text-muted" style="font-size:.76rem;">Target: ${escHtml(item.target_ayat_label)}</span>`
+                : `<span class="fw-medium" style="font-size:.76rem; color:${item.status === 'selesai' ? '#059669' : '#B45309'};">
+                       ${escHtml(item.keterangan_ayat)}
+                   </span>`;
+
+            const juzPill = showJuzBadge
+                ? `<span class="badge rounded-pill ms-2 fw-semibold" style="background:#E8F5F4; color:#117A74; font-size:.68rem;">Juz ${escHtml(item.juz)}</span>`
+                : '';
+
+            const ustadzCell = item.status === 'belum'
+                ? '<span class="text-muted">-</span>'
+                : `<span class="fw-medium text-dark">${escHtml(item.ustadz)}</span>`;
+
+            return `
+                <tr>
+                    <td class="px-4 py-3 text-muted small fw-semibold">${idx + 1}.</td>
+                    <td class="px-3 py-3">
+                        <div class="d-flex align-items-center flex-wrap gap-1">
+                            <span class="fw-bold text-dark">${escHtml(item.nama)} - ${escHtml(item.arab)}</span>
+                            ${juzPill}
+                        </div>
+                        <div class="mt-1">${detailAyat}</div>
+                    </td>
+                    <td class="px-3 py-3 text-center">${renderStatusBadge(item.status)}</td>
+                    <td class="px-4 py-3 small">${ustadzCell}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    if (selectJuz) {
+        selectJuz.addEventListener('change', renderTable);
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', renderTable);
+    }
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            tabButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            activeStatus = this.getAttribute('data-status') || 'all';
+            renderTable();
+        });
+    });
+
+    renderTable();
+})();
+</script>
 @endsection

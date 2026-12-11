@@ -53,14 +53,14 @@
         }
 
         .link-lupa {
-            color: #117A74 !important;
+            color: #2563EB !important;
             font-weight: 500;
             transition: color 0.15s ease, opacity 0.15s ease;
         }
 
         .link-lupa:hover,
         .link-lupa:focus-visible {
-            color: #0A463B !important;
+            color: #1D4ED8 !important;
             text-decoration: underline !important;
         }
 
@@ -117,8 +117,8 @@
             height: 3.5rem;
             margin: 0 auto 1rem;
             border-radius: 9999px;
-            background-color: #E6F4F1;
-            color: #0A463B;
+            background-color: #EFF6FF;
+            color: #2563EB;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -140,8 +140,8 @@
         }
 
         .info-modal-steps {
-            background-color: #F0FDF9;
-            border: 1px solid #CCFBF1;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
             border-radius: 0.75rem;
             padding: 0.85rem 1rem;
             text-align: left;
@@ -167,7 +167,7 @@
             height: 1.35rem;
             flex-shrink: 0;
             border-radius: 9999px;
-            background-color: #0A463B;
+            background-color: #2563EB;
             color: #FFFFFF;
             font-size: 0.72rem;
             font-weight: 700;
@@ -184,8 +184,8 @@
             gap: 0.45rem;
             padding: 0.65rem 1.25rem;
             border-radius: 0.75rem;
-            background-color: #117A74;
-            border: 1px solid #117A74;
+            background-color: #2563EB;
+            border: 1px solid #2563EB;
             color: #FFFFFF;
             font-size: 0.9rem;
             font-weight: 700;
@@ -194,15 +194,15 @@
         }
 
         .info-modal-btn-primary:hover {
-            background-color: #0D6B65;
-            border-color: #0D6B65;
-            box-shadow: 0 4px 14px rgba(17, 122, 116, 0.35);
+            background-color: #1D4ED8;
+            border-color: #1D4ED8;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
         }
 
         .info-modal-btn-primary:active {
             transform: scale(0.96);
-            background-color: #0A463B;
-            border-color: #0A463B;
+            background-color: #1E40AF;
+            border-color: #1E40AF;
         }
     </style>
 

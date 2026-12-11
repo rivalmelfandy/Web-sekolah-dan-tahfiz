@@ -245,6 +245,105 @@
                 padding: 10px !important;
             }
         }
+
+        /* ── Custom Delete Confirmation Modal ───────────────────────────── */
+        .delete-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2050;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+        .delete-modal-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .delete-modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: #FFFFFF;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 1.75rem 1.5rem 1.5rem;
+            text-align: center;
+            transform: scale(0.92);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+        }
+        .delete-modal-overlay.is-open .delete-modal-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .delete-modal-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            margin: 0 auto 1rem;
+            border-radius: 9999px;
+            background-color: #FEE2E2;
+            color: #DC2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .delete-modal-title {
+            color: #0F172A;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem;
+        }
+        .delete-modal-text {
+            color: #334155;
+            font-size: 0.9375rem;
+            line-height: 1.55;
+            margin-bottom: 1.5rem;
+        }
+        .delete-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .delete-modal-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.625rem 1rem;
+            border-radius: 0.625rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+        }
+        .delete-modal-btn:active {
+            transform: scale(0.95);
+        }
+        .delete-modal-btn-cancel {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            color: #1E293B;
+        }
+        .delete-modal-btn-cancel:hover {
+            background-color: #F8FAFC;
+            border-color: #CBD5E1;
+        }
+        .delete-modal-btn-confirm {
+            background-color: #DC2626;
+            border: 1px solid #DC2626;
+            color: #FFFFFF;
+        }
+        .delete-modal-btn-confirm:hover {
+            background-color: #B91C1C;
+            border-color: #B91C1C;
+        }
     </style>
 @endsection
 
@@ -549,12 +648,46 @@
     </div>
 
     {{-- ═══════════════════════════════════════════════════════════════════
-    FORM TERSEMBUNYI: HAPUS SETORAN HAFALAN
+    CUSTOM DELETE CONFIRMATION MODAL: HAPUS SETORAN HAFALAN
     ════════════════════════════════════════════════════════════════════ --}}
-    <form id="formHapusSetoran" method="POST" action="" style="display:none;">
-        @csrf
-        @method('DELETE')
-    </form>
+    <div id="deleteSetoranModal"
+         class="delete-modal-overlay"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="deleteSetoranTitle"
+         aria-describedby="deleteSetoranDesc"
+         aria-hidden="true">
+        <div class="delete-modal-card">
+            <div class="delete-modal-icon" aria-hidden="true">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+
+            <h3 id="deleteSetoranTitle" class="delete-modal-title">
+                Hapus Riwayat Setoran?
+            </h3>
+
+            <p id="deleteSetoranDesc" class="delete-modal-text">
+                Anda yakin menghapus setoran <strong id="deleteSetoranInfo" class="text-dark"></strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+
+            <form id="deleteSetoranForm" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="delete-modal-actions">
+                    <button type="button"
+                            id="deleteSetoranCancelBtn"
+                            class="delete-modal-btn delete-modal-btn-cancel">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="delete-modal-btn delete-modal-btn-confirm">
+                        <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                        <span>Ya</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     {{-- ═══════════════════════════════════════════════════════════════════
     MODAL POP-UP: DETAIL SETORAN HAFALAN
@@ -1263,10 +1396,13 @@
                                                     <i class="bi bi-pencil-fill"></i>
                                                 </button>
                                                 <button type="button"
-                                                        class="btn btn-sm rounded-pill px-2 py-1"
+                                                        class="btn btn-sm rounded-pill px-2 py-1 js-delete-setoran-btn"
                                                         style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-size:11px;"
                                                         title="Hapus setoran"
-                                                        onclick="konfirmasiHapusSetoran(${s.id}, '${escHtml(s.surah).replace(/'/g,"\\'")}', ${s.ayat_awal}, ${s.ayat_akhir})">
+                                                        aria-label="Hapus setoran"
+                                                        data-delete-url="${'{{ route("ustadz.hafalan.destroy", ":id") }}'.replace(':id', s.id)}"
+                                                        data-surah="${escHtml(s.surah)}"
+                                                        data-ayat-range="${s.ayat_awal}–${s.ayat_akhir}">
                                                     <i class="bi bi-trash3-fill"></i>
                                                 </button>
                                                 </div>
@@ -1321,18 +1457,73 @@
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSetoran')).show();
             };
 
-            // ── Konfirmasi & Kirim Hapus Setoran ─────────────────────────────────
-            window.konfirmasiHapusSetoran = function (id, surah, ayatAwal, ayatAkhir) {
-                const konfirmasi = confirm(
-                    'Hapus setoran Surah ' + surah + ' (Ayat ' + ayatAwal + '–' + ayatAkhir + ')?\n\nTindakan ini tidak dapat dibatalkan.'
-                );
-                if (!konfirmasi) return;
+            // ── Custom Delete Confirmation Modal (Hapus Setoran) ─────────────────
+            (function () {
+                const modal = document.getElementById('deleteSetoranModal');
+                const form = document.getElementById('deleteSetoranForm');
+                const infoEl = document.getElementById('deleteSetoranInfo');
+                const cancelBtn = document.getElementById('deleteSetoranCancelBtn');
+                let lastTrigger = null;
 
-                const urlDelete = '{{ route("ustadz.hafalan.destroy", ":id") }}'.replace(':id', id);
-                const form = document.getElementById('formHapusSetoran');
-                form.action = urlDelete;
-                form.submit();
-            };
+                if (!modal || !form || !infoEl || !cancelBtn) {
+                    return;
+                }
+
+                function openDeleteModal(trigger) {
+                    const deleteUrl = trigger.getAttribute('data-delete-url');
+                    const surah = trigger.getAttribute('data-surah') || '';
+                    const ayatRange = trigger.getAttribute('data-ayat-range') || '';
+
+                    if (!deleteUrl) {
+                        return;
+                    }
+
+                    lastTrigger = trigger;
+                    form.setAttribute('action', deleteUrl);
+                    infoEl.textContent = ayatRange ? `${surah} (Ayat ${ayatRange})` : surah;
+
+                    modal.classList.add('is-open');
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                    cancelBtn.focus();
+                }
+
+                function closeDeleteModal() {
+                    if (!modal.classList.contains('is-open')) {
+                        return;
+                    }
+
+                    modal.classList.remove('is-open');
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+
+                    if (lastTrigger) {
+                        lastTrigger.focus();
+                        lastTrigger = null;
+                    }
+                }
+
+                document.addEventListener('click', function (event) {
+                    const button = event.target.closest('.js-delete-setoran-btn');
+                    if (button) {
+                        openDeleteModal(button);
+                    }
+                });
+
+                cancelBtn.addEventListener('click', closeDeleteModal);
+
+                modal.addEventListener('click', function (event) {
+                    if (event.target === modal) {
+                        closeDeleteModal();
+                    }
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                        closeDeleteModal();
+                    }
+                });
+            })();
 
             // ── Buka Lembar Setoran Eksklusif ────────────────────────────────────
             // maxSetoranAkhir: ayat_akhir tertinggi yang sudah disetor (0 jika belum pernah)

@@ -2,6 +2,109 @@
 
 @section('breadcrumb', 'Murajaah')
 
+@section('styles')
+<style>
+/* ── Custom Delete Confirmation Modal ───────────────────────────── */
+.delete-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.delete-modal-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+.delete-modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: #FFFFFF;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    padding: 1.75rem 1.5rem 1.5rem;
+    text-align: center;
+    transform: scale(0.92);
+    opacity: 0;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+.delete-modal-overlay.is-open .delete-modal-card {
+    transform: scale(1);
+    opacity: 1;
+}
+.delete-modal-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto 1rem;
+    border-radius: 9999px;
+    background-color: #FEE2E2;
+    color: #DC2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+.delete-modal-title {
+    color: #0F172A;
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+}
+.delete-modal-text {
+    color: #334155;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+}
+.delete-modal-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+.delete-modal-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+.delete-modal-btn:active {
+    transform: scale(0.95);
+}
+.delete-modal-btn-cancel {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #1E293B;
+}
+.delete-modal-btn-cancel:hover {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+}
+.delete-modal-btn-confirm {
+    background-color: #DC2626;
+    border: 1px solid #DC2626;
+    color: #FFFFFF;
+}
+.delete-modal-btn-confirm:hover {
+    background-color: #B91C1C;
+    border-color: #B91C1C;
+}
+</style>
+@endsection
+
 @section('content')
 
 {{-- ── Notifikasi Alert ──────────────────────────────────────────────── --}}
@@ -272,11 +375,45 @@
     </div>
 </div>
 
-{{-- ══ FORM TERSEMBUNYI HAPUS MURAJAAH ═══════════════════════════════════════ --}}
-<form id="formHapusMurajaah" method="POST" style="display:none;">
-    @csrf
-    @method('DELETE')
-</form>
+{{-- ══ CUSTOM DELETE CONFIRMATION MODAL: HAPUS EVALUASI MURAJAAH ═══════════ --}}
+<div id="deleteMurajaahModal"
+     class="delete-modal-overlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="deleteMurajaahTitle"
+     aria-describedby="deleteMurajaahDesc"
+     aria-hidden="true">
+    <div class="delete-modal-card">
+        <div class="delete-modal-icon" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+
+        <h3 id="deleteMurajaahTitle" class="delete-modal-title">
+            Hapus Evaluasi Murajaah?
+        </h3>
+
+        <p id="deleteMurajaahDesc" class="delete-modal-text">
+            Anda yakin menghapus catatan evaluasi murajaah untuk <strong id="deleteMurajaahInfo" class="text-dark"></strong>? Tindakan ini tidak dapat dibatalkan.
+        </p>
+
+        <form id="deleteMurajaahForm" method="POST" action="">
+            @csrf
+            @method('DELETE')
+            <div class="delete-modal-actions">
+                <button type="button"
+                        id="deleteMurajaahCancelBtn"
+                        class="delete-modal-btn delete-modal-btn-cancel">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="delete-modal-btn delete-modal-btn-confirm">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                    <span>Ya</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 {{-- ══ MODAL: DETAIL EVALUASI MURAJAAH ══════════════════════════════════════ --}}
 <div class="modal fade" id="modalDetailMurajaah" tabindex="-1" aria-labelledby="modalDetailMurajaahLabel" aria-hidden="true">
@@ -678,6 +815,13 @@ function renderTabelMurajaah(siswaId) {
         const escapedCatatan      = (m.catatan || '').replace(/'/g, "\\'").replace(/\n/g, '\\n');
         const escapedSurah        = surahNama.replace(/'/g, "\\'");
 
+        const escAttr = (val) => String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        const deleteUrl = '{{ route("ustadz.murajaah.destroy", ":id") }}'.replace(':id', m.id);
+
         return `<tr>
             <td style="color:#94A3B8; font-size:13px;">${i + 1}.</td>
             <td style="color:#64748B; font-size:13px;">${fmtTgl(m.tanggal_murajaah)}</td>
@@ -700,10 +844,12 @@ function renderTabelMurajaah(siswaId) {
                         <i class="bi bi-pencil-fill"></i>
                     </button>
                     <button type="button"
-                            class="btn btn-sm rounded-pill px-2 py-1"
+                            class="btn btn-sm rounded-pill px-2 py-1 js-delete-murajaah-btn"
                             style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-size:11px;"
                             title="Hapus Evaluasi" aria-label="Hapus Evaluasi"
-                            onclick="hapusMurajaah(${m.id}, '${escapedSurah}')">
+                            data-delete-url="${deleteUrl}"
+                            data-surah="${escAttr(surahNama)}"
+                            data-ayat-range="${escAttr(ayatDisplay)}">
                         <i class="bi bi-trash-fill"></i>
                     </button>
                 </div>
@@ -751,16 +897,75 @@ function openDetailMurajaah(nama, nis, tanggal, surah, ayat, nilai, catatan) {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetailMurajaah')).show();
 }
 
-// ── Hapus Murajaah ───────────────────────────────────────────────────────────
-function hapusMurajaah(murajaahId, surah) {
-    if (!confirm(`Hapus catatan evaluasi murajaah untuk Surah ${surah}? Tindakan ini tidak dapat dibatalkan.`)) {
+// ── Custom Delete Confirmation Modal (Hapus Murajaah) ────────────────────────
+(function () {
+    const modal = document.getElementById('deleteMurajaahModal');
+    const form = document.getElementById('deleteMurajaahForm');
+    const infoEl = document.getElementById('deleteMurajaahInfo');
+    const cancelBtn = document.getElementById('deleteMurajaahCancelBtn');
+    let lastTrigger = null;
+
+    if (!modal || !form || !infoEl || !cancelBtn) {
         return;
     }
-    const baseUrl = '{{ url("ustadz/murajaah") }}';
-    const form    = document.getElementById('formHapusMurajaah');
-    form.action   = `${baseUrl}/${murajaahId}`;
-    form.submit();
-}
+
+    function openDeleteModal(trigger) {
+        const deleteUrl = trigger.getAttribute('data-delete-url');
+        const surah = trigger.getAttribute('data-surah') || '';
+        const ayatRange = trigger.getAttribute('data-ayat-range') || '';
+
+        if (!deleteUrl) {
+            return;
+        }
+
+        lastTrigger = trigger;
+        form.setAttribute('action', deleteUrl);
+        infoEl.textContent = (ayatRange && ayatRange !== '–')
+            ? `${surah} (Ayat ${ayatRange})`
+            : surah;
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        cancelBtn.focus();
+    }
+
+    function closeDeleteModal() {
+        if (!modal.classList.contains('is-open')) {
+            return;
+        }
+
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+        if (lastTrigger) {
+            lastTrigger.focus();
+            lastTrigger = null;
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('.js-delete-murajaah-btn');
+        if (button) {
+            openDeleteModal(button);
+        }
+    });
+
+    cancelBtn.addEventListener('click', closeDeleteModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeDeleteModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeDeleteModal();
+        }
+    });
+})();
 
 // ── Buka modal dari baris setoran (Jalur A) ───────────────────────────────────
 function openModalEvaluasiSetoran(setoranId, surah, ayatRange) {

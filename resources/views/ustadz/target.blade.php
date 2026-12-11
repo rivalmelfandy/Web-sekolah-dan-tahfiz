@@ -71,6 +71,105 @@
     background: #FFFFFF;
     padding: 4px 8px;
 }
+
+/* ── Custom Delete Confirmation Modal ───────────────────────────── */
+.delete-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.delete-modal-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+.delete-modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: #FFFFFF;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    padding: 1.75rem 1.5rem 1.5rem;
+    text-align: center;
+    transform: scale(0.92);
+    opacity: 0;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+.delete-modal-overlay.is-open .delete-modal-card {
+    transform: scale(1);
+    opacity: 1;
+}
+.delete-modal-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto 1rem;
+    border-radius: 9999px;
+    background-color: #FEE2E2;
+    color: #DC2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+.delete-modal-title {
+    color: #0F172A;
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+}
+.delete-modal-text {
+    color: #334155;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+}
+.delete-modal-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+.delete-modal-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+.delete-modal-btn:active {
+    transform: scale(0.95);
+}
+.delete-modal-btn-cancel {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #1E293B;
+}
+.delete-modal-btn-cancel:hover {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+}
+.delete-modal-btn-confirm {
+    background-color: #DC2626;
+    border: 1px solid #DC2626;
+    color: #FFFFFF;
+}
+.delete-modal-btn-confirm:hover {
+    background-color: #B91C1C;
+    border-color: #B91C1C;
+}
 </style>
 @endsection
 
@@ -561,9 +660,11 @@
                                             <i class="bi bi-pencil-fill me-1"></i>Edit
                                         </button>
                                         <button type="button"
-                                                class="btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold"
+                                                class="btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold js-delete-target-btn"
                                                 style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; font-size: 11.5px;"
-                                                onclick="event.stopPropagation(); hapusTarget({{ $tgtData->id }})">
+                                                data-delete-url="{{ route('ustadz.target.destroy', $tgtData->id) }}"
+                                                data-siswa-name="{{ $st->nama_lengkap }}"
+                                                data-target-sasaran="{{ $tampilAwal }} → {{ $tampilAkhir }}">
                                             <i class="bi bi-trash-fill me-1"></i>Hapus
                                         </button>
                                     @endif
@@ -583,11 +684,45 @@
     </div>
 </div>
 
-{{-- ══ FORM TERSEMBUNYI HAPUS TARGET ═════════════════════════════════════ --}}
-<form id="formHapusTarget" method="POST" style="display: none;">
-    @csrf
-    @method('DELETE')
-</form>
+{{-- ══ CUSTOM DELETE CONFIRMATION MODAL: HAPUS TARGET HAFALAN ════════════ --}}
+<div id="deleteTargetModal"
+     class="delete-modal-overlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="deleteTargetTitle"
+     aria-describedby="deleteTargetDesc"
+     aria-hidden="true">
+    <div class="delete-modal-card">
+        <div class="delete-modal-icon" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+
+        <h3 id="deleteTargetTitle" class="delete-modal-title">
+            Hapus Target Hafalan?
+        </h3>
+
+        <p id="deleteTargetDesc" class="delete-modal-text">
+            Anda yakin menghapus target hafalan <strong id="deleteTargetSasaran" class="text-dark"></strong> milik siswa <strong id="deleteTargetSiswa" class="text-dark"></strong>? Tindakan ini tidak dapat dibatalkan.
+        </p>
+
+        <form id="deleteTargetForm" method="POST" action="">
+            @csrf
+            @method('DELETE')
+            <div class="delete-modal-actions">
+                <button type="button"
+                        id="deleteTargetCancelBtn"
+                        class="delete-modal-btn delete-modal-btn-cancel">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="delete-modal-btn delete-modal-btn-confirm">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                    <span>Ya</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 {{-- ══ MODAL EDIT TARGET HAFALAN ═════════════════════════════════════════ --}}
 <div class="modal fade" id="modalEditTarget" tabindex="-1" aria-labelledby="modalEditTargetLabel" aria-hidden="true">
@@ -1159,15 +1294,75 @@ function bukaEditTarget(targetId) {
     });
 }
 
-function hapusTarget(targetId) {
-    if (!targetId) return;
-    if (!confirm('Apakah Anda yakin ingin menghapus target hafalan ini?')) return;
+// ── Custom Delete Confirmation Modal (Hapus Target) ─────────────────────
+(function () {
+    const modal = document.getElementById('deleteTargetModal');
+    const form = document.getElementById('deleteTargetForm');
+    const sasaranEl = document.getElementById('deleteTargetSasaran');
+    const siswaEl = document.getElementById('deleteTargetSiswa');
+    const cancelBtn = document.getElementById('deleteTargetCancelBtn');
+    let lastTrigger = null;
 
-    const formHapus = document.getElementById('formHapusTarget');
-    if (!formHapus) return;
-    formHapus.action = `{{ url('/ustadz/target') }}/${targetId}`;
-    formHapus.submit();
-}
+    if (!modal || !form || !sasaranEl || !siswaEl || !cancelBtn) {
+        return;
+    }
+
+    function openDeleteModal(trigger) {
+        const deleteUrl = trigger.getAttribute('data-delete-url');
+        const targetSasaran = trigger.getAttribute('data-target-sasaran') || '';
+        const siswaName = trigger.getAttribute('data-siswa-name') || '';
+
+        if (!deleteUrl) {
+            return;
+        }
+
+        lastTrigger = trigger;
+        form.setAttribute('action', deleteUrl);
+        sasaranEl.textContent = targetSasaran;
+        siswaEl.textContent = siswaName;
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        cancelBtn.focus();
+    }
+
+    function closeDeleteModal() {
+        if (!modal.classList.contains('is-open')) {
+            return;
+        }
+
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+        if (lastTrigger) {
+            lastTrigger.focus();
+            lastTrigger = null;
+        }
+    }
+
+    document.querySelectorAll('.js-delete-target-btn').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            openDeleteModal(button);
+        });
+    });
+
+    cancelBtn.addEventListener('click', closeDeleteModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeDeleteModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeDeleteModal();
+        }
+    });
+})();
 
 document.getElementById('formEditTarget')?.addEventListener('submit', function (e) {
     const selAwal  = document.getElementById('editSurahAwal');

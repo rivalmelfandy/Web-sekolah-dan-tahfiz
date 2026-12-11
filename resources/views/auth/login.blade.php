@@ -53,11 +53,14 @@
         }
 
         .link-lupa {
-            color: #2563EB !important;
+            color: #117A74 !important;
+            font-weight: 500;
+            transition: color 0.15s ease, opacity 0.15s ease;
         }
 
-        .link-lupa:hover {
-            color: #1D4ED8 !important;
+        .link-lupa:hover,
+        .link-lupa:focus-visible {
+            color: #0A463B !important;
             text-decoration: underline !important;
         }
 
@@ -67,6 +70,139 @@
 
         .link-beranda:hover {
             color: #0F172A !important;
+        }
+
+        /* ── Custom Info Modal (Bantuan Reset Password) ─────────────────── */
+        .info-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2050;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .info-modal-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .info-modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: #FFFFFF;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 1.75rem 1.5rem 1.5rem;
+            text-align: center;
+            transform: scale(0.92);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+        }
+
+        .info-modal-overlay.is-open .info-modal-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .info-modal-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            margin: 0 auto 1rem;
+            border-radius: 9999px;
+            background-color: #E6F4F1;
+            color: #0A463B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .info-modal-title {
+            color: #0F172A;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem;
+        }
+
+        .info-modal-text {
+            color: #334155;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .info-modal-steps {
+            background-color: #F0FDF9;
+            border: 1px solid #CCFBF1;
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            text-align: left;
+            margin-bottom: 1.35rem;
+        }
+
+        .info-modal-steps-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #0F172A;
+            font-size: 0.84rem;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .info-modal-steps-item + .info-modal-steps-item {
+            margin-top: 0.5rem;
+        }
+
+        .info-modal-steps-num {
+            width: 1.35rem;
+            height: 1.35rem;
+            flex-shrink: 0;
+            border-radius: 9999px;
+            background-color: #0A463B;
+            color: #FFFFFF;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-modal-btn-primary {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.65rem 1.25rem;
+            border-radius: 0.75rem;
+            background-color: #117A74;
+            border: 1px solid #117A74;
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+        }
+
+        .info-modal-btn-primary:hover {
+            background-color: #0D6B65;
+            border-color: #0D6B65;
+            box-shadow: 0 4px 14px rgba(17, 122, 116, 0.35);
+        }
+
+        .info-modal-btn-primary:active {
+            transform: scale(0.96);
+            background-color: #0A463B;
+            border-color: #0A463B;
         }
     </style>
 
@@ -128,9 +264,8 @@
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <label for="password" class="form-label fw-semibold small mb-0">Password</label>
-                                <button type="button" class="btn btn-link btn-sm p-0 link-lupa text-decoration-none"
-                                    style="font-size: 0.78rem;"
-                                    onclick="alert('Silakan hubungi Administrator Sekolah atau Ustadz Pembimbing untuk bantuan reset password.')">
+                                <button type="button" id="btnLupaPassword" class="btn btn-link btn-sm p-0 link-lupa text-decoration-none"
+                                    style="font-size: 0.78rem;">
                                     Lupa password?
                                 </button>
                             </div>
@@ -190,9 +325,93 @@
         </div>
     </div>
 
+    {{-- ── Custom Info Modal: Bantuan Reset Password ────────────────────── --}}
+    <div id="forgotPasswordModal"
+         class="info-modal-overlay"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="forgotPasswordTitle"
+         aria-describedby="forgotPasswordDesc"
+         aria-hidden="true">
+        <div class="info-modal-card">
+            <div class="info-modal-icon" aria-hidden="true">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <h3 id="forgotPasswordTitle" class="info-modal-title">
+                Bantuan Reset Password
+            </h3>
+
+            <p id="forgotPasswordDesc" class="info-modal-text">
+                Demi keamanan akun, fitur reset password mandiri dinonaktifkan. Silakan hubungi <strong class="text-dark">Administrator Sekolah</strong> atau <strong class="text-dark">Ustadz Pembimbing Halaqah</strong> dengan menyertakan NIS/NIP Anda untuk pembaruan kata sandi.
+            </p>
+
+            <div class="info-modal-steps">
+                <div class="info-modal-steps-item">
+                    <span class="info-modal-steps-num">1</span>
+                    <span>Siapkan NIS / NIP akun Anda</span>
+                </div>
+                <div class="info-modal-steps-item">
+                    <span class="info-modal-steps-num">2</span>
+                    <span>Hubungi Admin Tata Usaha atau Ustadz Pembimbing</span>
+                </div>
+            </div>
+
+            <button type="button" id="forgotPasswordCloseBtn" class="info-modal-btn-primary">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                <span>Mengerti</span>
+            </button>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmCKEEWCS5oVsBoMiCjE7I+Vb0Y"
         crossorigin="anonymous"></script>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('forgotPasswordModal');
+            const trigger = document.getElementById('btnLupaPassword');
+            const closeBtn = document.getElementById('forgotPasswordCloseBtn');
+
+            if (!modal || !trigger || !closeBtn) {
+                return;
+            }
+
+            function openInfoModal() {
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                closeBtn.focus();
+            }
+
+            function closeInfoModal() {
+                if (!modal.classList.contains('is-open')) {
+                    return;
+                }
+
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                trigger.focus();
+            }
+
+            trigger.addEventListener('click', openInfoModal);
+            closeBtn.addEventListener('click', closeInfoModal);
+
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    closeInfoModal();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                    closeInfoModal();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

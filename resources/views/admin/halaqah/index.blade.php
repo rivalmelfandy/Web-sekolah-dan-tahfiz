@@ -79,6 +79,105 @@
     .modal-close-btn:hover { background: rgba(255,255,255,.18); color: #fff; }
     .tbl-modal thead { background: #D1FAE5; }
     .tbl-modal thead th { color: #065F46; font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+
+    /* ── Custom Delete Confirmation Modal ───────────────────────────── */
+    .delete-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2050;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background-color: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .delete-modal-overlay.is-open {
+        opacity: 1;
+        visibility: visible;
+    }
+    .delete-modal-card {
+        width: 100%;
+        max-width: 420px;
+        background: #FFFFFF;
+        border-radius: 1rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        padding: 1.75rem 1.5rem 1.5rem;
+        text-align: center;
+        transform: scale(0.92);
+        opacity: 0;
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    }
+    .delete-modal-overlay.is-open .delete-modal-card {
+        transform: scale(1);
+        opacity: 1;
+    }
+    .delete-modal-icon {
+        width: 3.5rem;
+        height: 3.5rem;
+        margin: 0 auto 1rem;
+        border-radius: 9999px;
+        background-color: #FEE2E2;
+        color: #DC2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    .delete-modal-title {
+        color: #0F172A;
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem;
+    }
+    .delete-modal-text {
+        color: #334155;
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        margin-bottom: 1.5rem;
+    }
+    .delete-modal-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+    .delete-modal-btn {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.625rem 1rem;
+        border-radius: 0.625rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .delete-modal-btn:active {
+        transform: scale(0.95);
+    }
+    .delete-modal-btn-cancel {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        color: #1E293B;
+    }
+    .delete-modal-btn-cancel:hover {
+        background-color: #F8FAFC;
+        border-color: #CBD5E1;
+    }
+    .delete-modal-btn-confirm {
+        background-color: #DC2626;
+        border: 1px solid #DC2626;
+        color: #FFFFFF;
+    }
+    .delete-modal-btn-confirm:hover {
+        background-color: #B91C1C;
+        border-color: #B91C1C;
+    }
 </style>
 @endsection
 
@@ -166,14 +265,13 @@
                             </a>
 
                             {{-- Hapus: Tempat Sampah --}}
-                            <form method="POST" action="{{ route('admin.halaqah.destroy', $h) }}"
-                                  onsubmit="return confirm('Hapus halaqah {{ addslashes($h->nama_halaqah) }}?\nSiswa dalam halaqah ini akan dilepas (halaqah_id menjadi null).')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-aksi btn-aksi-hapus" title="Hapus Halaqah">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                                </button>
-                            </form>
+                            <button type="button"
+                                    class="btn-aksi btn-aksi-hapus js-delete-halaqah-btn"
+                                    title="Hapus Halaqah"
+                                    data-delete-url="{{ route('admin.halaqah.destroy', $h) }}"
+                                    data-halaqah-name="{{ $h->nama_halaqah }}">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                            </button>
                         </div>
                     </td>
                 </tr>
@@ -261,6 +359,46 @@ $halaqahData = $halaqahList->getCollection()->map(fn ($h) => [
     </div>
 </div>
 
+{{-- ── Custom Delete Confirmation Modal ──────────────────────────────── --}}
+<div id="deleteHalaqahModal"
+     class="delete-modal-overlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="deleteHalaqahTitle"
+     aria-describedby="deleteHalaqahDesc"
+     aria-hidden="true">
+    <div class="delete-modal-card">
+        <div class="delete-modal-icon" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+
+        <h3 id="deleteHalaqahTitle" class="delete-modal-title">
+            Hapus Kelompok Halaqah?
+        </h3>
+
+        <p id="deleteHalaqahDesc" class="delete-modal-text">
+            Anda yakin menghapus halaqah <strong id="deleteHalaqahName" class="text-dark"></strong>? Siswa yang tergabung dalam halaqah ini akan dilepas dari kelompok.
+        </p>
+
+        <form id="deleteHalaqahForm" method="POST" action="">
+            @csrf
+            @method('DELETE')
+            <div class="delete-modal-actions">
+                <button type="button"
+                        id="deleteHalaqahCancelBtn"
+                        class="delete-modal-btn delete-modal-btn-cancel">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="delete-modal-btn delete-modal-btn-confirm">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                    <span>Ya</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @endsection
 
 @section('scripts')
@@ -313,5 +451,70 @@ function escHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 }
+
+(function () {
+    const modal = document.getElementById('deleteHalaqahModal');
+    const form = document.getElementById('deleteHalaqahForm');
+    const nameEl = document.getElementById('deleteHalaqahName');
+    const cancelBtn = document.getElementById('deleteHalaqahCancelBtn');
+    let lastTrigger = null;
+
+    if (!modal || !form || !nameEl || !cancelBtn) {
+        return;
+    }
+
+    function openDeleteModal(trigger) {
+        const deleteUrl = trigger.getAttribute('data-delete-url');
+        const halaqahName = trigger.getAttribute('data-halaqah-name') || '';
+
+        if (!deleteUrl) {
+            return;
+        }
+
+        lastTrigger = trigger;
+        form.setAttribute('action', deleteUrl);
+        nameEl.textContent = halaqahName;
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        cancelBtn.focus();
+    }
+
+    function closeDeleteModal() {
+        if (!modal.classList.contains('is-open')) {
+            return;
+        }
+
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+        if (lastTrigger) {
+            lastTrigger.focus();
+            lastTrigger = null;
+        }
+    }
+
+    document.querySelectorAll('.js-delete-halaqah-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+            openDeleteModal(button);
+        });
+    });
+
+    cancelBtn.addEventListener('click', closeDeleteModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeDeleteModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeDeleteModal();
+        }
+    });
+})();
 </script>
 @endsection

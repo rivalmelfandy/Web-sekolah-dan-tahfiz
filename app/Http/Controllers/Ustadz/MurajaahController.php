@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Ustadz\StoreMurajaahRequest;
 use App\Models\Halaqah;
 use App\Models\Murajaah;
-use App\Models\Periode;
 use App\Models\SetoranHafalan;
 use App\Models\User;
 use App\Support\QuranHelper;
@@ -122,7 +121,6 @@ class MurajaahController extends Controller
     {
         $data = $request->validated();
         $ustadzId = $request->user()->id;
-        $periodeId = Periode::aktif()?->id;
 
         $halaqahIds = Halaqah::where('ustadz_id', $ustadzId)->pluck('id');
 
@@ -140,7 +138,6 @@ class MurajaahController extends Controller
             $murajaah = Murajaah::create([
                 'setoran_id' => $setoran->id,
                 'ustadz_id' => $ustadzId,
-                'periode_id' => $periodeId,
                 'ayat_range' => $data['ayat_range'] ?? null,
                 'nilai_murajaah' => $data['nilai_murajaah'],
                 'catatan' => $data['catatan'] ?? null,
@@ -196,7 +193,6 @@ class MurajaahController extends Controller
             Murajaah::create([
                 'setoran_id' => $baris->id,
                 'ustadz_id' => $ustadzId,
-                'periode_id' => $periodeId,
                 'ayat_range' => $ayatRangeStr,
                 'nilai_murajaah' => $data['nilai_murajaah'],
                 'catatan' => $data['catatan'] ?? null,

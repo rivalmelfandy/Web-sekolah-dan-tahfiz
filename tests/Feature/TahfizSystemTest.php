@@ -36,7 +36,7 @@ class TahfizSystemTest extends TestCase
         $ustadz = User::factory()->create(['role' => UserRole::Ustadz]);
 
         $halaqah = Halaqah::create([
-            'kode_halaqah' => 'HQ-' . fake()->unique()->numerify('###'),
+            'kode_halaqah' => 'HQ-'.fake()->unique()->numerify('###'),
             'nama_halaqah' => 'Halaqah Fajr',
             'ustadz_id' => $ustadz->id,
             'target_juz' => 'Juz 29 - 30',
@@ -53,7 +53,6 @@ class TahfizSystemTest extends TestCase
     /**
      * Payload setoran hafalan yang valid.
      *
-     * @param int $siswaId
      * @return array<string, mixed>
      */
     private function payloadSetoranValid(int $siswaId): array
@@ -77,7 +76,15 @@ class TahfizSystemTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('228')
+            ->assertSee('Siswa Aktif')
+            ->assertSee('12')
+            ->assertSee('Tenaga Pengajar')
+            ->assertSee('100+')
+            ->assertSee('Prestasi')
+            ->assertDontSee('500+')
+            ->assertDontSee('40+');
     }
 
     // ────────────────────────────────────────────────────────────────────

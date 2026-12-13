@@ -13,8 +13,8 @@ class PublicController extends Controller
     public function beranda(): View
     {
         $stats = [
-            ['icon' => 'bi-people-fill', 'angka' => '500+', 'label' => 'Siswa Aktif'],
-            ['icon' => 'bi-person-workspace', 'angka' => '40+', 'label' => 'Tenaga Pengajar'],
+            ['icon' => 'bi-people-fill', 'angka' => '228', 'label' => 'Siswa Aktif'],
+            ['icon' => 'bi-person-workspace', 'angka' => '12', 'label' => 'Tenaga Pengajar'],
             ['icon' => 'bi-trophy-fill', 'angka' => '100+', 'label' => 'Prestasi'],
         ];
 
@@ -82,10 +82,10 @@ class PublicController extends Controller
             ['nama' => 'Pencak Silat Tapak Suci', 'kategori' => 'Bela Diri',   'icon' => 'bi-shield-shaded',      'gradient' => 'linear-gradient(135deg, #DC2626 0%, #991b1b 100%)'],
             ['nama' => 'MTQ', 'kategori' => "Al-Qur'an",   'icon' => 'bi-book-half',          'gradient' => 'linear-gradient(135deg, #0D9488 0%, #115e59 100%)'],
             ['nama' => 'Pramuka',                 'kategori' => 'Kepanduan',   'icon' => 'bi-compass-fill',       'gradient' => 'linear-gradient(135deg, #78350F 0%, #451a03 100%)'],
-            ['nama' => 'Paskibra',                'kategori' => 'Kedisiplinan','icon' => 'bi-flag-fill',          'gradient' => 'linear-gradient(135deg, #B91C1C 0%, #7f1d1d 100%)'],
+            ['nama' => 'Paskibra',                'kategori' => 'Kedisiplinan', 'icon' => 'bi-flag-fill',          'gradient' => 'linear-gradient(135deg, #B91C1C 0%, #7f1d1d 100%)'],
             ['nama' => 'Sanggar Fadhilah',        'kategori' => 'Seni Islami', 'icon' => 'bi-palette-fill',       'gradient' => 'linear-gradient(135deg, #7C3AED 0%, #5b21b6 100%)'],
             ['nama' => 'Futsal',                  'kategori' => 'Olahraga',    'icon' => 'bi-trophy-fill',        'gradient' => 'linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%)'],
-            ['nama' => 'English Club',            'kategori' => 'Bahasa Asing','icon' => 'bi-translate',          'gradient' => 'linear-gradient(135deg, #0284C7 0%, #0369a1 100%)'],
+            ['nama' => 'English Club',            'kategori' => 'Bahasa Asing', 'icon' => 'bi-translate',          'gradient' => 'linear-gradient(135deg, #0284C7 0%, #0369a1 100%)'],
             ['nama' => 'Hadroh',                  'kategori' => 'Seni Musik',  'icon' => 'bi-music-note-beamed',  'gradient' => 'linear-gradient(135deg, #047857 0%, #064e3b 100%)'],
             ['nama' => 'Vokal',                   'kategori' => 'Seni Musik',  'icon' => 'bi-music-note-list',    'gradient' => 'linear-gradient(135deg, #DB2777 0%, #9d174d 100%)'],
             ['nama' => 'Musik / Drumband',        'kategori' => 'Seni Musik',  'icon' => 'bi-broadcast-pin',      'gradient' => 'linear-gradient(135deg, #4F46E5 0%, #3730a3 100%)'],

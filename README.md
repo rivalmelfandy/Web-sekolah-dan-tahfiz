@@ -110,24 +110,6 @@ Seeder (`DatabaseSeeder.php`) hanya membuat **1 akun Admin awal** berdasarkan ni
 
 ---
 
-## Cuplikan Tampilan (Screenshot)
-
-Tambahkan file gambar tangkapan layar ke folder `docs/` lalu sesuaikan tautan berikut agar tampil di halaman repository:
-
-```markdown
-![Halaman Beranda Sekolah](docs/beranda.png)
-![Dashboard Monitoring Tahfiz](docs/dashboard-tahfiz.png)
-![Kartu Laporan Hafalan](docs/laporan-tahfiz.png)
-```
-
-- *Placeholder: Halaman Beranda & SPMB* (`docs/beranda.png`)
-- *Placeholder: Dashboard Admin / Ustadz / Siswa* (`docs/dashboard-tahfiz.png`)
-- *Placeholder: Cetak Kartu Laporan Tahfiz* (`docs/laporan-tahfiz.png`)
-
-*(Diagram relasi basis data tersedia pada [docs/erd.png](docs/erd.png)).*
-
----
-
 ## Tautan & Kredit
 
 - **Instansi Studi Kasus:** SMA IT Al-Fadhilah Pekanbaru
